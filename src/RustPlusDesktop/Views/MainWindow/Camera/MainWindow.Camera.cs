@@ -42,6 +42,26 @@ internal readonly HashSet<string> _camBusy = new(StringComparer.OrdinalIgnoreCas
     private string CamDisplayName(string id)
         => _cameraNames != null && _cameraNames.TryGetValue(id, out var n) && !string.IsNullOrWhiteSpace(n) ? n : id;
 
+    /// <summary>
+    /// The selected server's cameras for the camera window's switcher: id, display name and the tile's last thumbnail
+    /// (null until the tile has one).
+    /// </summary>
+    internal IReadOnlyList<(string Id, string Name, ImageSource? Thumb)> CameraOverview()
+    {
+        var thumbs = new Dictionary<string, ImageSource?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in CamItems.Items)
+            if (item is FrameworkElement tile && FindTileImage(tile) is { Tag: string id } img) thumbs[id] = img.Source;
+        return _cameraIds.Select(id => (id, CamDisplayName(id), thumbs.TryGetValue(id, out var t) ? t : null)).ToList();
+
+        static Image? FindTileImage(DependencyObject root)
+        {
+            if (root is Image i && i.Tag is string) return i;
+            for (int k = 0; k < VisualTreeHelper.GetChildrenCount(root); k++)
+                if (FindTileImage(VisualTreeHelper.GetChild(root, k)) is Image hit) return hit;
+            return null;
+        }
+    }
+
     /// <summary>The selected server profile's name; camera sightings are filed under it.</summary>
     internal string? CurrentServerProfileName => _vm.Selected?.Name;
 
