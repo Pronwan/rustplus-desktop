@@ -28,9 +28,10 @@ public partial class MainWindow
             Closed += (_, _) => NetworkChange.NetworkAvailabilityChanged -= OnConnectionNetworkAvailable;
         }
         _connectionAttemptsActive++;
+        bool connected = false;
         try
         {
-            return await RustPlusConnectionException.RetryAsync(async () =>
+            connected = await RustPlusConnectionException.RetryAsync(async () =>
             {
                 profile.ConnectionFailure = null;
                 return full ? await PerformConnectOnceAsync(silent, showBusy) : await ConnectDevicesOnlyCoreAsync(profile);
@@ -40,10 +41,62 @@ public partial class MainWindow
                 AppendLog($"[connection] Retrying in {milliseconds / 1000}s...");
                 await Task.Delay(milliseconds);
             });
+            return connected;
         }
         finally
         {
             _connectionAttemptsActive--;
+            profile.IsReconnecting = false;
+            // Three quick tries are not enough for a server that restarts: it was left on "Rust+ unavailable" until
+            // someone clicked Retry. What a later try can fix goes on in the background.
+            if (!connected && IsCurrent() && RustPlusConnectionException.CanRetry(profile.ConnectionFailure))
+                KeepRetryingInBackground(profile, full);
+        }
+    }
+
+    private bool _backgroundRetryActive;
+
+    // Retries a server that could not be reached (restarting, down, Facepunch's relay failing) after 15 s, 30 s and then
+    // every 60 s, until it connects, the user disconnects or picks another server, or a failure only the user can fix
+    // (re-pair, sign-in) comes up. Not while the lost-connection recovery (HardReset) is already retrying.
+    private async void KeepRetryingInBackground(ServerProfile profile, bool full)
+    {
+        if (_backgroundRetryActive || _isReconnecting) return;
+        _backgroundRetryActive = true;
+        int selection = _mapSelectionVersion, recovery = _connectionRecoveryVersion;
+        bool StillWanted() => selection == _mapSelectionVersion && recovery == _connectionRecoveryVersion
+            && ReferenceEquals(_vm.Selected, profile) && !_isDeletingServer;
+        try
+        {
+            for (int round = 0; ; round++)
+            {
+                int seconds = AutoReconnectDelaysSeconds[Math.Min(round, AutoReconnectDelaysSeconds.Length - 1)];
+                AppendLog($"[connection] Still unreachable; next try in {seconds}s.");
+                profile.IsReconnecting = true;
+                await Task.Delay(TimeSpan.FromSeconds(seconds));
+                if (!StillWanted() || profile.IsConnected) return;
+                // Another attempt (the Retry button, the network coming back, the lost-connection recovery) is on it.
+                if (_connectionAttemptsActive > 0 || _connectionActionPending || _isReconnecting) continue;
+                if (await RunConnectionAttemptsAsync(full))
+                {
+                    AppendLog("[connection] Reconnected.");
+                    return;
+                }
+                if (!StillWanted()) return;
+                if (!RustPlusConnectionException.CanRetry(profile.ConnectionFailure))
+                {
+                    AppendLog("[connection] Paused; use the connection recovery action.");
+                    return;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            AppendLog("[connection] Background retry stopped: " + ex.Message);
+        }
+        finally
+        {
+            _backgroundRetryActive = false;
             profile.IsReconnecting = false;
         }
     }
