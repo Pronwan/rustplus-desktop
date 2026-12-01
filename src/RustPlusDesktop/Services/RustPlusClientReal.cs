@@ -41,6 +41,17 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
     private int _playerToken;
     // The route the last successful connect took, reused by camera sessions.
     private RustPlusConnection? _connectionCurrent;
+
+    /// <summary>The connected server as <c>host:port</c>: what camera poses are filed under for the 3D map.</summary>
+    internal string? CurrentServerKey { get; private set; }
+
+#if HD_CAMERAS
+    /// <summary>A camera for the 3D map's feed: its own connection, the HD view's entity table only (no rays).</summary>
+    internal Task<RustPlusDesk.Services.Camera.HdCameraSession> StartCameraFeedSessionAsync(string cameraId, CancellationToken ct)
+        => _connectionCurrent is { } c
+            ? RustPlusDesk.Services.Camera.HdCameraSession.StartAsync(c, cameraId, 0, null, ct)
+            : throw new InvalidOperationException("Not connected.");
+#endif
     private const int RequestTimeoutMs = 2500;
     public RustPlusClientReal(Action<string> log) => _log = log;
     public event Action<uint, bool, string?>? DeviceStateEvent;
@@ -807,9 +818,11 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
             return r.IsSuccess ? r.Data : null;
         }
 
-        return await RustPlusDesk.Services.Camera.CameraSession
+        var session = await RustPlusDesk.Services.Camera.CameraSession
             .StartAsync(_connectionCurrent, cameraId, ct, MainMap)
             .ConfigureAwait(false);
+        session.ServerKey = CurrentServerKey;   // its poses go to the 3D map's camera layer
+        return session;
 #else
         return await RustPlusDesk.Services.Camera.CameraSession
             .StartAsync(_connectionCurrent, cameraId, ct)
@@ -4610,6 +4623,9 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         if (ok)
         {
             _connectionCurrent = connection;
+            // Through the companion socket every server has the same host name (companion-socket): its server id tells
+            // them apart. (Camera poses and scans are filed under this key.)
+            CurrentServerKey = serverId != Guid.Empty ? "server-" + serverId.ToString("N") : profile.Host + ":" + profile.Port;
             HookEventsIfNeeded();
             return;
         }

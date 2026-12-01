@@ -227,6 +227,7 @@ internal readonly HashSet<string> _camBusy = new(StringComparer.OrdinalIgnoreCas
         CamItems.Items.Clear();
         foreach (var id in _cameraIds)
             CamItems.Items.Add(BuildCamTile(id));
+        SyncCamerasTo3D();   // the 3D map draws the cameras of this list
     }
     // Wie „nah“ die Mini-Map um den Spieler herum zuschneidet (Anteil der Hauptkarte)
     private const double MINI_VIEW_FRACTION = 0.3; // 40% des sichtbaren Bereichs
@@ -516,13 +517,7 @@ internal readonly HashSet<string> _camBusy = new(StringComparer.OrdinalIgnoreCas
     {
         void OpenCam()
         {
-            if (_rust is RustPlusClientReal real)
-            {
-                var w = new RustPlusDesk.Views.CameraWindow(real, id) { Owner = this };
-                _camBusy.Add(id);
-                w.Closed += (_, __2) => _camBusy.Remove(id);
-                w.Show();
-            }
+            OpenCameraWindow(id);
         }
 
         var subtle = TryFindResource("TextSubtle") as Brush ?? Brushes.Gray;
@@ -742,6 +737,9 @@ internal readonly HashSet<string> _camBusy = new(StringComparer.OrdinalIgnoreCas
     private async void CamThumbTimer_Tick(object? sender, EventArgs e)
     {
         if (!CamItems.IsVisible || _cameraIds.Count == 0) return;
+#if HD_CAMERAS
+        if (RustPlusDesk.Services.Camera.CameraFeedService.Active) return;   // the 3D map's feed has the cameras
+#endif
         if (_rust is not RustPlusClientReal real) return;
         if (System.Threading.Interlocked.Exchange(ref _camThumbBusy, 1) == 1) return;
 

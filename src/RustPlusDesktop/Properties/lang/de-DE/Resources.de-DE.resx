@@ -1002,6 +1002,12 @@ Rust+ Desktop registriert deine lokale App bei FCM, damit sie dieselben Rust+-Be
   <data name="PlayersOnly" xml:space="preserve">
     <value>Spieler</value>
   </data>
+  <data name="UiCameras" xml:space="preserve">
+    <value>Kameras</value>
+  </data>
+  <data name="UiCamerasTip" xml:space="preserve">
+    <value>Kameras, die du schon geöffnet hast: wo sie stehen und wohin sie schauen. Klick eine auf der 3D-Karte an, um durch sie zu schauen.</value>
+  </data>
   <data name="PlayersHeader" xml:space="preserve">
     <value>Spieler</value>
   </data>

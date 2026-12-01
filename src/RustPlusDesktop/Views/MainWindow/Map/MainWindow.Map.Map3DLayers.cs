@@ -18,7 +18,8 @@ public partial class MainWindow
             grid = ChkGrid?.IsChecked == true,
             players = ChkPlayers?.IsChecked != false,
             icons = Monuments?.IsChecked != false,
-            noBuild = ChkNoBuildZones?.IsEnabled == true && ChkNoBuildZones.IsChecked == true
+            noBuild = ChkNoBuildZones?.IsEnabled == true && ChkNoBuildZones.IsChecked == true,
+            cameras = ChkCameras?.IsChecked != false
         });
         try
         {
@@ -41,6 +42,7 @@ public partial class MainWindow
             "players" => ChkPlayers,
             "icons" => Monuments,
             "noBuild" => ChkNoBuildZones,
+            "cameras" => ChkCameras,
             _ => null
         };
         if (toggle == null || !toggle.IsEnabled) return;

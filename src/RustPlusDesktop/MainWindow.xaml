@@ -5616,6 +5616,24 @@
                                                 </StackPanel>
                                             </CheckBox.Content>
                                         </CheckBox>
+                                        <!--  Cameras on the 3D map (model, view frustum; a click looks through it). Shown with the 3D map only.  -->
+                                        <CheckBox
+                                            x:Name="ChkCameras"
+                                            Visibility="Collapsed"
+                                            Checked="ChkCameras_Checked"
+                                            ToolTip="{DynamicResource UiCamerasTip}"
+                                            AutomationProperties.Name="{DynamicResource UiCameras}"
+                                            IsChecked="True"
+                                            Style="{StaticResource MapFilterToggle}"
+                                            Tag="Middle"
+                                            Unchecked="ChkCameras_Checked">
+                                            <CheckBox.Content>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <ui:SymbolIcon Symbol="Video20" Style="{StaticResource MapFilterIcon}" />
+                                                    <TextBlock Text="{DynamicResource UiCameras}" Style="{StaticResource MapFilterLabel}" />
+                                                </StackPanel>
+                                            </CheckBox.Content>
+                                        </CheckBox>
                                         <CheckBox
                                             x:Name="ChkShops"
                                             Visibility="Collapsed"

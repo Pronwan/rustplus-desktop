@@ -1083,6 +1083,12 @@ Rust+ Desktop registers your local app with FCM so it can receive those same Rus
   <data name="PlayersOnly" xml:space="preserve">
     <value>Players</value>
   </data>
+  <data name="UiCameras" xml:space="preserve">
+    <value>Cameras</value>
+  </data>
+  <data name="UiCamerasTip" xml:space="preserve">
+    <value>Cameras you have opened: where they stand and look. Click one on the 3D map to look through it.</value>
+  </data>
   <data name="PlayersHeader" xml:space="preserve">
     <value>Players</value>
   </data>

@@ -78,6 +78,7 @@ namespace RustPlusDesk.Views
 
         public void UpdateRustMapsUi()
         {
+            UpdateMap3DCameraUi();
             var profile = _vm.Selected;
             UpdateMapViewSelector();
             if (profile == null)
@@ -1117,6 +1118,7 @@ namespace RustPlusDesk.Views
             _map3DWebView.ZoomFactor = 1.0;
             // Building on a placed base uses the same belt, wheel and item browser as the workshop, and their icons.
             MapBuilderItemIcons(_map3DWebView.CoreWebView2);
+            MapCameraFeedHosts(_map3DWebView.CoreWebView2);
             _map3DResourceRequestHandler = (_, args) => HandleMap3DResourceRequest(args, runtimeRoot);
             _map3DWebView.CoreWebView2.AddWebResourceRequestedFilter($"https://{host}/*", CoreWebView2WebResourceContext.All);
             _map3DWebView.CoreWebView2.AddWebResourceRequestedFilter("https://rustplus-api.invalid/archipel/*", CoreWebView2WebResourceContext.All);
@@ -1299,6 +1301,45 @@ namespace RustPlusDesk.Views
                         {
                             ApplyMap3DLayerToggle(doc.RootElement);
                         }
+                        else if (typeStr == "camera_open")
+                        {
+                            OpenCameraFromMap3D(doc.RootElement);
+                        }
+                        else if (typeStr == "camera_steer")
+                        {
+                            var steer = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => SteerCameraFromMap3D(steer)));
+                        }
+                        else if (typeStr == "camera_trees")
+                        {
+                            var trees = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ToggleCameraTrees(trees)));
+                        }
+                        else if (typeStr == "camera_wipe")
+                        {
+                            var wipe = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => WipeCameraFromMap3D(wipe)));
+                        }
+                        else if (typeStr == "camera_forget")
+                        {
+                            var forget = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ForgetCameraFromMap3D(forget)));
+                        }
+                        else if (typeStr == "camera_feed")
+                        {
+                            var feed = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ToggleCameraFeed(feed)));
+                        }
+                        else if (typeStr == "camera_land")
+                        {
+                            var land = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => LandMapCameraView(land)));
+                        }
+                        else if (typeStr == "camera_probe")
+                        {
+                            var probe = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ProbeCameraFromMap3D(probe)));
+                        }
                         else if (typeStr == "save_buildings")
                         {
                             if (!string.IsNullOrEmpty(_currentMapFolderPath))
@@ -1321,6 +1362,8 @@ namespace RustPlusDesk.Views
             {
                 SyncMapLayersTo3D();
                 SyncLiveMarkersTo3DMap();
+                SyncCamerasTo3D();
+                InitCameraFeedOnMap();
                 RefreshEventDock();
             }
         }
