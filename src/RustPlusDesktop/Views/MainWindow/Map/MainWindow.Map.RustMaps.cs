@@ -1315,6 +1315,16 @@ namespace RustPlusDesk.Views
                             var trees = doc.RootElement.Clone();
                             _ = Dispatcher.BeginInvoke(new Action(() => ToggleCameraTrees(trees)));
                         }
+                        else if (typeStr == "camera_lite")
+                        {
+                            var lite = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ToggleMapCameraLite(lite)));
+                        }
+                        else if (typeStr == "camera_gone")
+                        {
+                            var gone = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ForgetGoneFromMap3D(gone)));
+                        }
                         else if (typeStr == "camera_wipe")
                         {
                             var wipe = doc.RootElement.Clone();

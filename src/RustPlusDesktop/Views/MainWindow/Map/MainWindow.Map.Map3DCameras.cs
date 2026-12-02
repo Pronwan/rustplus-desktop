@@ -162,19 +162,29 @@ public partial class MainWindow
         AppendLog("[map3d] Camera " + id + " deleted from the map.");
     }
 
-    /// <summary>The viewer's camera_steer { id, x, y }: the panel's joystick on a feed camera (x right, y up, -1..1).</summary>
+    /// <summary>The viewer's camera_steer { id, x, y, mx, my, up }: the panel's sticks on a feed camera (look x right, y up;
+    /// a drone also flies: mx right, my forward, up climbs; each -1..1).</summary>
     private void SteerCameraFromMap3D(JsonElement message)
     {
-        if (_cameraFeed == null || !message.TryGetProperty("id", out var idProp) || idProp.GetString() is not { Length: > 0 } id) return;
-        double x = message.TryGetProperty("x", out var xp) && xp.ValueKind == JsonValueKind.Number ? xp.GetDouble() : 0;
-        double y = message.TryGetProperty("y", out var yp) && yp.ValueKind == JsonValueKind.Number ? yp.GetDouble() : 0;
-        _cameraFeed.Steer(id, x, y);
+        if (!message.TryGetProperty("id", out var idProp) || idProp.GetString() is not { Length: > 0 } id) return;
+        double N(string name) => message.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.Number ? p.GetDouble() : 0;
+        // 3D Lite in the panel has the camera: it is steered there.
+        if (SteerMapCameraLite(id, N("x"), N("y"), N("mx"), N("my"), N("up"))) return;
+        _cameraFeed?.Steer(id, N("x"), N("y"), N("mx"), N("my"), N("up"));
+    }
+
+    /// <summary>The viewer's camera_gone { ids }: entities a camera proved gone, no longer kept in the stored tables.</summary>
+    private void ForgetGoneFromMap3D(JsonElement message)
+    {
+        if (_cameraFeed == null || !message.TryGetProperty("ids", out var ids) || ids.ValueKind != JsonValueKind.Array) return;
+        _cameraFeed.Forget(ids.EnumerateArray().Select(e => e.ValueKind == JsonValueKind.String ? e.GetString() ?? "" : e.ToString()).ToList());
     }
 
     /// <summary>The viewer's camera_wipe { id }: what a camera scanned off the map (the page drops it itself) and off disk.</summary>
     private void WipeCameraFromMap3D(JsonElement message)
     {
         if (!message.TryGetProperty("id", out var idProp) || idProp.GetString() is not { Length: > 0 } id) return;
+        _cameraFeed?.ForgetCamera(id);
         RustPlusDesk.Services.Camera.CameraFeedStore.Wipe((_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey, id);
         AppendLog("[map3d] Scans of camera " + id + " wiped from the map.");
     }
@@ -246,6 +256,7 @@ public partial class MainWindow
 
     private void StopCameraFeed()
     {
+        if (!_isMap3DActive) StopMapCameraLite();
         var feed = _cameraFeed;
         if (feed == null) return;
         _cameraFeed = null;
@@ -259,6 +270,7 @@ public partial class MainWindow
     private string[] CameraTreeSelection() => Array.Empty<string>();
     private void ToggleCameraTrees(JsonElement message) { }
     private void WipeCameraFromMap3D(JsonElement message) { }
+    private void ForgetGoneFromMap3D(JsonElement message) { }
     private void ForgetCameraFromMap3D(JsonElement message) { }
     private string[] CameraFeedSelection() => Array.Empty<string>();
     private object CameraFeedStatus() => new { };
@@ -306,6 +318,7 @@ public partial class MainWindow
     private bool StartMapCameraView(string id)
     {
         if (_rust is not RustPlusDesk.Services.RustPlusClientReal real || Map3DHost == null || _map3DWebView == null) return false;
+        if (_mapLiteView?.CameraId == id) StopMapCameraLite();   // (the panel's 3D Lite gives the camera to the full view)
         EndMapCameraView(resumeMap: false);
         _mapCameraPicture = _mapCameraLanded = false;
         var view = new CameraView(real, id) { Opacity = 0, IsHitTestVisible = false };
@@ -397,9 +410,82 @@ public partial class MainWindow
         }
         if (resumeMap && id != null) LeaveMapCameraOnPage(id);
     }
+
+    // ---------- 3D Lite in the map's camera panel ----------
+    // The panel's "3D Lite" switch: the camera's own view runs unseen under the map (as when jumping into a camera, but
+    // small and without the flight), its page sends its 3D Lite picture a few times a second into the panel, and the
+    // panel's sticks and keys steer it. Meanwhile it has the camera (the feed leaves it alone: _camBusy).
+    private CameraView? _mapLiteView;
+    private System.Windows.Controls.Grid? _mapLiteLayer;
+
+    /// <summary>The viewer's camera_lite { id, on }.</summary>
+    private void ToggleMapCameraLite(JsonElement message)
+    {
+        if (!message.TryGetProperty("id", out var idProp) || idProp.GetString() is not { Length: > 0 } id) return;
+        bool on = message.TryGetProperty("on", out var o) && o.ValueKind == JsonValueKind.True;
+        if (!on) { if (_mapLiteView?.CameraId == id) StopMapCameraLite(); return; }
+        if (_mapLiteView?.CameraId == id) return;
+        StopMapCameraLite();
+        if (_rust is not RustPlusDesk.Services.RustPlusClientReal real || Map3DHost == null || _map3DWebView == null) return;
+        if (_camBusy.Contains(id) || _mapCameraView != null) { MapLiteState(id, "busy"); return; }
+        var view = new CameraView(real, id)
+        {
+            Width = 960, Height = 540, IsHitTestVisible = false,
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+        };
+        view.SetEmbedded();
+        view.PreferViewMode("lite");
+        view.StreamPicture(true);
+        view.PictureStreamed += data =>
+        {
+            if (_mapLiteView != view) return;
+            try { _ = _map3DWebView?.CoreWebView2?.ExecuteScriptAsync("if (window.cameraInsetPicture) window.cameraInsetPicture(" + JsonSerializer.Serialize(id) + ", " + JsonSerializer.Serialize(data) + ");"); }
+            catch { /* page gone */ }
+        };
+        view.PoseChanged += p => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (_mapLiteView != view) return;
+            try { _ = _map3DWebView?.CoreWebView2?.ExecuteScriptAsync("if (window.updateCameraPose) window.updateCameraPose(" + JsonSerializer.Serialize(id) + ", " + JsonSerializer.Serialize(p) + ");"); }
+            catch { /* page gone */ }
+        }));
+        _mapLiteLayer = new System.Windows.Controls.Grid { IsHitTestVisible = false, ClipToBounds = true };
+        _mapLiteLayer.Children.Add(view);
+        Map3DHost.Children.Insert(0, _mapLiteLayer);   // under the map's own window: never seen, only streamed
+        _mapLiteView = view;
+        view.Loaded += (_, _) => view.Start(this);
+        MapLiteState(id, "on");
+        AppendLog("[map3d] 3D Lite for camera " + id + " in the map's panel.");
+    }
+
+    private void StopMapCameraLite()
+    {
+        var view = _mapLiteView;
+        if (view == null) return;
+        _mapLiteView = null;
+        if (_mapLiteLayer != null) { Map3DHost.Children.Remove(_mapLiteLayer); _mapLiteLayer = null; }
+        var id = view.CameraId;
+        view.Shutdown();
+        MapLiteState(id, "off");
+    }
+
+    private void MapLiteState(string id, string state)
+    {
+        try { _ = _map3DWebView?.CoreWebView2?.ExecuteScriptAsync("if (window.cameraInsetLiteState) window.cameraInsetLiteState(" + JsonSerializer.Serialize(id) + ", " + JsonSerializer.Serialize(state) + ");"); }
+        catch { /* page gone */ }
+    }
+
+    private bool SteerMapCameraLite(string id, double x, double y, double mx, double my, double up)
+    {
+        if (_mapLiteView is not { } view || !string.Equals(view.CameraId, id, StringComparison.OrdinalIgnoreCase)) return false;
+        view.SteerFromOutside(x, y, mx, my, up);
+        return true;
+    }
 #else
     private void LandMapCameraView(JsonElement message) { }
     private void EndMapCameraView(bool resumeMap) { }
+    private void ToggleMapCameraLite(JsonElement message) { }
+    private void StopMapCameraLite() { }
+    private bool SteerMapCameraLite(string id, double x, double y, double mx, double my, double up) => false;
 #endif
 
     /// <summary>
