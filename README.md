@@ -47,6 +47,7 @@ removed and/or adjusted the features in question. Details can be found here:
 
 
 *(I publish the signed/packaged installer as a GitHub Release asset for clean versioning and smaller repositories.)*
+[![YouTube V12](https://raw.githubusercontent.com/Pronwan/rustplus-desktop/refs/heads/master/thumb_lidar_vs_3d.jpg)](https://www.youtube.com/watch?v=YfPxc2i0KhY)
 [![YouTube V10](https://raw.githubusercontent.com/Pronwan/rustplus-desktop/refs/heads/master/RustPlusv10.jpg)](https://www.youtube.com/watch?v=TOKSoXduyCg)
 [![YouTube V9](https://raw.githubusercontent.com/Pronwan/rustplus-desktop/refs/heads/master/Thumb_Version9.jpg)](https://www.youtube.com/watch?v=GMtWk4MOxQg)
 [![YouTube V8](https://raw.githubusercontent.com/Pronwan/rustplus-desktop/refs/heads/master/Thumbnail2.jpg)](https://www.youtube.com/watch?v=Xw7JYkat5kQ)
@@ -56,6 +57,41 @@ removed and/or adjusted the features in question. Details can be found here:
 
 [![YouTube Video](./docs/media/app/Images/RustPlus_V4_Thumbnail.png)](https://youtu.be/tmbAn3lIKmM)
 *(click the image to watch on YouTube)*
+
+# v12.0.0 — 🎥 Rust+ Desktop v12.0 — Cameras in 3D
+## 🧊 3D Lite — free for every camera
+* **From points to a world**: Instead of LiDAR dots, the camera window rebuilds the scene in 3D: Rust's own trees, terrain, roads and power poles, base walls, floors and roofs with their doors and windows, animated players with their names, and animals.
+* **Nothing made up**: Only what the camera's rays really hit is drawn. If it's on screen, it's really there.
+* **Daylight**: The sun follows the in-game time, with light clouds and soft shadows. Players face the way they walk.
+* **No subscription needed**: 3D Lite builds on your server's parsed map. Not parsed yet? The camera window offers to do it for you.
+
+## 🎬 HD Cameras (Facepunch HD Premium)
+* **The real HD world**: Cameras with Facepunch's HD Premium show every model in its place, animated players with the weapon or tool in their hands, trees, grass, water, decor, world lights and shadows.
+* **Smooth loading**: Models stream in without stutter, and the view fills in completely on slower PCs and 60 Hz screens too.
+* **Camera switcher**: Jump between your cameras from a list in the camera window, with a preview of what each one saw last.
+
+## 🗺️ Cameras & Drones on the 3D Map
+* **Every camera in its place**: The new Cameras panel shows each camera where it really is, with a cone for where it looks. Click one to fly there and look through it.
+* **Fly drones from the map** ⭐: Steer drones, PTZ cameras and turrets from a small panel with the sticks or your keyboard while the map stays around you. Switch the panel to 3D Lite to see the camera's 3D view right there. Works without HD too.
+* **Live camera feed** ⭐: HD cameras draw what they see straight into the 3D map, live: bases, deployables, animals and players. Bases stay on the map after the camera moves on and only disappear once a camera shows they're really gone.
+
+## 🏠 Scan Bases into the Base Builder ⭐
+* **Scan & save**: Fly an HD drone around a base and watch it build up on the map piece by piece, turrets, high walls and embrasures included. One click saves it to your Base Builder library, with a picture taken automatically.
+* **Build on it or watch it**: Walk through it in the Base Builder, check its upkeep, build on it, or keep watching it live on the map.
+
+## 🌍 The 3D Map Looks Like Rust
+* The game's own ground textures, sea and rivers, and roads, trails and rails built from Facepunch's own meshes and textures.
+
+## 🎨 A Fresh Look
+* Consistent design and Fluent icons across the app, calmer animations and easier-to-read small text.
+* Community Hub and Tickets redesigned for the sidebar.
+
+## 🔧 Fixes
+* The app asks you to sign in again when your session runs out, keeps retrying a server that is restarting, and Smart App Control no longer blocks sign-in.
+* Chat drafts stay with their channel, and the chat search clears when the chat closes.
+* Genetics Lab offers a retry when it can't load. Group toggles carry on past unavailable switches. The Raid catalog stays reachable in narrow windows. View Players no longer opens the Cameras tab.
+
+⭐ = Rust+ Desktop Premium
 
 # v11.0.0 — The Base & Ship Builder: Build Your Base, Sail Your Ship, Build Together
 
