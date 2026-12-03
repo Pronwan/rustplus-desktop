@@ -64,6 +64,11 @@ public partial class App : Application
         Services.Map.MemoryProbe.Record("app start");
         Controls.Menus.MenuFlyout.Initialize();
         AssemblyLoadContext.Default.Resolving += ResolveSatelliteAssemblyFromLangFolder;
+#if HD_CAMERAS
+        // The camera page used to ship as readable sources; an update that reuses the installed folder
+        // would leave them next to the compiled bundle, so they go.
+        System.Threading.Tasks.Task.Run(Services.Camera.CameraViewerCleanup.RemoveLegacySources);
+#endif
         base.OnStartup(e);
         _ = StartupWithSplashAsync(e.Args);
     }
