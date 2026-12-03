@@ -8308,38 +8308,38 @@ Die Antwort selbst war nicht betroffen. Falls der Modellname das Problem ist, ä
   <data name="BuildRightsRevoked" xml:space="preserve">
     <value>Der Host hat dir das Baurecht entzogen. Du schaust wieder nur zu.</value>
   </data>
-  <data name="UpdateWhatsNew110Summary" xml:space="preserve">
-    <value>Zwei Builder in einem Update: Plane deine Base, baue dein eigenes Schiff, segle damit – und baut beides gemeinsam.</value>
+  <data name="UpdateWhatsNew120Summary" xml:space="preserve">
+    <value>Version 12 bringt deine Kameras in 3D: Sieh, was sie sehen, als echte 3D-Welt, fliege Drohnen aus der 3D-Karte und scanne Bases in den Base Builder.</value>
   </data>
-  <data name="UpdateWhatsNew110Title1" xml:space="preserve">
-    <value>Der Base Builder</value>
+  <data name="UpdateWhatsNew120Title1" xml:space="preserve">
+    <value>3D Lite für jede Kamera</value>
   </data>
-  <data name="UpdateWhatsNew110Desc1" xml:space="preserve">
-    <value>Baue, richte ein und begehe deine Base nach den Regeln des Spiels, mit allen DLC-Skins, TC-Reichweite und Unterhaltskosten.</value>
+  <data name="UpdateWhatsNew120Desc1" xml:space="preserve">
+    <value>Statt LiDAR-Punkten siehst du Bäume, Boden, Straßen, Bases und Spieler als 3D-Welt, nachgebaut aus der Kamera und der Karte deines Servers. Ganz ohne zusätzliches Abo.</value>
   </data>
-  <data name="UpdateWhatsNew110Title2" xml:space="preserve">
-    <value>Neu: Der Ship Builder</value>
+  <data name="UpdateWhatsNew120Title2" xml:space="preserve">
+    <value>HD-Kameras</value>
   </data>
-  <data name="UpdateWhatsNew110Desc2" xml:space="preserve">
-    <value>Baue Boote auf einer Boat Building Station mit allen Bootsteilen und Ausrüstungen, bis zu drei Schiffe pro Plot, und sieh, was jedes kostet und was nötig ist, um es zu versenken.</value>
+  <data name="UpdateWhatsNew120Desc2" xml:space="preserve">
+    <value>Kameras mit Facepunchs HD-Premium zeigen die echte HD-Welt: jedes Modell, animierte Spieler samt dem, was sie in der Hand halten, Gras, Wasser und Schatten.</value>
   </data>
-  <data name="UpdateWhatsNew110Title3" xml:space="preserve">
-    <value>Neu: Der Ship Simulator</value>
+  <data name="UpdateWhatsNew120Title3" xml:space="preserve">
+    <value>Kameras &amp; Drohnen auf der 3D-Karte (Premium)</value>
   </data>
-  <data name="UpdateWhatsNew110Desc3" xml:space="preserve">
-    <value>Sieh Höchstgeschwindigkeit und Kurs deines Boots nach der Bootsphysik des Spiels, setze die Segel, starte die Motoren und übernimm dann das Steuer.</value>
+  <data name="UpdateWhatsNew120Desc3" xml:space="preserve">
+    <value>Jede Kamera steht auf der 3D-Karte dort, wo sie wirklich ist. Schau hindurch, steuere sie oder fliege deine Drohne direkt aus der Karte – und HD-Kameras zeichnen live in die Karte, was sie sehen.</value>
   </data>
-  <data name="UpdateWhatsNew110Title4" xml:space="preserve">
-    <value>Gemeinsam bauen (Premium)</value>
+  <data name="UpdateWhatsNew120Title4" xml:space="preserve">
+    <value>Bases in den Base Builder scannen (Premium)</value>
   </data>
-  <data name="UpdateWhatsNew110Desc4" xml:space="preserve">
-    <value>Lade Freunde in deine Base oder auf dein Schiff ein, vergib Baurechte und seht euch in Echtzeit beim Bauen und Segeln zu. Gäste sind kostenlos dabei.</value>
+  <data name="UpdateWhatsNew120Desc4" xml:space="preserve">
+    <value>Scanne eine Base mit einer HD-Kamera oder -Drohne und speichere sie samt Bild in deiner Base-Builder-Bibliothek. Dort baust du weiter oder schaust sie dir live auf der Karte an.</value>
   </data>
-  <data name="UpdateWhatsNew110Title5" xml:space="preserve">
-    <value>Import &amp; Export</value>
+  <data name="UpdateWhatsNew120Title5" xml:space="preserve">
+    <value>Base &amp; Ship Builder</value>
   </data>
-  <data name="UpdateWhatsNew110Desc5" xml:space="preserve">
-    <value>Öffne Designs von Builders Sanctuary und CopyPaste-Dateien, exportiere Bases für echte Rust-Server und platziere sie auf der 3D-Karte deines Servers.</value>
+  <data name="UpdateWhatsNew120Desc5" xml:space="preserve">
+    <value>Plane, richte ein und begehe deine Base, baue und segle dein eigenes Schiff und baut beides gemeinsam mit Freunden. Importiere, exportiere und platziere Bases auf der 3D-Karte deines Servers.</value>
   </data>
   <data name="BuildInviteMessageShip" xml:space="preserve">
     <value>{0} lädt dich ein, im Ship Builder gemeinsam ein Schiff zu bauen.</value>

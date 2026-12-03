@@ -31,7 +31,7 @@
             <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" CornerRadius="12,12,0,0" Padding="20,14">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="5" Padding="6,3" Margin="0,0,10,0">
-                        <TextBlock Text="v11.0" FontSize="{DynamicResource TypeCaption}" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="v12.0" FontSize="{DynamicResource TypeCaption}" FontWeight="Bold" Foreground="White"/>
                     </Border>
                     <TextBlock Text="{DynamicResource UpdateWhatsNewHeading}" FontSize="15" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"/>
                 </StackPanel>
@@ -40,74 +40,74 @@
             <!-- Content -->
             <StackPanel Grid.Row="1" Margin="22,18,22,10">
 
-                <TextBlock Text="{DynamicResource UpdateWhatsNew110Summary}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
+                <TextBlock Text="{DynamicResource UpdateWhatsNew120Summary}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
                            Foreground="{DynamicResource BrandOrangeBrush}" Margin="0,0,0,10"/>
 
                 <!-- Feature list -->
                 <Border Background="{DynamicResource SurfacePanelBrush}" BorderBrush="#2A3040" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,14">
                     <StackPanel>
-                        <!-- The Base Builder -->
+                        <!-- 3D Lite -->
                         <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon Grid.Column="0" Symbol="Cube24" Foreground="{DynamicResource BrandOrangeBrush}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                            <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextBodyBrush}" TextWrapping="Wrap">
+                                <Run FontWeight="SemiBold" Text="{DynamicResource UpdateWhatsNew120Title1}" Foreground="White"/><LineBreak/>
+                                <Run Text="{DynamicResource UpdateWhatsNew120Desc1}"/>
+                            </TextBlock>
+                        </Grid>
+
+                        <!-- HD cameras -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon Grid.Column="0" Symbol="Video24" Foreground="{DynamicResource BrandOrangeBrush}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                            <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextBodyBrush}" TextWrapping="Wrap">
+                                <Run FontWeight="SemiBold" Text="{DynamicResource UpdateWhatsNew120Title2}" Foreground="White"/><LineBreak/>
+                                <Run Text="{DynamicResource UpdateWhatsNew120Desc2}"/>
+                            </TextBlock>
+                        </Grid>
+
+                        <!-- Cameras and drones on the 3D map -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon Grid.Column="0" Symbol="Map24" Foreground="{DynamicResource BrandOrangeBrush}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                            <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextBodyBrush}" TextWrapping="Wrap">
+                                <Run FontWeight="SemiBold" Text="{DynamicResource UpdateWhatsNew120Title3}" Foreground="White"/><LineBreak/>
+                                <Run Text="{DynamicResource UpdateWhatsNew120Desc3}"/>
+                            </TextBlock>
+                        </Grid>
+
+                        <!-- Base scanning -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon Grid.Column="0" Symbol="ScanObject24" Foreground="{DynamicResource BrandOrangeBrush}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                            <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextBodyBrush}" TextWrapping="Wrap">
+                                <Run FontWeight="SemiBold" Text="{DynamicResource UpdateWhatsNew120Title4}" Foreground="White"/><LineBreak/>
+                                <Run Text="{DynamicResource UpdateWhatsNew120Desc4}"/>
+                            </TextBlock>
+                        </Grid>
+
+                        <!-- Base and Ship Builder (11.0) -->
+                        <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <ui:SymbolIcon Grid.Column="0" Symbol="Building24" Foreground="{DynamicResource BrandOrangeBrush}" Margin="0,2,10,0" VerticalAlignment="Top"/>
                             <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextBodyBrush}" TextWrapping="Wrap">
-                                <Run FontWeight="SemiBold" Text="{DynamicResource UpdateWhatsNew110Title1}" Foreground="White"/><LineBreak/>
-                                <Run Text="{DynamicResource UpdateWhatsNew110Desc1}"/>
-                            </TextBlock>
-                        </Grid>
-
-                        <!-- The Ship Builder -->
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <ui:SymbolIcon Grid.Column="0" Symbol="VehicleShip24" Foreground="{DynamicResource BrandOrangeBrush}" Margin="0,2,10,0" VerticalAlignment="Top"/>
-                            <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextBodyBrush}" TextWrapping="Wrap">
-                                <Run FontWeight="SemiBold" Text="{DynamicResource UpdateWhatsNew110Title2}" Foreground="White"/><LineBreak/>
-                                <Run Text="{DynamicResource UpdateWhatsNew110Desc2}"/>
-                            </TextBlock>
-                        </Grid>
-
-                        <!-- The Ship Simulator -->
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <ui:SymbolIcon Grid.Column="0" Symbol="Navigation24" Foreground="{DynamicResource BrandOrangeBrush}" Margin="0,2,10,0" VerticalAlignment="Top"/>
-                            <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextBodyBrush}" TextWrapping="Wrap">
-                                <Run FontWeight="SemiBold" Text="{DynamicResource UpdateWhatsNew110Title3}" Foreground="White"/><LineBreak/>
-                                <Run Text="{DynamicResource UpdateWhatsNew110Desc3}"/>
-                            </TextBlock>
-                        </Grid>
-
-                        <!-- Build together -->
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <ui:SymbolIcon Grid.Column="0" Symbol="PeopleTeam24" Foreground="{DynamicResource BrandOrangeBrush}" Margin="0,2,10,0" VerticalAlignment="Top"/>
-                            <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextBodyBrush}" TextWrapping="Wrap">
-                                <Run FontWeight="SemiBold" Text="{DynamicResource UpdateWhatsNew110Title4}" Foreground="White"/><LineBreak/>
-                                <Run Text="{DynamicResource UpdateWhatsNew110Desc4}"/>
-                            </TextBlock>
-                        </Grid>
-
-                        <!-- Import and export -->
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <ui:SymbolIcon Grid.Column="0" Symbol="ArrowImport24" Foreground="{DynamicResource BrandOrangeBrush}" Margin="0,2,10,0" VerticalAlignment="Top"/>
-                            <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextBodyBrush}" TextWrapping="Wrap">
-                                <Run FontWeight="SemiBold" Text="{DynamicResource UpdateWhatsNew110Title5}" Foreground="White"/><LineBreak/>
-                                <Run Text="{DynamicResource UpdateWhatsNew110Desc5}"/>
+                                <Run FontWeight="SemiBold" Text="{DynamicResource UpdateWhatsNew120Title5}" Foreground="White"/><LineBreak/>
+                                <Run Text="{DynamicResource UpdateWhatsNew120Desc5}"/>
                             </TextBlock>
                         </Grid>
                     </StackPanel>

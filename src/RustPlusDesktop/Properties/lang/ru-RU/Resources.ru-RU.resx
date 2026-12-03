@@ -8199,38 +8199,38 @@ Rust+ Desktop регистрирует локальное приложение �
   <data name="BuildRightsRevoked" xml:space="preserve">
     <value>Хост забрал у вас право строить. Вы снова только наблюдаете.</value>
   </data>
-  <data name="UpdateWhatsNew110Summary" xml:space="preserve">
-    <value>Два конструктора в одном обновлении: проектируй базу, строй собственный корабль, выходи на нём в море и стройте всё вместе.</value>
+  <data name="UpdateWhatsNew120Summary" xml:space="preserve">
+    <value>Версия 12 переносит ваши камеры в 3D: смотрите, что они видят, как настоящий 3D-мир, управляйте дронами прямо с 3D-карты и сканируйте базы в Base Builder.</value>
   </data>
-  <data name="UpdateWhatsNew110Title1" xml:space="preserve">
-    <value>Base Builder</value>
+  <data name="UpdateWhatsNew120Title1" xml:space="preserve">
+    <value>3D Lite для любой камеры</value>
   </data>
-  <data name="UpdateWhatsNew110Desc1" xml:space="preserve">
-    <value>Строй, обставляй и обходи свою базу по правилам игры: все DLC-скины, радиус шкафа (TC) и стоимость содержания.</value>
+  <data name="UpdateWhatsNew120Desc1" xml:space="preserve">
+    <value>Вместо точек LiDAR вы видите деревья, землю, дороги, базы и игроков как 3D-мир, воссозданный по данным камеры и карте вашего сервера. Без дополнительной подписки.</value>
   </data>
-  <data name="UpdateWhatsNew110Title2" xml:space="preserve">
-    <value>Новое: Ship Builder</value>
+  <data name="UpdateWhatsNew120Title2" xml:space="preserve">
+    <value>HD-камеры</value>
   </data>
-  <data name="UpdateWhatsNew110Desc2" xml:space="preserve">
-    <value>Строй лодки на Boat Building Station из всех деталей и оснастки, до трёх кораблей на участке, и смотри, сколько стоит каждый и что нужно, чтобы его потопить.</value>
+  <data name="UpdateWhatsNew120Desc2" xml:space="preserve">
+    <value>Камеры с HD Premium от Facepunch показывают настоящий HD-мир: каждую модель, анимированных игроков с тем, что у них в руках, траву, воду и тени.</value>
   </data>
-  <data name="UpdateWhatsNew110Title3" xml:space="preserve">
-    <value>Новое: Ship Simulator</value>
+  <data name="UpdateWhatsNew120Title3" xml:space="preserve">
+    <value>Камеры и дроны на 3D-карте (Premium)</value>
   </data>
-  <data name="UpdateWhatsNew110Desc3" xml:space="preserve">
-    <value>Узнай максимальную скорость и курс лодки по игровой физике, поднимай паруса, запускай моторы, а потом вставай за штурвал.</value>
+  <data name="UpdateWhatsNew120Desc3" xml:space="preserve">
+    <value>Каждая камера стоит на 3D-карте там, где она находится на самом деле. Смотрите через неё, поворачивайте её или управляйте дроном прямо с карты, а HD-камеры в реальном времени наносят на карту всё, что видят.</value>
   </data>
-  <data name="UpdateWhatsNew110Title4" xml:space="preserve">
-    <value>Строим вместе (Premium)</value>
+  <data name="UpdateWhatsNew120Title4" xml:space="preserve">
+    <value>Сканирование баз в Base Builder (Premium)</value>
   </data>
-  <data name="UpdateWhatsNew110Desc4" xml:space="preserve">
-    <value>Приглашай друзей на свою базу или корабль, выдавай права на строительство и смотрите в реальном времени, как вы строите и плаваете. Гости участвуют бесплатно.</value>
+  <data name="UpdateWhatsNew120Desc4" xml:space="preserve">
+    <value>Отсканируйте базу HD-камерой или дроном и сохраните её вместе с изображением в библиотеку Base Builder. Там её можно достраивать или смотреть на неё вживую на карте.</value>
   </data>
-  <data name="UpdateWhatsNew110Title5" xml:space="preserve">
-    <value>Импорт и экспорт</value>
+  <data name="UpdateWhatsNew120Title5" xml:space="preserve">
+    <value>Base Builder и Ship Builder</value>
   </data>
-  <data name="UpdateWhatsNew110Desc5" xml:space="preserve">
-    <value>Открывай проекты Builders Sanctuary и файлы CopyPaste, экспортируй базы для настоящих серверов Rust и размещай их на 3D-карте своего сервера.</value>
+  <data name="UpdateWhatsNew120Desc5" xml:space="preserve">
+    <value>Проектируйте, обставляйте и обходите свою базу, стройте собственный корабль и ходите на нём под парусом, стройте всё это вместе с друзьями. Импортируйте, экспортируйте и размещайте базы на 3D-карте вашего сервера.</value>
   </data>
   <data name="BuildInviteMessageShip" xml:space="preserve">
     <value>{0} приглашает вас вместе построить корабль в Ship Builder.</value>

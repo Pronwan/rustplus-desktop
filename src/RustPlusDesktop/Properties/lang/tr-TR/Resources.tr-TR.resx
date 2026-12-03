@@ -7106,38 +7106,38 @@ Panel istediğin gibi göründüğünde bu önizlemeyi kapat.</value>
   <data name="UiListenerRunning" xml:space="preserve">
     <value>Çalışıyor</value>
   </data>
-  <data name="UpdateWhatsNew110Summary" xml:space="preserve">
-    <value>Tek güncellemede iki builder: üssünü tasarla, kendi gemini inşa edip onunla yelken aç ve ikisini birlikte inşa edin.</value>
+  <data name="UpdateWhatsNew120Summary" xml:space="preserve">
+    <value>Sürüm 12 kameralarınızı 3D&apos;ye taşıyor: gördüklerini gerçek bir 3D dünya olarak izleyin, 3D haritadan drone uçurun ve üsleri tarayıp Base Builder&apos;a aktarın.</value>
   </data>
-  <data name="UpdateWhatsNew110Title1" xml:space="preserve">
-    <value>Base Builder</value>
+  <data name="UpdateWhatsNew120Title1" xml:space="preserve">
+    <value>Her Kamera için 3D Lite</value>
   </data>
-  <data name="UpdateWhatsNew110Desc1" xml:space="preserve">
-    <value>Üssünü oyunun kurallarıyla inşa et, döşe ve içinde dolaş; tüm DLC skinleri, TC menzili ve bakım maliyetleriyle.</value>
+  <data name="UpdateWhatsNew120Desc1" xml:space="preserve">
+    <value>LiDAR noktaları yerine ağaçları, zemini, yolları, üsleri ve oyuncuları, kameradan ve sunucunuzun haritasından yeniden oluşturulan bir 3D dünya olarak görürsünüz. Ek abonelik gerekmez.</value>
   </data>
-  <data name="UpdateWhatsNew110Title2" xml:space="preserve">
-    <value>Yeni: Ship Builder</value>
+  <data name="UpdateWhatsNew120Title2" xml:space="preserve">
+    <value>HD Kameralar</value>
   </data>
-  <data name="UpdateWhatsNew110Desc2" xml:space="preserve">
-    <value>Boat Building Station üzerinde tüm tekne parçaları ve donanımlarıyla tekneler inşa et, arsa başına en fazla üç gemi; her birinin maliyetini ve batırmak için ne gerektiğini gör.</value>
+  <data name="UpdateWhatsNew120Desc2" xml:space="preserve">
+    <value>Facepunch HD Premium&apos;a sahip kameralar gerçek HD dünyayı gösterir: her model, elinde tuttuklarıyla birlikte hareket eden oyuncular, çimen, su ve gölgeler.</value>
   </data>
-  <data name="UpdateWhatsNew110Title3" xml:space="preserve">
-    <value>Yeni: Ship Simulator</value>
+  <data name="UpdateWhatsNew120Title3" xml:space="preserve">
+    <value>3D Haritada Kameralar ve Drone&apos;lar (Premium)</value>
   </data>
-  <data name="UpdateWhatsNew110Desc3" xml:space="preserve">
-    <value>Teknenin azami hızını ve rotasını oyunun tekne fiziğine göre gör, yelkenleri aç, motorları çalıştır, sonra dümene geç ve yelken aç.</value>
+  <data name="UpdateWhatsNew120Desc3" xml:space="preserve">
+    <value>Her kamera 3D haritada gerçekte bulunduğu yerde durur. Doğrudan haritadan kameradan bakın, onu yönlendirin veya drone&apos;unuzu uçurun; HD kameralar gördüklerini haritaya canlı olarak çizer.</value>
   </data>
-  <data name="UpdateWhatsNew110Title4" xml:space="preserve">
-    <value>Birlikte İnşa Et (Premium)</value>
+  <data name="UpdateWhatsNew120Title4" xml:space="preserve">
+    <value>Üsleri Base Builder&apos;a Tarayın (Premium)</value>
   </data>
-  <data name="UpdateWhatsNew110Desc4" xml:space="preserve">
-    <value>Arkadaşlarını üssüne ya da gemine davet et, inşa yetkisi ver ve birbirinizi gerçek zamanlı olarak inşa ederken ve yelken açarken izleyin. Misafirler ücretsiz katılır.</value>
+  <data name="UpdateWhatsNew120Desc4" xml:space="preserve">
+    <value>Bir üssü HD kamera veya drone ile tarayın ve bir görselle birlikte Base Builder kitaplığınıza kaydedin. Orada üzerine inşa edin ya da haritada canlı izleyin.</value>
   </data>
-  <data name="UpdateWhatsNew110Title5" xml:space="preserve">
-    <value>İçe ve Dışa Aktarma</value>
+  <data name="UpdateWhatsNew120Title5" xml:space="preserve">
+    <value>Base Builder ve Ship Builder</value>
   </data>
-  <data name="UpdateWhatsNew110Desc5" xml:space="preserve">
-    <value>Builders Sanctuary tasarımlarını ve CopyPaste dosyalarını aç, üsleri gerçek Rust sunucuları için dışa aktar ve sunucunun 3D haritasına yerleştir.</value>
+  <data name="UpdateWhatsNew120Desc5" xml:space="preserve">
+    <value>Üssünüzü tasarlayın, döşeyin ve içinde gezin; kendi geminizi yapıp yelken açın ve ikisini de arkadaşlarınızla birlikte inşa edin. Üsleri içe ve dışa aktarın, sunucunuzun 3D haritasına yerleştirin.</value>
   </data>
   <data name="BuildInviteTitle" xml:space="preserve">
     <value>Birlikte inşa edelim mi?</value>
