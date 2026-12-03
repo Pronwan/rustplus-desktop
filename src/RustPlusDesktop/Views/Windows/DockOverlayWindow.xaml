@@ -47,7 +47,7 @@
                 BorderThickness="1,0,1,1"
                 Cursor="Hand">
             <TextBlock Text="&#xE70D;"
-                       FontFamily="Segoe MDL2 Assets"
+                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                        FontSize="10"
                        Foreground="#DD3FD7FF"
                        HorizontalAlignment="Center"
@@ -80,21 +80,21 @@
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="&#xE700;"
-                               FontFamily="Segoe MDL2 Assets"
+                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                FontSize="13"
                                Foreground="#99FFFFFF"
                                VerticalAlignment="Center"
                                Margin="0,0,8,0"/>
                     <TextBlock x:Name="TitleText"
                                Text="{DynamicResource CommandDockTitle}"
-                               FontSize="11"
+                               FontSize="{DynamicResource TypeCaption}"
                                FontWeight="SemiBold"
                                Foreground="#CCFFFFFF"
                                VerticalAlignment="Center"/>
                     <!--  Replaces the title while unlocked. Arranging is a mode, and a mode
                           nobody can see is one people get stuck in.  -->
                     <TextBlock x:Name="EditText"
-                               FontSize="11"
+                               FontSize="{DynamicResource TypeCaption}"
                                FontWeight="SemiBold"
                                Foreground="#FF3FD7FF"
                                VerticalAlignment="Center"
@@ -110,7 +110,7 @@
                             VerticalAlignment="Center"
                             Cursor="Arrow">
                     <TextBlock Text="&#xE71E;"
-                               FontFamily="Segoe MDL2 Assets"
+                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                FontSize="12"
                                Foreground="#99FFFFFF"
                                VerticalAlignment="Center"
@@ -124,7 +124,7 @@
                             VerticalAlignment="Center"
                             ValueChanged="SliZoom_ValueChanged"/>
                     <TextBlock x:Name="LblZoom"
-                               FontSize="11"
+                               FontSize="{DynamicResource TypeCaption}"
                                Foreground="#CCFFFFFF"
                                VerticalAlignment="Center"
                                Margin="8,0,0,0"
@@ -140,7 +140,7 @@
                     <ui:Button x:Name="BtnDone"
                                Padding="12,3"
                                Margin="0,0,6,0"
-                               FontSize="11"
+                               FontSize="{DynamicResource TypeCaption}"
                                Appearance="Primary"
                                Visibility="Collapsed"
                                Click="BtnLock_Click"/>
@@ -151,7 +151,7 @@
                                Foreground="White"
                                Click="BtnLock_Click">
                         <TextBlock x:Name="LockGlyph"
-                                   FontFamily="Segoe MDL2 Assets"
+                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                    FontSize="14"
                                    Text="&#xE72E;"/>
                     </ui:Button>
@@ -199,7 +199,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="HintGlyph"
-                               FontFamily="Segoe MDL2 Assets"
+                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                FontSize="14"
                                Foreground="#FF3FD7FF"
                                VerticalAlignment="Top"

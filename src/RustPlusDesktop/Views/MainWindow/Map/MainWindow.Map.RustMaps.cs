@@ -78,6 +78,7 @@ namespace RustPlusDesk.Views
 
         public void UpdateRustMapsUi()
         {
+            UpdateMap3DCameraUi();
             var profile = _vm.Selected;
             UpdateMapViewSelector();
             if (profile == null)
@@ -496,11 +497,47 @@ namespace RustPlusDesk.Views
             // An offline map is the file it was imported from. A live server's saved path is only
             // the map of some earlier parse: it may be last wipe's, so it has to prove itself.
             bool offlineOnly = IsOfflineOnlyProfile(profile);
+
+            // Local first: an existing parse, the saved map and the Rust install's maps folder. The server's level file
+            // (the one the web companion's HD camera loads; byte for byte the map Rust saves locally, under another
+            // name) is only downloaded when none of those matches this wipe. It still has to match the monuments.
             var result = await Map3DLocalBuildService.PrepareAsync(
                 profile, texture, profile.RustMapsMapId, references, effectiveWorldSize,
                 pickedMapPath: offlineOnly ? savedMapPath : null,
                 knownMapPath: offlineOnly ? null : savedMapPath);
             if (selectionVersion != _mapSelectionVersion || !ReferenceEquals(_vm.Selected, profile)) return null;
+
+#if HD_CAMERAS
+            if (result.NeedsManualMapSelection && !offlineOnly && _rust is RustPlusClientReal levelClient)
+            {
+                string? levelPath = null;
+                try
+                {
+                    var levelUrl = await levelClient.GetLevelUrlAsync();
+                    if (!string.IsNullOrEmpty(levelUrl))
+                    {
+                        bool cached = File.Exists(RustPlusDesk.Services.Map.LevelMapDownloadService.CachePath(levelUrl));
+                        AppendLog(cached
+                            ? $"{logPrefix} No local map matched; using the server's level file from the cache."
+                            : $"{logPrefix} No local map matched; downloading the server's level file...");
+                        levelPath = await RustPlusDesk.Services.Map.LevelMapDownloadService.GetAsync(levelUrl);
+                        if (levelPath == null) AppendLog($"{logPrefix} Could not download the server's level file.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppendLog($"{logPrefix} Level file download failed ({ex.Message}).");
+                }
+                if (selectionVersion != _mapSelectionVersion || !ReferenceEquals(_vm.Selected, profile)) return null;
+                if (levelPath != null)
+                {
+                    result = await Map3DLocalBuildService.PrepareAsync(
+                        profile, texture, profile.RustMapsMapId, references, effectiveWorldSize,
+                        pickedMapPath: null, knownMapPath: levelPath);
+                    if (selectionVersion != _mapSelectionVersion || !ReferenceEquals(_vm.Selected, profile)) return null;
+                }
+            }
+#endif
 
             if (result.NeedsManualMapSelection)
             {
@@ -694,24 +731,46 @@ namespace RustPlusDesk.Views
         /// building the 3D map first. Same gates as the 3D flow, because it is the
         /// same work on the same local files.
         /// </summary>
-        private async Task<bool> OfferMapParseForHeatmapAsync(ServerProfile profile)
+        private Task<bool> OfferMapParseForHeatmapAsync(ServerProfile profile)
+            => OfferMapParseAsync(profile, "[Heatmap]",
+                Helpers.Loc.Text(
+                    "HeatmapParseMapPrompt",
+                    "Heatmaps are read from the server's map file. Search for the matching map now and parse it? "
+                    + "This also adds the extra monuments and hot spots. The 3D map is not built."));
+
+        /// <summary>
+        /// The same offer for a camera window's 3D view, which is built on the parsed map (terrain, monuments,
+        /// roads). True when the map is parsed afterwards.
+        /// </summary>
+        internal Task<bool> OfferMapParseForCameraAsync()
+        {
+            var profile = _vm.Selected;
+            if (profile == null) return Task.FromResult(false);
+            return OfferMapParseAsync(profile, "[Camera]",
+                Helpers.Loc.Text(
+                    "CameraParseMapPrompt",
+                    "The camera's 3D view is built on the server's map file. Search for the matching map now and parse it? "
+                    + "This also adds the extra monuments and hot spots. The 3D map is not built."));
+        }
+
+        private async Task<bool> OfferMapParseAsync(ServerProfile profile, string tag, string prompt)
         {
             if (_isMap3DPreparing)
             {
-                AppendLog("[Heatmap] A map build is already running.");
+                AppendLog($"{tag} A map build is already running.");
                 return false;
             }
 
             bool isPlaceholder = !string.IsNullOrEmpty(profile.LocalMapFilePath);
             if (!profile.IsFullConnected && !isPlaceholder)
             {
-                AppendLog("[Heatmap] Fully connect to a server or select an imported offline map first.");
+                AppendLog($"{tag} Fully connect to a server or select an imported offline map first.");
                 return false;
             }
 
             if (!SupabaseAuthManager.IsDiscordAuthenticated && !SupabaseAuthManager.IsEmailAuthenticated)
             {
-                AppendLog("[Heatmap] Account or Discord login required before parsing the map file.");
+                AppendLog($"{tag} Account or Discord login required before parsing the map file.");
                 ShowMap3DAuthPopup();
                 return false;
             }
@@ -719,10 +778,7 @@ namespace RustPlusDesk.Views
             var ask = new Wpf.Ui.Controls.MessageBox
             {
                 Title = Helpers.Loc.Text("HeatmapParseMapTitle", "Parse map file?"),
-                Content = Helpers.Loc.Text(
-                    "HeatmapParseMapPrompt",
-                    "Heatmaps are read from the server's map file. Search for the matching map now and parse it? "
-                    + "This also adds the extra monuments and hot spots. The 3D map is not built."),
+                Content = prompt,
                 PrimaryButtonText = Helpers.Loc.Text("HeatmapParseMapConfirm", "Parse now"),
                 CloseButtonText = Helpers.Loc.Text("Cancel", "Cancel"),
                 Owner = this,
@@ -739,7 +795,7 @@ namespace RustPlusDesk.Views
                 var consent = new Map3DConsentWindow(this);
                 if (consent.ShowDialog() != true || !consent.Accepted)
                 {
-                    AppendLog("[Heatmap] Local map import canceled.");
+                    AppendLog($"{tag} Local map import canceled.");
                     return false;
                 }
 
@@ -753,21 +809,21 @@ namespace RustPlusDesk.Views
             UpdateRustMapsUi();
             try
             {
-                var result = await RunMapParserAsync(profile, isPlaceholder, "[Heatmap]");
+                var result = await RunMapParserAsync(profile, isPlaceholder, tag);
                 if (result == null || !result.ParserReady)
                 {
-                    AppendLog("[Heatmap] Map file could not be parsed.");
+                    AppendLog($"{tag} Map file could not be parsed.");
                     return false;
                 }
 
                 await LoadParsedMapDataAsync(result.FolderPath);
 
-                AppendLog($"[Heatmap] Map data ready, extra monuments and blocked zones loaded. Map file: {result.MapFilePath}");
+                AppendLog($"{tag} Map data ready, extra monuments and blocked zones loaded. Map file: {result.MapFilePath}");
                 return true;
             }
             catch (Exception ex)
             {
-                AppendLog($"[Heatmap] Parsing failed: {ex.Message}");
+                AppendLog($"{tag} Parsing failed: {ex.Message}");
                 return false;
             }
             finally
@@ -829,12 +885,14 @@ namespace RustPlusDesk.Views
         private static void SetMapViewButtonState(System.Windows.Controls.Control button, bool active)
         {
             button.Background = active
-                ? new SolidColorBrush(Color.FromRgb(0x2B, 0x62, 0x78))
+                ? (Brush?)Application.Current.TryFindResource("AccentHoverFill") ?? new SolidColorBrush(Color.FromArgb(0x2B, 0x60, 0xCD, 0xFF))
                 : Brushes.Transparent;
             button.BorderBrush = active
-                ? new SolidColorBrush(Color.FromArgb(0x55, 0x7F, 0xA5, 0xB5))
+                ? (Brush?)Application.Current.TryFindResource("Accent") ?? new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFF))
                 : Brushes.Transparent;
-            button.Foreground = active ? Brushes.White : new SolidColorBrush(Color.FromRgb(0xB8, 0xC0, 0xCC));
+            button.Foreground = active
+                ? (Brush?)Application.Current.TryFindResource("TextPrimary") ?? Brushes.White
+                : (Brush?)Application.Current.TryFindResource("TextSecondary") ?? new SolidColorBrush(Color.FromRgb(0xA3, 0xAD, 0xBD));
         }
 
         private void BtnToggleHeatmapGate_Click(object sender, RoutedEventArgs e)
@@ -1060,6 +1118,7 @@ namespace RustPlusDesk.Views
             _map3DWebView.ZoomFactor = 1.0;
             // Building on a placed base uses the same belt, wheel and item browser as the workshop, and their icons.
             MapBuilderItemIcons(_map3DWebView.CoreWebView2);
+            MapCameraFeedHosts(_map3DWebView.CoreWebView2);
             _map3DResourceRequestHandler = (_, args) => HandleMap3DResourceRequest(args, runtimeRoot);
             _map3DWebView.CoreWebView2.AddWebResourceRequestedFilter($"https://{host}/*", CoreWebView2WebResourceContext.All);
             _map3DWebView.CoreWebView2.AddWebResourceRequestedFilter("https://rustplus-api.invalid/archipel/*", CoreWebView2WebResourceContext.All);
@@ -1242,6 +1301,55 @@ namespace RustPlusDesk.Views
                         {
                             ApplyMap3DLayerToggle(doc.RootElement);
                         }
+                        else if (typeStr == "camera_open")
+                        {
+                            OpenCameraFromMap3D(doc.RootElement);
+                        }
+                        else if (typeStr == "camera_steer")
+                        {
+                            var steer = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => SteerCameraFromMap3D(steer)));
+                        }
+                        else if (typeStr == "camera_trees")
+                        {
+                            var trees = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ToggleCameraTrees(trees)));
+                        }
+                        else if (typeStr == "camera_lite")
+                        {
+                            var lite = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ToggleMapCameraLite(lite)));
+                        }
+                        else if (typeStr == "camera_gone")
+                        {
+                            var gone = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ForgetGoneFromMap3D(gone)));
+                        }
+                        else if (typeStr == "camera_wipe")
+                        {
+                            var wipe = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => WipeCameraFromMap3D(wipe)));
+                        }
+                        else if (typeStr == "camera_forget")
+                        {
+                            var forget = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ForgetCameraFromMap3D(forget)));
+                        }
+                        else if (typeStr == "camera_feed")
+                        {
+                            var feed = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ToggleCameraFeed(feed)));
+                        }
+                        else if (typeStr == "camera_land")
+                        {
+                            var land = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => LandMapCameraView(land)));
+                        }
+                        else if (typeStr == "camera_probe")
+                        {
+                            var probe = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ProbeCameraFromMap3D(probe)));
+                        }
                         else if (typeStr == "save_buildings")
                         {
                             if (!string.IsNullOrEmpty(_currentMapFolderPath))
@@ -1264,6 +1372,8 @@ namespace RustPlusDesk.Views
             {
                 SyncMapLayersTo3D();
                 SyncLiveMarkersTo3DMap();
+                SyncCamerasTo3D();
+                InitCameraFeedOnMap();
                 RefreshEventDock();
             }
         }

@@ -2066,38 +2066,38 @@
   <data name="BuildRightsRevoked" xml:space="preserve">
     <value>主持人收回了你的建造權限。你又只能觀看了。</value>
   </data>
-  <data name="UpdateWhatsNew110Summary" xml:space="preserve">
-    <value>一次更新，兩個建造器：設計你的基地，建造自己的船並駕駛它出海，還能和好友一起建造。</value>
+  <data name="UpdateWhatsNew120Summary" xml:space="preserve">
+    <value>版本 12 讓你的攝影機進入 3D：以真實的 3D 世界查看攝影機所見，在 3D 地圖上操控無人機，並將基地掃描進 Base Builder。</value>
   </data>
-  <data name="UpdateWhatsNew110Title1" xml:space="preserve">
-    <value>Base Builder</value>
+  <data name="UpdateWhatsNew120Title1" xml:space="preserve">
+    <value>所有攝影機都能用 3D Lite</value>
   </data>
-  <data name="UpdateWhatsNew110Desc1" xml:space="preserve">
-    <value>依照遊戲規則建造、佈置並在基地中行走，包含所有 DLC 外觀、TC 範圍與維護費用。</value>
+  <data name="UpdateWhatsNew120Desc1" xml:space="preserve">
+    <value>不再只是 LiDAR 點：樹木、地形、道路、基地和玩家都以 3D 世界呈現，由攝影機資料和伺服器地圖重建。無需額外訂閱。</value>
   </data>
-  <data name="UpdateWhatsNew110Title2" xml:space="preserve">
-    <value>新增：Ship Builder</value>
+  <data name="UpdateWhatsNew120Title2" xml:space="preserve">
+    <value>HD 攝影機</value>
   </data>
-  <data name="UpdateWhatsNew110Desc2" xml:space="preserve">
-    <value>在 Boat Building Station 上用所有船體零件與船上設備建造船隻，每塊地最多三艘，並查看每艘的造價以及擊沉它所需的彈藥。</value>
+  <data name="UpdateWhatsNew120Desc2" xml:space="preserve">
+    <value>開通 Facepunch HD Premium 的攝影機顯示真實的 HD 世界：每個模型、能看到手持物品的動態玩家、草地、水面和陰影。</value>
   </data>
-  <data name="UpdateWhatsNew110Title3" xml:space="preserve">
-    <value>新增：Ship Simulator</value>
+  <data name="UpdateWhatsNew120Title3" xml:space="preserve">
+    <value>3D 地圖上的攝影機和無人機（Premium）</value>
   </data>
-  <data name="UpdateWhatsNew110Desc3" xml:space="preserve">
-    <value>依據遊戲本身的船隻物理查看最高速度與航向，升起船帆、啟動引擎，然後親自掌舵出航。</value>
+  <data name="UpdateWhatsNew120Desc3" xml:space="preserve">
+    <value>每台攝影機都顯示在 3D 地圖上的真實位置。直接在地圖上查看畫面、控制攝影機或駕駛無人機，HD 攝影機看到的內容會即時繪製到地圖上。</value>
   </data>
-  <data name="UpdateWhatsNew110Title4" xml:space="preserve">
-    <value>一起建造（Premium）</value>
+  <data name="UpdateWhatsNew120Title4" xml:space="preserve">
+    <value>將基地掃描進 Base Builder（Premium）</value>
   </data>
-  <data name="UpdateWhatsNew110Desc4" xml:space="preserve">
-    <value>邀請好友來到你的基地或船上，授予建造權限，即時看到彼此建造與航行。訪客免費加入。</value>
+  <data name="UpdateWhatsNew120Desc4" xml:space="preserve">
+    <value>用 HD 攝影機或無人機掃描基地，並連同圖片儲存到 Base Builder 庫中。在那裡繼續建造，或在地圖上即時查看。</value>
   </data>
-  <data name="UpdateWhatsNew110Title5" xml:space="preserve">
-    <value>匯入與匯出</value>
+  <data name="UpdateWhatsNew120Title5" xml:space="preserve">
+    <value>Base Builder 和 Ship Builder</value>
   </data>
-  <data name="UpdateWhatsNew110Desc5" xml:space="preserve">
-    <value>開啟 Builders Sanctuary 設計與 CopyPaste 檔案，為真實的 Rust 伺服器匯出基地，並將其放到伺服器的 3D 地圖上。</value>
+  <data name="UpdateWhatsNew120Desc5" xml:space="preserve">
+    <value>設計、佈置並親自走進你的基地，建造自己的船並揚帆航行，還能與好友一起建造。匯入、匯出基地，並將其放置到伺服器的 3D 地圖上。</value>
   </data>
   <data name="BuildInviteMessageShip" xml:space="preserve">
     <value>{0} 邀請你在 Ship Builder 中一起建造一艘船。</value>

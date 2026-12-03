@@ -41,9 +41,9 @@
                         <TextBlock Text="{DynamicResource PatchNotesHeader}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                             <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="4" Padding="6,1" Margin="0,0,6,0">
-                                <TextBlock Text="{Binding CurrentVersionFormatted, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Text="{Binding CurrentVersionFormatted, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="{DynamicResource TypeCaption}" FontWeight="Bold" Foreground="White"/>
                             </Border>
-                            <TextBlock Text="Changelog &amp; Release Archive" FontSize="11" Foreground="{DynamicResource TextSubtle}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Changelog &amp; Release Archive" FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextSubtle}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -129,19 +129,19 @@
                         <ComboBoxItem Tag="All" IsSelected="True">
                             <StackPanel Orientation="Horizontal">
                                 <ui:SymbolIcon Symbol="Layer24" Margin="0,0,8,0" FontSize="14" Foreground="{DynamicResource Accent}"/>
-                                <TextBlock Text="All Releases" VerticalAlignment="Center" FontSize="11" FontWeight="Medium"/>
+                                <TextBlock Text="All Releases" VerticalAlignment="Center" FontSize="{DynamicResource TypeCaption}" FontWeight="Medium"/>
                             </StackPanel>
                         </ComboBoxItem>
                         <ComboBoxItem Tag="Major">
                             <StackPanel Orientation="Horizontal">
                                 <ui:SymbolIcon Symbol="Sparkle24" Margin="0,0,8,0" FontSize="14" Foreground="{DynamicResource BrandOrangeBrush}"/>
-                                <TextBlock Text="Major Updates" VerticalAlignment="Center" FontSize="11" FontWeight="Medium"/>
+                                <TextBlock Text="Major Updates" VerticalAlignment="Center" FontSize="{DynamicResource TypeCaption}" FontWeight="Medium"/>
                             </StackPanel>
                         </ComboBoxItem>
                         <ComboBoxItem Tag="Hotfix">
                             <StackPanel Orientation="Horizontal">
                                 <ui:SymbolIcon Symbol="Wrench24" Margin="0,0,8,0" FontSize="14" Foreground="{DynamicResource Accent}"/>
-                                <TextBlock Text="Hotfixes Only" VerticalAlignment="Center" FontSize="11" FontWeight="Medium"/>
+                                <TextBlock Text="Hotfixes Only" VerticalAlignment="Center" FontSize="{DynamicResource TypeCaption}" FontWeight="Medium"/>
                             </StackPanel>
                         </ComboBoxItem>
                     </ComboBox>
@@ -194,7 +194,7 @@
                                             </Grid>
 
                                             <!-- Version Headline -->
-                                            <TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="11" Foreground="{DynamicResource TextSubtle}" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="32"/>
+                                            <TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextSubtle}" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="32"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -214,9 +214,9 @@
                         <StackPanel x:Name="PatchNotesContent">
 
                             <!-- ============================================== -->
-                            <!-- v11.4.3 HOTFIX -->
+                            <!-- v12.0.0 MAJOR RELEASE -->
                             <!-- ============================================== -->
-                            <Border x:Name="Card_v11_4_3"
+                            <Border x:Name="Card_v12_0_0"
                                     Background="{DynamicResource SurfaceAlt}"
                                     BorderBrush="{DynamicResource Accent}"
                                     BorderThickness="1.5"
@@ -228,10 +228,172 @@
                                     <Grid Margin="0,0,0,12">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,10,0">
-                                                <TextBlock Text="LATEST RELEASE" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                                                <TextBlock Text="LATEST RELEASE" FontSize="{DynamicResource TypeCaption}" FontWeight="Bold" Foreground="White"/>
                                             </Border>
-                                            <TextBlock Text="v11.4.3 | Correct Switch States"
+                                            <TextBlock Text="v12.0.0 | Cameras in 3D: 3D Lite, HD Cameras, Drones on the 3D Map &amp; Base Scanning"
                                                        FontWeight="Bold" FontSize="18" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Summary Lead Box -->
+                                    <Border Background="{DynamicResource AccentTintBrush}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                                        <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="{DynamicResource TextPrimary}">
+                                            Version 12 turns your Rust+ cameras into windows into the 3D world. 3D Lite rebuilds what any camera sees as a 3D scene, from the camera's own LiDAR rays and your server's parsed map, with no extra subscription. Cameras with Facepunch's HD Premium show the real HD world. And on the 3D map every camera now sits where it really is: look through it, fly your drones from there and scan bases straight into the Base Builder.
+                                        </TextBlock>
+                                    </Border>
+
+                                    <!-- 3D Lite -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="Cube24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="3D Lite for Every Camera" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; From Points to a World:</Run>
+                                            Instead of LiDAR dots you see the scene as a 3D world: the game's own trees, terrain, roads and power poles, the walls, floors and roofs of bases with their doors and windows, players as animated figures with their names, and animals. Only what the camera's rays really hit is drawn, so it never shows something that is not there.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Daylight &amp; Settings:</Run>
+                                            The sun follows the game's time of day, with light clouds and soft shadows, and players face the way they walk. The settings let you choose how far trees are drawn in detail.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Works With Every Camera:</Run>
+                                            3D Lite is free and builds on your server's parsed map. If the map is not parsed yet, the camera window offers to do it for you. Switch between Standard (the LiDAR points) and 3D Lite at any time.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- HD Cameras -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="Video24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="HD Cameras" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                            <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="FACEPUNCH HD" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; The Real HD World:</Run>
+                                            On cameras with Facepunch's HD Premium the camera window shows the full HD view: every model in its place, animated players with the weapon or tool in their hands, trees, grass, water, the game's decor, world lights and shadows. You can still switch to 3D Lite or the LiDAR points.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Smooth Loading:</Run>
+                                            Models stream in without stutter, and the view fills in completely on slower PCs and 60 Hz screens too.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Camera Switcher:</Run>
+                                            Jump between your cameras from a list in the camera window, with a preview of what each one saw last.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- Cameras on the 3D Map -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="CameraDome24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="Cameras &amp; Drones on the 3D Map" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Every Camera in Its Place:</Run>
+                                            Open the Cameras panel on the 3D map: each camera sits where it really is, with a cone showing where it looks. Click one to fly there and look through it, and see at a glance which cameras are out of reach or were deleted.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Fly Drones From the Map (Premium):</Run>
+                                            Open a drone, PTZ camera or turret in a small panel and steer it with the sticks or your keyboard while the map stays around you. Switch the panel to 3D Lite to see the camera's 3D view right there. Drones fly from the map even without HD.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Live Camera Feed (Premium):</Run>
+                                            HD cameras draw what they see straight into the 3D map: bases, deployables, animals and players, live. Bases stay on the map after the camera moves on and only disappear once a camera shows they are really gone.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- Base scanning -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="ScanObject24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="Scan Bases into the Base Builder" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                            <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="PREMIUM" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Scan &amp; Save:</Run>
+                                            Fly an HD drone around a base or point an HD camera at it, and the base builds up on the 3D map piece by piece, turrets, high walls and embrasures included. One click saves it to your Base Builder library as a Scanned build, with a picture taken automatically.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Build On It or Watch It:</Run>
+                                            Open the scanned base in the Base Builder to walk through it, check its upkeep or build on it, or keep watching it live on the 3D map.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- The 3D map looks like Rust -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="Earth24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="The 3D Map Looks Like Rust" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Rust's Own Ground, Water &amp; Roads:</Run>
+                                            The 3D map now paints the ground with the game's own textures, draws the sea and rivers the way Rust does, and lays roads, trails and rails with Facepunch's own meshes and textures.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- A fresh look -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="PaintBrush24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="A Fresh Look" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Cleaner Design:</Run>
+                                            Consistent colours, spacing and Fluent icons across the app, calmer animations and easier-to-read small text.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Community Hub &amp; Tickets:</Run>
+                                            Both are redesigned for the sidebar. The Community Hub gets icon tabs, an unread badge and reworked friends and block lists. Tickets show one pane at a time with a compact composer.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,10" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Fixes:</Run>
+                                        The app asks you to sign in again when your session runs out, keeps retrying a server that is restarting, and Smart App Control no longer stops it from signing in. Chat drafts stay with their channel, and the chat search clears when the chat closes. Genetics Lab offers a retry when it cannot load. Group toggles carry on past unavailable switches. The Raid catalog and shopping list stay reachable in narrow windows. View Players no longer opens the Cameras tab, server names stay hidden in the delete confirmation, and the settings search only offers settings you can reach.
+                                    </TextBlock>
+
+                                    <views:ImageGallery Margin="0,4,0,4">
+                                        <views:GalleryItem ImagePath="pack://application:,,,/Assets/Screenshots/12.0/lidar-vs-3d-lite.jpg" Description="The same camera twice: the LiDAR points on the left, 3D Lite on the right, with the game's trees, a player and a horse"/>
+                                        <views:GalleryItem ImagePath="pack://application:,,,/Assets/Screenshots/12.0/hd-camera-view.jpg" Description="An HD camera with Facepunch's HD Premium: the real world with every model, grass, light and shadows"/>
+                                        <views:GalleryItem ImagePath="pack://application:,,,/Assets/Screenshots/12.0/drone-base-scan-3d-map.jpg" Description="Flying a drone from the 3D map: its view cone, the live picture bottom centre, and the base it scans building up on the map"/>
+                                        <views:GalleryItem ImagePath="pack://application:,,,/Assets/Screenshots/12.0/scanned-base-in-builder.jpg" Description="The scanned base in the Base Builder, ready to walk through or build on"/>
+                                    </views:ImageGallery>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ============================================== -->
+                            <!-- v11.4.3 HOTFIX -->
+                            <!-- ============================================== -->
+                            <Border x:Name="Card_v11_4_3"
+                                    Background="{DynamicResource SurfaceAlt}"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="16"
+                                    Margin="0,0,0,16">
+                                <StackPanel>
+                                    <!-- Header Banner -->
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="v11.4.3 | Correct Switch States"
+                                                       FontWeight="Bold" FontSize="18" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                         </StackPanel>
                                     </Grid>
 

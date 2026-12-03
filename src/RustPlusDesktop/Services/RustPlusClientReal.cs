@@ -30,7 +30,7 @@ namespace RustPlusDesk.Services;
 
 
 
-public sealed class RustPlusClientReal : IRustPlusClient, IDisposable
+public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
 {
     private RustPlus? _api;
     private readonly Action<string> _log;
@@ -41,6 +41,17 @@ public sealed class RustPlusClientReal : IRustPlusClient, IDisposable
     private int _playerToken;
     // The route the last successful connect took, reused by camera sessions.
     private RustPlusConnection? _connectionCurrent;
+
+    /// <summary>The connected server as <c>host:port</c>: what camera poses are filed under for the 3D map.</summary>
+    internal string? CurrentServerKey { get; private set; }
+
+#if HD_CAMERAS
+    /// <summary>A camera for the 3D map's feed: its own connection, the HD view's entity table only (no rays).</summary>
+    internal Task<RustPlusDesk.Services.Camera.HdCameraSession> StartCameraFeedSessionAsync(string cameraId, CancellationToken ct)
+        => _connectionCurrent is { } c
+            ? RustPlusDesk.Services.Camera.HdCameraSession.StartAsync(c, cameraId, 0, null, ct)
+            : throw new InvalidOperationException("Not connected.");
+#endif
     private const int RequestTimeoutMs = 2500;
     public RustPlusClientReal(Action<string> log) => _log = log;
     public event Action<uint, bool, string?>? DeviceStateEvent;
@@ -797,10 +808,28 @@ public sealed class RustPlusClientReal : IRustPlusClient, IDisposable
         if (string.IsNullOrWhiteSpace(cameraId)) throw new ArgumentException("cameraId required", nameof(cameraId));
         if (_api is null || _connectionCurrent is null) throw new InvalidOperationException("Not connected.");
 
+#if HD_CAMERAS
+        // The map tab's connection as a second source for the ground colours.
+        async Task<RustPlusApi.Data.ServerMap?> MainMap(CancellationToken c)
+        {
+            var api = _api;
+            if (api is null) return null;
+            var r = await api.GetMapAsync(c).ConfigureAwait(false);
+            return r.IsSuccess ? r.Data : null;
+        }
+
+        var session = await RustPlusDesk.Services.Camera.CameraSession
+            .StartAsync(_connectionCurrent, cameraId, ct, MainMap)
+            .ConfigureAwait(false);
+        session.ServerKey = CurrentServerKey;   // its poses go to the 3D map's camera layer
+        return session;
+#else
         return await RustPlusDesk.Services.Camera.CameraSession
             .StartAsync(_connectionCurrent, cameraId, ct)
             .ConfigureAwait(false);
+#endif
     }
+
 
 
 
@@ -826,7 +855,11 @@ public sealed class RustPlusClientReal : IRustPlusClient, IDisposable
             if (tsUtc == default || tsUtc < new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc))
                 tsUtc = DateTime.UtcNow;
 
-            TeamChatReceived?.Invoke(this, new TeamChatMessage(tsUtc, author, steamId, text));
+            // Seconds, untouched: the library builds Time from unix seconds as UTC, so this is
+            // the server's own value - the one the cloud hears for the same message.
+            long? serverTime = unix.HasValue && unix.Value > 0 && unix.Value < 100_000_000_000 ? unix.Value : null;
+
+            TeamChatReceived?.Invoke(this, new TeamChatMessage(tsUtc, author, steamId, text, ServerTime: serverTime));
         }
         catch
         {
@@ -4502,7 +4535,12 @@ public sealed class RustPlusClientReal : IRustPlusClient, IDisposable
         lock (_subscribed) _subscribed.Clear();
         _eventsHooked = false;
 
-        var authToken = RustCompanionAuthService.ReadCurrentToken();
+        // Naming RustCompanionAuthService here made this whole method fail to compile when Smart
+        // App Control blocked RustPlus.Auth.dll; say so instead of claiming the login is missing.
+        if (!RustPlusAuthAssembly.IsAvailable)
+            throw new RustPlusConnectionException(ConnectionFailureKind.AuthBlocked,
+                RustPlusAuthAssembly.UnavailableReason ?? "RustPlus.Auth.dll is unavailable.");
+        var authToken = RustPlusAuthAssembly.TryReadCurrentToken();
         var serverId = RustPlusConnectionException.RequireCompanionCredentials(profile.ServerId, authToken);
         ConnectionFailureKind routeFailure = ConnectionFailureKind.Unavailable;
         async Task<(bool ok, string? err, bool isDenied)> TryAsync(RustPlusConnection connection, string route)
@@ -4585,6 +4623,9 @@ public sealed class RustPlusClientReal : IRustPlusClient, IDisposable
         if (ok)
         {
             _connectionCurrent = connection;
+            // Through the companion socket every server has the same host name (companion-socket): its server id tells
+            // them apart. (Camera poses and scans are filed under this key.)
+            CurrentServerKey = serverId != Guid.Empty ? "server-" + serverId.ToString("N") : profile.Host + ":" + profile.Port;
             HookEventsIfNeeded();
             return;
         }

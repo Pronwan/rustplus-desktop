@@ -751,6 +751,7 @@ public partial class MainWindow
         }
 
         if (_rust is not RustPlusClientReal real) return false;
+        var profile = _vm?.Selected;
 
         if (text == null)
         {
@@ -809,9 +810,13 @@ public partial class MainWindow
         lock (pending) { pending.Remove(trackKey); }
         if (sentOk)
         {
-            string myName = _vm?.Selected?.Name ?? "Me";
-            var selfMsg = new TeamChatMessage(DateTime.UtcNow, myName, _mySteamId, text);
-            AppendChatIfNew(selfMsg, channel, isHistorical: false);
+            // A late echo fallback must not write the old server's message into the new history.
+            if (ReferenceEquals(profile, _vm?.Selected) && ReferenceEquals(real, _rust))
+            {
+                string myName = profile?.Name ?? "Me";
+                var selfMsg = new TeamChatMessage(DateTime.UtcNow, myName, _mySteamId, text);
+                AppendChatIfNew(selfMsg, channel, isHistorical: false);
+            }
             return true;
         }
 
@@ -848,7 +853,7 @@ public partial class MainWindow
         AppendChatIfNew(m, ChatChannel.Clan, isHistorical: false);
     }
 
-    private bool AppendChatIfNew(TeamChatMessage m, ChatChannel channel, bool isHistorical = false)
+    private bool AppendChatIfNew(TeamChatMessage m, ChatChannel channel, bool isHistorical = false, bool skipDiscordRelay = false)
     {
         var log = channel == ChatChannel.Clan ? _clanChatHistoryLog : _chatHistoryLog;
 
@@ -929,7 +934,7 @@ public partial class MainWindow
                     isAutomated = _recentAutomatedMessages.Remove(m.Text);
                 }
 
-                if (!isAutomated)
+                if (!isAutomated && !skipDiscordRelay)
                 {
                     string emoji = channel == ChatChannel.Clan ? "🏰" : "💬";
                     _ = DiscordBotListenerService.Instance.SendNotificationAsync("chat", $"{emoji} **{m.Author}**: {m.Text}");
@@ -1030,8 +1035,6 @@ public partial class MainWindow
         }
 
         _activeChatChannel = channel;
-        TxtChatInput?.Clear();
-        if (ChatErrorBox != null) ChatErrorBox.Visibility = Visibility.Collapsed;
 
         // Reset unread count for the active channel
         if (channel == ChatChannel.Team) _unreadTeamCount = 0;
@@ -1120,7 +1123,7 @@ public partial class MainWindow
         // from here exactly when somebody is most likely to be looking for people to play with.
         var connected = _rust is RustPlusClientReal && (_vm.Selected?.IsConnected ?? false);
 
-        if (!connected)
+        if (!connected && !IsDevChatSandboxActive)
         {
             if (!GlobalLaneAvailable)
             {
@@ -1135,30 +1138,33 @@ public partial class MainWindow
             return;
         }
 
-        var real = (RustPlusClientReal)_rust!;
+        if (connected)
+        {
+            var real = (RustPlusClientReal)_rust!;
 
-        try
-        {
-            real.TeamChatReceived -= Real_TeamChatReceived;
-            real.TeamChatReceived += Real_TeamChatReceived;
-            await real.PrimeTeamChatAsync();
-        }
-        catch (InvalidOperationException)
-        {
-            ShowInfoSnackbar(Properties.Resources.SnackbarTitleChat, Properties.Resources.PleaseConnectFirst, WpfUi.ControlAppearance.Info);
-            return;
-        }
-        catch (Exception ex)
-        {
-            AppendLog("PrimeChat failed: " + ex.Message);
-            ShowInfoSnackbar(Properties.Resources.SnackbarTitleChat, Properties.Resources.ChatNotAvailable, WpfUi.ControlAppearance.Danger);
-            return;
-        }
+            try
+            {
+                real.TeamChatReceived -= Real_TeamChatReceived;
+                real.TeamChatReceived += Real_TeamChatReceived;
+                await real.PrimeTeamChatAsync();
+            }
+            catch (InvalidOperationException)
+            {
+                ShowInfoSnackbar(Properties.Resources.SnackbarTitleChat, Properties.Resources.PleaseConnectFirst, WpfUi.ControlAppearance.Info);
+                return;
+            }
+            catch (Exception ex)
+            {
+                AppendLog("PrimeChat failed: " + ex.Message);
+                ShowInfoSnackbar(Properties.Resources.SnackbarTitleChat, Properties.Resources.ChatNotAvailable, WpfUi.ControlAppearance.Danger);
+                return;
+            }
 
-        _ = PrimeClanChatIfNeededAsync(real).ContinueWith(t =>
-        {
-            if (t.Exception != null) AppendLog("PrimeClanChat failed: " + t.Exception.InnerException?.Message);
-        }, TaskScheduler.Default);
+            _ = PrimeClanChatIfNeededAsync(real).ContinueWith(t =>
+            {
+                if (t.Exception != null) AppendLog("PrimeClanChat failed: " + t.Exception.InnerException?.Message);
+            }, TaskScheduler.Default);
+        }
 
         _displayedMessagesCount = 20;
         _clanDisplayedMessagesCount = 20;
@@ -1193,9 +1199,12 @@ public partial class MainWindow
             ShowChatOverlayCard();
         }
 
+        if (!connected) return;
+
+        var connectedReal = (RustPlusClientReal)_rust!;
         try
         {
-            var history = await real.GetTeamChatHistoryAsync(_lastChatTsForCurrentServer, limit: 120);
+            var history = await connectedReal.GetTeamChatHistoryAsync(_lastChatTsForCurrentServer, limit: 120);
             if (history != null && history.Count > 0)
             {
                 bool anyNew = false;
@@ -1229,7 +1238,7 @@ public partial class MainWindow
         ChatContentBorder.Visibility = Visibility.Visible;
         ChatContentBorder.Opacity = 0;
 
-        var fade = new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200));
+        var fade = new System.Windows.Media.Animation.DoubleAnimation(0, 1, Helpers.Motion.For(Helpers.Motion.Fast)) { EasingFunction = Helpers.Motion.Enter };
         var sb = new System.Windows.Media.Animation.Storyboard();
         sb.Children.Add(fade);
         System.Windows.Media.Animation.Storyboard.SetTarget(fade, ChatContentBorder);
@@ -1274,7 +1283,7 @@ public partial class MainWindow
     {
         if (ChatContentBorder.Visibility == Visibility.Collapsed) return;
 
-        var fade = new System.Windows.Media.Animation.DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(150));
+        var fade = new System.Windows.Media.Animation.DoubleAnimation(1, 0, Helpers.Motion.For(Helpers.Motion.Fast)) { EasingFunction = Helpers.Motion.Exit };
         var sb = new System.Windows.Media.Animation.Storyboard();
         sb.Children.Add(fade);
         System.Windows.Media.Animation.Storyboard.SetTarget(fade, ChatContentBorder);
@@ -1284,7 +1293,7 @@ public partial class MainWindow
         {
             ChatContentBorder.Visibility = Visibility.Collapsed;
             if (ChatErrorBox != null) ChatErrorBox.Visibility = Visibility.Collapsed;
-            if (ChatSearchPanel != null) ChatSearchPanel.Visibility = Visibility.Collapsed;
+            CloseChatSearch();
             if (ChatQuickCommandsDrawer != null) ChatQuickCommandsDrawer.Visibility = Visibility.Collapsed;
             UpdateUnreadBadges();
         };
@@ -1296,55 +1305,90 @@ public partial class MainWindow
         CloseChatOverlay();
     }
 
+    private readonly MainChatComposerState _chatComposer = new();
+    private bool _restoringChatDraft;
+
+    private MainChatComposerState.Destination CurrentChatDestination() => new(_activeChatChannel,
+        _activeChatChannel == ChatChannel.Global
+            ? Services.Cloud.CloudAuthManager.CurrentUser?.Id ?? ""
+            : _vm?.Selected?.CacheKey ?? "");
+
+    private bool IsChatComposerRestricted(MainChatComposerState.Destination destination) =>
+        destination.Lane == ChatChannel.Global && (!GlobalLaneAvailable || Services.Social.GlobalChatFeed.Sanction != null);
+
+    private void RefreshChatComposer(bool restoreDraft = false)
+    {
+        if (TxtChatInput == null || BtnSendChat == null) return;
+        var destination = CurrentChatDestination();
+        if (restoreDraft)
+        {
+            string draft = _chatComposer.Draft(destination);
+            if (TxtChatInput.Text != draft)
+            {
+                _restoringChatDraft = true;
+                try { TxtChatInput.Text = draft; }
+                finally { _restoringChatDraft = false; }
+            }
+        }
+        bool enabled = _chatComposer.CanCompose(destination, IsChatComposerRestricted(destination));
+        TxtChatInput.IsEnabled = enabled;
+        BtnSendChat.IsEnabled = enabled;
+        // Back to the resource reference, not a copied string, so a language change still updates it.
+        if (_chatComposer.IsSending(destination)) BtnSendChat.Content = "…";
+        else BtnSendChat.SetResourceReference(ContentControl.ContentProperty, "Send");
+        if (ChatErrorBox != null && ChatErrorText != null)
+        {
+            string? error = _chatComposer.Error(destination);
+            ChatErrorText.Text = error ?? "";
+            ChatErrorBox.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
+        }
+    }
+
     private async Task SendChatInputAsync()
     {
-        var text = TxtChatInput.Text.Trim();
-        if (string.IsNullOrEmpty(text)) return;
-
-        if (ChatErrorBox != null) ChatErrorBox.Visibility = Visibility.Collapsed;
-
+        var draft = TxtChatInput.Text;
+        var text = draft.Trim();
+        var destination = CurrentChatDestination();
+        if (text.Length == 0 || IsChatComposerRestricted(destination) || !_chatComposer.TryBegin(destination)) return;
+        _chatComposer.SetDraft(destination, draft);
+        RefreshChatComposer();
+        bool sent = false;
+        string? error = null;
         try
         {
-            BtnSendChat.IsEnabled = false;
-            TxtChatInput.IsEnabled = false;
-            var oldContent = BtnSendChat.Content;
-            BtnSendChat.Content = "...";
-
-            // The room is not a Rust channel: it has no server to confirm against and its refusals
-            // are its own, so it does not go through the reliable-send path.
-            bool confirmed = _activeChatChannel == ChatChannel.Global
-                ? await SendGlobalChatAsync(text)
-                : await SendChatReliableAsync(text, _activeChatChannel);
-
-            if (confirmed)
+            if (destination.Lane == ChatChannel.Global)
             {
-                TxtChatInput.Clear();
-            }
-            else if (_activeChatChannel != ChatChannel.Global)
-            {
-                // The global path has already said which refusal this was; a generic line after it
-                // would overwrite the specific one.
-                if (ChatErrorBox != null && ChatErrorText != null)
+                if (!Services.Cloud.CloudAuthManager.IsAuthenticated && _devFakeGlobalChatEnabled)
                 {
-                    ChatErrorBox.Visibility = Visibility.Visible;
-                    ChatErrorText.Text = Properties.Resources.MessageNotSentError;
+                    InjectFakeGlobalMessage("You (Dev)", text, isMine: true);
+                    sent = true;
                 }
+                else
+                {
+                    (sent, error) = await SendGlobalChatAsync(text, destination);
+                }
+            }
+            else if (IsDevChatSandboxActive && !(_rust is RustPlusClientReal && (_vm.Selected?.IsConnected ?? false)))
+            {
+                ulong senderSteam = _mySteamId != 0 ? _mySteamId : 76561198000000001UL;
+                var echo = new TeamChatMessage(DateTime.UtcNow, "You (Dev)", senderSteam, text);
+                AppendChatIfNew(echo, destination.Lane, isHistorical: false, skipDiscordRelay: true);
+                sent = true;
+            }
+            else
+            {
+                sent = await SendChatReliableAsync(text, destination.Lane);
+                if (!sent) error = Properties.Resources.MessageNotSentError;
             }
         }
         catch (Exception ex)
         {
-            if (ChatErrorBox != null && ChatErrorText != null)
-            {
-                ChatErrorBox.Visibility = Visibility.Visible;
-                ChatErrorText.Text = Properties.Resources.ErrorPrefix + ex.Message;
-            }
+            error = Properties.Resources.ErrorPrefix + ex.Message;
         }
         finally
         {
-            BtnSendChat.IsEnabled = true;
-            TxtChatInput.IsEnabled = true;
-            BtnSendChat.Content = Properties.Resources.Send;
-            TxtChatInput.Focus();
+            _chatComposer.Complete(destination, draft, sent, error);
+            if (destination == CurrentChatDestination()) RefreshChatComposer(restoreDraft: true);
         }
     }
 
@@ -1369,6 +1413,9 @@ public partial class MainWindow
 
     private void TxtChatInput_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (!_restoringChatDraft && TxtChatInput != null)
+            _chatComposer.SetDraft(CurrentChatDestination(), TxtChatInput.Text);
+
         if (TxtChatCharCount != null && TxtChatInput != null)
         {
             int len = TxtChatInput.Text.Length;
@@ -1498,8 +1545,14 @@ public partial class MainWindow
         }
         else if (isVis)
         {
-            TxtChatSearch?.Clear();
+            CloseChatSearch();
         }
+    }
+
+    private void CloseChatSearch()
+    {
+        if (ChatSearchPanel != null) ChatSearchPanel.Visibility = Visibility.Collapsed;
+        TxtChatSearch?.Clear();
     }
 
     private void TxtChatSearch_TextChanged(object sender, TextChangedEventArgs e)

@@ -146,7 +146,7 @@ public partial class MainWindow : WpfUi.FluentWindow
         // Build dynamic menu
         MenuFollowPlayer.Items.Clear();
 
-        var miMe = new MenuItem { Header = Properties.Resources.FollowMe, Icon = new TextBlock { FontFamily = new FontFamily("Segoe MDL2 Assets"), Text = "\uE77B" } };
+        var miMe = new MenuItem { Header = Properties.Resources.FollowMe, Icon = new TextBlock { FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), Text = "\uE77B" } };
         miMe.Click += (s, ev) => StartFollowing(_mySteamId, "Me");
         MenuFollowPlayer.Items.Add(miMe);
 
@@ -350,7 +350,7 @@ public partial class MainWindow : WpfUi.FluentWindow
                     await RefreshPremiumProfileSnapshotAsync();
                 }
 
-                if (!TrackingService.CloudSyncEnabled || _vm.Selected == null) return;
+                if (!TrackingService.CloudSyncEnabled || _vm.Selected == null || _vm.Selected.IsFakeSandbox) return;
 
                 // Upload our own device snapshot every 10 seconds (4 ticks of 2.5s).
                 // Teammate overlays are pulled by the overlay poller only while selected/visible.
@@ -603,6 +603,7 @@ public partial class MainWindow : WpfUi.FluentWindow
             if (e.PropertyName == nameof(MainViewModel.Selected))
             {
                 SwitchCameraSourceTo(_vm.Selected);
+                RefreshChatComposer(restoreDraft: true);
                 LogicEnginePanel?.RefreshListBindings();
                 DeviceAutomationPanel?.RefreshListBindings();
                 RefreshCurrentHotkeyBindings();
@@ -652,6 +653,7 @@ public partial class MainWindow : WpfUi.FluentWindow
                 SetSidebarExpanded(true);
             }
 
+            WarnIfRustPlusAuthBlocked();
             StartPairingSilent(true);
 
             // Make sure the cloud has the current Rust+ login (consent-gated inside).
@@ -782,8 +784,8 @@ public partial class MainWindow : WpfUi.FluentWindow
             }
         }
 
-        // Everyone arriving from before 11.0 gets the what's-new notice (the Base & Ship Builder) once,
-        // including those who dismissed the 10.0 notice: the latch below sets it again. A fresh install
+        // Everyone arriving from before 12.0 gets the what's-new notice (cameras in 3D, with a word on the
+        // Base & Ship Builder) once, including those who dismissed the 11.0 notice: the latch below sets it again. A fresh install
         // starts on the current version and has nothing to catch up on, so it is left alone.
         //
         // The flag is latched here rather than re-derived on every start: LastSeenVersion has
@@ -795,7 +797,7 @@ public partial class MainWindow : WpfUi.FluentWindow
         // ticked — and the notice could never be dismissed.
         if (!string.IsNullOrEmpty(versionBeforeThisStart)
             && versionBeforeThisStart != appVersion
-            && IsVersionLessThan(versionBeforeThisStart, "11.0"))
+            && IsVersionLessThan(versionBeforeThisStart, "12.0"))
         {
             TrackingService.PendingWhatsNewNotice = true;
         }
@@ -1254,13 +1256,13 @@ public partial class MainWindow : WpfUi.FluentWindow
                 var tb = new TextBlock { Text = cc.Name, Width = 100, VerticalAlignment = VerticalAlignment.Center };
                 sp.Children.Add(tb);
 
-                var btnRename = new Button { Content = "Abc", ToolTip = "Rename", Width = 28, Height = 24, Margin = new Thickness(0, 0, 5, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Brushes.LightGray, Tag = cc };
+                var btnRename = new Button { Content = new WpfUi.SymbolIcon { Symbol = WpfUi.SymbolRegular.Rename20, FontSize = 16 }, ToolTip = "Rename", Width = 28, Height = 24, Margin = new Thickness(0, 0, 5, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Brushes.LightGray, Tag = cc };
                 btnRename.Click += CustomCrosshairRename_Click;
 
-                var btnEdit = new Button { Content = "\u270F\uFE0F", ToolTip = "Edit", Width = 24, Height = 24, Margin = new Thickness(0, 0, 5, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Tag = cc };
+                var btnEdit = new Button { Content = new WpfUi.SymbolIcon { Symbol = WpfUi.SymbolRegular.Edit20, FontSize = 16 }, ToolTip = "Edit", Foreground = Brushes.LightGray, Width = 24, Height = 24, Margin = new Thickness(0, 0, 5, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Tag = cc };
                 btnEdit.Click += CustomCrosshairEdit_Click;
                 
-                var btnDelete = new Button { Content = "\uD83D\uDDD1\uFE0F", ToolTip = "Delete", Width = 24, Height = 24, Margin = new Thickness(0, 0, 5, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Tag = cc };
+                var btnDelete = new Button { Content = new WpfUi.SymbolIcon { Symbol = WpfUi.SymbolRegular.Delete20, FontSize = 16 }, ToolTip = "Delete", Foreground = Brushes.LightGray, Width = 24, Height = 24, Margin = new Thickness(0, 0, 5, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Tag = cc };
                 btnDelete.Click += CustomCrosshairDelete_Click;
 
                 sp.Children.Add(btnRename);
@@ -1911,6 +1913,7 @@ public partial class MainWindow : WpfUi.FluentWindow
             UpdateCloudSyncUI();
             _ = RefreshPlayerWipeTrackerCapabilitiesAsync();
             _ = RefreshSocialAvailabilityAsync();
+            RefreshChatComposer(restoreDraft: true);
         }
 
         if (Dispatcher.CheckAccess())
@@ -5126,7 +5129,7 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
         if (ReferenceEquals(_vm.Selected, prof))
             RescaleStorageFromCache(prof);
 
-        if (await Services.Cloud.CloudServerModifiersSync.PushAsync(prof))
+        if (!prof.IsFakeSandbox && await Services.Cloud.CloudServerModifiersSync.PushAsync(prof))
             _vm.Save();
     }
 
@@ -5206,7 +5209,9 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
         if (_isDeletingServer) return;
         _serverDeletePreviousFocus = Keyboard.FocusedElement;
         _serverToDelete = prof;
-        TxtDeleteConfirmation.Text = string.Format(Properties.Resources.DeleteServerConfirmFormatted, prof.Name);
+        TxtDeleteConfirmation.Text = _abbreviateNames
+            ? Properties.Resources.DeleteServerConfirm
+            : string.Format(Properties.Resources.DeleteServerConfirmFormatted, prof.Name);
         DeleteConfirmationOverlay.Visibility = Visibility.Visible;
         ServerDeleteCancelButton.Focus();
     }
@@ -5237,6 +5242,16 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
 
             if (ReferenceEquals(_vm.Selected, prof)) _vm.Selected = null;
             // Its old pairing notifications must not recreate it on the next history sync.
+            if (prof.IsFakeSandbox)
+            {
+                _vm.Servers.Remove(prof);
+                if (TrackingService.LastSelectedServerKey == prof.MatchKey)
+                    TrackingService.LastSelectedServerKey = "";
+                _vm.Save();
+                AppendLog($"[DEV] Fake server deleted locally (no cloud cleanup): {prof.Name}");
+                return;
+            }
+
             RemovedServerStore.MarkRemoved(prof);
             _vm.Servers.Remove(prof);
             if (TrackingService.LastSelectedServerKey == prof.MatchKey)
@@ -5531,8 +5546,8 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
         finally { _pairingStopPending = false; }
     }
     private const int MaxLogLines = 2000;
-    private const double CollapsedLogHeight = 200;
-    private const double ExpandedLogHeight = 420;
+    private const double CollapsedLogHeight = 37;
+    private const double ExpandedLogHeight = 240;
     private bool _isLogExpanded;
     private readonly List<string> _logLines = new();
     private static readonly List<string> sPendingLogs = new();
@@ -5548,6 +5563,7 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
                 foreach (var pl in sPendingLogs) AddLogLine(pl);
                 sPendingLogs.Clear();
                 RefreshLogText();
+                UpdateLogHeaderPreview();
             }
         }
     }
@@ -5579,6 +5595,7 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
                     TxtLog.AppendText(formatted + Environment.NewLine);
                     TxtLog.ScrollToEnd();
                 }
+                UpdateLogHeaderPreview();
             }
         });
     }
@@ -5610,17 +5627,60 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
         TxtLog.ScrollToEnd();
     }
 
+    private void UpdateLogHeaderPreview()
+    {
+        if (TxtLogCount != null)
+        {
+            TxtLogCount.Text = _logLines.Count.ToString();
+        }
+        if (BtnClearLogs != null)
+        {
+            BtnClearLogs.Visibility = _logLines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        if (TxtLatestLogPreview != null)
+        {
+            if (_logLines.Count == 0)
+            {
+                TxtLatestLogPreview.Text = "...";
+                TxtLatestLogPreview.SetResourceReference(TextBlock.ForegroundProperty, "TextMutedBrush");
+            }
+            else
+            {
+                string latest = _logLines[^1].Replace('\r', ' ').Replace('\n', ' ').Trim();
+                TxtLatestLogPreview.Text = latest;
+                TxtLatestLogPreview.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+            }
+        }
+    }
+
     private void TxtLogFilter_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (!_isLogExpanded && !string.IsNullOrWhiteSpace(TxtLogFilter?.Text))
+        {
+            SetLogExpanded(true);
+        }
         RefreshLogText();
     }
 
-    private void BtnToggleLogExpand_Click(object sender, RoutedEventArgs e)
+    private void BtnClearLogs_Click(object sender, RoutedEventArgs e)
     {
-        _isLogExpanded = !_isLogExpanded;
+        _logLines.Clear();
+        if (TxtLog != null) TxtLog.Text = string.Empty;
+        UpdateLogHeaderPreview();
+    }
+
+    private void BtnToggleLogExpand_Click(object sender, RoutedEventArgs e) => SetLogExpanded(!_isLogExpanded);
+
+    private void SetLogExpanded(bool expanded)
+    {
+        _isLogExpanded = expanded;
         if (LogPanel != null) LogPanel.Height = _isLogExpanded ? ExpandedLogHeight : CollapsedLogHeight;
+        Visibility logVisibility = _isLogExpanded ? Visibility.Visible : Visibility.Collapsed;
+        if (LogOutputBorder != null) LogOutputBorder.Visibility = logVisibility;
+        if (TxtLog != null) TxtLog.Visibility = logVisibility;
+        if (BtnLatestLogPreview != null) BtnLatestLogPreview.Visibility = _isLogExpanded ? Visibility.Collapsed : Visibility.Visible;
         if (BtnToggleLogExpand != null) BtnToggleLogExpand.Content = _isLogExpanded ? RustPlusDesk.Properties.Resources.GetString("CodeUiCollapse") : RustPlusDesk.Properties.Resources.GetString("UiExpand");
-        TxtLog?.ScrollToEnd();
+        if (_isLogExpanded) TxtLog?.ScrollToEnd();
     }
 
     static readonly JsonSerializerOptions JsonOpt = new()
@@ -7985,7 +8045,63 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
             await StartPairingListenerUiWithEdgeAsync(); // der Edge-Flow aus voriger Antwort
     }
 
+    // These menu handlers only check RustPlus.Auth.dll and hand over: their bodies name its types,
+    // which cannot even be compiled when Smart App Control blocked it, so a try/catch in them
+    // would never run and the click would end in the crash dialog.
     private async void BtnCheckTokenStatus_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureRustPlusAuthAvailable()) return;
+        await CheckTokenStatusCoreAsync();
+    }
+
+    private async void BtnLogoutThisDevice_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureRustPlusAuthAvailable()) return;
+        await LogoutThisDeviceCoreAsync();
+    }
+
+    private async void BtnLogoutAllDevices_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EnsureRustPlusAuthAvailable()) return;
+        await LogoutAllDevicesCoreAsync();
+    }
+
+    /// <summary>True when RustPlus.Auth.dll loads; otherwise logs why and tells the user.</summary>
+    private bool EnsureRustPlusAuthAvailable()
+    {
+        if (RustPlusAuthAssembly.IsAvailable) return true;
+
+        AppendLog("[auth] " + RustPlusAuthAssembly.UnavailableReason);
+        MessageBox.Show(
+            RustPlusAuthAssembly.IsBlockedByPolicy ? RustPlusAuthAssembly.BlockedDialogText : RustPlusAuthAssembly.UnavailableReason,
+            "Rust+ login unavailable", MessageBoxButton.OK, MessageBoxImage.Warning);
+        return false;
+    }
+
+    /// <summary>
+    /// Says once per run, at start-up, that Windows blocked RustPlus.Auth.dll. Without this the user
+    /// only saw "Pairing error" and servers that would not connect. Probes off the UI thread: the
+    /// Smart App Control check behind a load can take a while.
+    /// </summary>
+    private void WarnIfRustPlusAuthBlocked()
+    {
+        _ = Task.Run(() =>
+        {
+            if (RustPlusAuthAssembly.IsAvailable) return;
+
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                AppendLog("[auth] " + RustPlusAuthAssembly.UnavailableReason);
+                if (RustPlusAuthAssembly.IsBlockedByPolicy)
+                {
+                    MessageBox.Show(this, RustPlusAuthAssembly.BlockedDialogText,
+                        "Windows blocked a RustPlus Desktop file", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }));
+        });
+    }
+
+    private async Task CheckTokenStatusCoreAsync()
     {
         AppendLog("🔍 Checking Rust+ companion token status with Facepunch...");
         try
@@ -8229,7 +8345,7 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
         }
     }
 
-    private async void BtnLogoutThisDevice_Click(object sender, RoutedEventArgs e)
+    private async Task LogoutThisDeviceCoreAsync()
     {
         var ask = MessageBox.Show(
             "Unregister this desktop app from Facepunch push notifications and delete local credentials?\n\nYou will need to pair again to receive notifications.",
@@ -8255,7 +8371,7 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
         }
     }
 
-    private async void BtnLogoutAllDevices_Click(object sender, RoutedEventArgs e)
+    private async Task LogoutAllDevicesCoreAsync()
     {
         var ask = MessageBox.Show(
             "⚠️ GLOBAL LOGOUT / INVALIDATE:\n\nThis will invalidate your Rust+ token on Facepunch servers across ALL devices (including mobile phones and other PCs).\n\nAre you sure you want to proceed?",
@@ -8488,7 +8604,7 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
         }
         if (WebViewHost != null)
         {
-            WebViewHost.Margin = new Thickness(-12, 0, -12, TrackingService.HideConsole ? -12 : 8);
+            WebViewHost.Margin = new Thickness(-12, 0, -12, TrackingService.HideConsole ? -12 : 0);
         }
 
         if (ColSidebar != null)
@@ -8611,11 +8727,11 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
         var slide = new TranslateTransform();
         container.RenderTransform = slide;
 
-        var fade = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(180)));
+        var fade = new DoubleAnimation(1, 0, RustPlusDesk.Helpers.Motion.For(RustPlusDesk.Helpers.Motion.Fast));
         Storyboard.SetTarget(fade, container);
         Storyboard.SetTargetProperty(fade, new PropertyPath(UIElement.OpacityProperty));
 
-        var move = new DoubleAnimation(0, 40, new Duration(TimeSpan.FromMilliseconds(180)))
+        var move = new DoubleAnimation(0, 40, RustPlusDesk.Helpers.Motion.For(RustPlusDesk.Helpers.Motion.Fast))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
         };

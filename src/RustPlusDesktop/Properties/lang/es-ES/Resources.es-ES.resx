@@ -6634,13 +6634,13 @@ Puedes encontrar más información en el sitio web oficial del servidor:
     <value>Aún no hay tickets.</value>
   </data>
   <data name="SupportCategory" xml:space="preserve">
-    <value>CATEGORÍA</value>
+    <value>Categoría</value>
   </data>
   <data name="SupportSubject" xml:space="preserve">
-    <value>ASUNTO</value>
+    <value>Asunto</value>
   </data>
   <data name="SupportDetails" xml:space="preserve">
-    <value>DETALLES</value>
+    <value>Detalles</value>
   </data>
   <data name="SupportRemove" xml:space="preserve">
     <value>Quitar</value>
@@ -7851,6 +7851,9 @@ Cierra esta vista previa cuando el panel te guste.</value>
   <data name="HeatmapParseMapPrompt" xml:space="preserve">
     <value>Los mapas de calor se leen del archivo de mapa del servidor. Buscar ahora el mapa correspondiente y analizarlo? Esto tambien anade los monumentos adicionales y los puntos de interes. No se genera el mapa 3D.</value>
   </data>
+  <data name="CameraParseMapPrompt" xml:space="preserve">
+    <value>La vista 3D de la camara se basa en el archivo de mapa del servidor. Buscar ahora el mapa correspondiente y analizarlo? Esto tambien anade los monumentos adicionales y los puntos de interes. No se genera el mapa 3D.</value>
+  </data>
   <data name="HeatmapParseMapConfirm" xml:space="preserve">
     <value>Analizar ahora</value>
   </data>
@@ -8196,38 +8199,38 @@ Cierra esta vista previa cuando el panel te guste.</value>
   <data name="BuildRightsRevoked" xml:space="preserve">
     <value>El anfitrión te ha quitado el permiso de construcción. Vuelves a estar solo mirando.</value>
   </data>
-  <data name="UpdateWhatsNew110Summary" xml:space="preserve">
-    <value>Dos constructores en una actualización: diseña tu base, construye tu propio barco, navega con él y construid ambos en equipo.</value>
+  <data name="UpdateWhatsNew120Summary" xml:space="preserve">
+    <value>La versión 12 lleva tus cámaras al 3D: mira lo que ven como un mundo 3D real, pilota drones desde el mapa 3D y escanea bases para el Base Builder.</value>
   </data>
-  <data name="UpdateWhatsNew110Title1" xml:space="preserve">
-    <value>El Base Builder</value>
+  <data name="UpdateWhatsNew120Title1" xml:space="preserve">
+    <value>3D Lite para todas las cámaras</value>
   </data>
-  <data name="UpdateWhatsNew110Desc1" xml:space="preserve">
-    <value>Construye, amuebla y recorre tu base con las reglas del juego, con todas las skins DLC, el alcance del TC y los costes de mantenimiento.</value>
+  <data name="UpdateWhatsNew120Desc1" xml:space="preserve">
+    <value>En lugar de puntos LiDAR, verás árboles, terreno, carreteras, bases y jugadores como un mundo 3D, reconstruido a partir de la cámara y del mapa de tu servidor. Sin suscripción adicional.</value>
   </data>
-  <data name="UpdateWhatsNew110Title2" xml:space="preserve">
-    <value>Nuevo: el Ship Builder</value>
+  <data name="UpdateWhatsNew120Title2" xml:space="preserve">
+    <value>Cámaras HD</value>
   </data>
-  <data name="UpdateWhatsNew110Desc2" xml:space="preserve">
-    <value>Construye barcos en una Boat Building Station con todas las piezas y accesorios, hasta tres barcos por parcela, y mira cuánto cuesta cada uno y qué hace falta para hundirlo.</value>
+  <data name="UpdateWhatsNew120Desc2" xml:space="preserve">
+    <value>Las cámaras con el HD Premium de Facepunch muestran el mundo HD real: cada modelo, jugadores animados con lo que llevan en la mano, hierba, agua y sombras.</value>
   </data>
-  <data name="UpdateWhatsNew110Title3" xml:space="preserve">
-    <value>Nuevo: el Ship Simulator</value>
+  <data name="UpdateWhatsNew120Title3" xml:space="preserve">
+    <value>Cámaras y drones en el mapa 3D (Premium)</value>
   </data>
-  <data name="UpdateWhatsNew110Desc3" xml:space="preserve">
-    <value>Mira la velocidad máxima y el rumbo de tu barco según la física del juego, iza las velas, arranca los motores y luego toma el timón y navega.</value>
+  <data name="UpdateWhatsNew120Desc3" xml:space="preserve">
+    <value>Cada cámara aparece en el mapa 3D donde realmente está. Mira a través de ella, contrólala o pilota tu dron directamente desde el mapa, y las cámaras HD dibujan en directo en el mapa lo que ven.</value>
   </data>
-  <data name="UpdateWhatsNew110Title4" xml:space="preserve">
-    <value>Construir juntos (Premium)</value>
+  <data name="UpdateWhatsNew120Title4" xml:space="preserve">
+    <value>Escanea bases para el Base Builder (Premium)</value>
   </data>
-  <data name="UpdateWhatsNew110Desc4" xml:space="preserve">
-    <value>Invita a tus amigos a tu base o a tu barco, dales permisos de construcción y mirad cómo construís y navegáis en tiempo real. Los invitados entran gratis.</value>
+  <data name="UpdateWhatsNew120Desc4" xml:space="preserve">
+    <value>Escanea una base con una cámara o un dron HD y guárdala, con una imagen, en tu biblioteca del Base Builder. Allí puedes seguir construyendo o verla en directo en el mapa.</value>
   </data>
-  <data name="UpdateWhatsNew110Title5" xml:space="preserve">
-    <value>Importar y exportar</value>
+  <data name="UpdateWhatsNew120Title5" xml:space="preserve">
+    <value>Base Builder y Ship Builder</value>
   </data>
-  <data name="UpdateWhatsNew110Desc5" xml:space="preserve">
-    <value>Abre diseños de Builders Sanctuary y archivos CopyPaste, exporta bases para servidores reales de Rust y colócalas en el mapa 3D de tu servidor.</value>
+  <data name="UpdateWhatsNew120Desc5" xml:space="preserve">
+    <value>Diseña, amuebla y recorre tu base, construye y navega tu propio barco, y construye ambos junto con tus amigos. Importa, exporta y coloca bases en el mapa 3D de tu servidor.</value>
   </data>
   <data name="BuildInviteMessageShip" xml:space="preserve">
     <value>{0} te invita a construir un barco juntos en el Ship Builder.</value>

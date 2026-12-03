@@ -7772,6 +7772,9 @@ Rust+ Desktop은 로컬 앱을 FCM에 등록하여 백그라운드에서 동일�
   <data name="HeatmapParseMapPrompt" xml:space="preserve">
     <value>히트맵은 서버의 맵 파일에서 읽어옵니다. 지금 해당 맵을 찾아 분석할까요? 추가 기념물과 핫스팟도 함께 불러옵니다. 3D 맵은 생성되지 않습니다.</value>
   </data>
+  <data name="CameraParseMapPrompt" xml:space="preserve">
+    <value>카메라의 3D 보기는 서버의 맵 파일을 기반으로 합니다. 지금 해당 맵을 찾아 분석할까요? 추가 기념물과 핫스팟도 함께 불러옵니다. 3D 맵은 생성되지 않습니다.</value>
+  </data>
   <data name="HeatmapParseMapConfirm" xml:space="preserve">
     <value>지금 분석</value>
   </data>
@@ -8117,38 +8120,38 @@ Rust+ Desktop은 로컬 앱을 FCM에 등록하여 백그라운드에서 동일�
   <data name="BuildRightsRevoked" xml:space="preserve">
     <value>호스트가 건설 권한을 회수했습니다. 다시 관전 중입니다.</value>
   </data>
-  <data name="UpdateWhatsNew110Summary" xml:space="preserve">
-    <value>한 번의 업데이트에 빌더 두 개: 기지를 설계하고, 나만의 배를 만들어 항해하고, 둘 다 함께 지어 보세요.</value>
+  <data name="UpdateWhatsNew120Summary" xml:space="preserve">
+    <value>버전 12에서는 카메라가 3D로 바뀝니다. 카메라가 보는 장면을 실제 3D 세계로 보고, 3D 지도에서 드론을 조종하고, 베이스를 스캔해 Base Builder로 가져오세요.</value>
   </data>
-  <data name="UpdateWhatsNew110Title1" xml:space="preserve">
-    <value>Base Builder</value>
+  <data name="UpdateWhatsNew120Title1" xml:space="preserve">
+    <value>모든 카메라에 3D Lite</value>
   </data>
-  <data name="UpdateWhatsNew110Desc1" xml:space="preserve">
-    <value>게임 규칙 그대로 기지를 짓고, 꾸미고, 걸어 다녀 보세요. 모든 DLC 스킨, TC 범위, 유지비를 확인할 수 있습니다.</value>
+  <data name="UpdateWhatsNew120Desc1" xml:space="preserve">
+    <value>LiDAR 점 대신 나무, 지형, 도로, 베이스와 플레이어를 3D 세계로 봅니다. 카메라와 서버 지도를 바탕으로 재구성되며, 추가 구독이 필요 없습니다.</value>
   </data>
-  <data name="UpdateWhatsNew110Title2" xml:space="preserve">
-    <value>신규: Ship Builder</value>
+  <data name="UpdateWhatsNew120Title2" xml:space="preserve">
+    <value>HD 카메라</value>
   </data>
-  <data name="UpdateWhatsNew110Desc2" xml:space="preserve">
-    <value>Boat Building Station에서 모든 보트 부품과 장비로 배를 만드세요. 부지 하나에 배를 최대 세 척까지 만들 수 있고, 각 배의 비용과 침몰시키는 데 필요한 양을 확인할 수 있습니다.</value>
+  <data name="UpdateWhatsNew120Desc2" xml:space="preserve">
+    <value>Facepunch HD Premium이 적용된 카메라는 실제 HD 세계를 보여줍니다. 모든 모델, 손에 든 물건까지 보이는 움직이는 플레이어, 풀, 물, 그림자가 표시됩니다.</value>
   </data>
-  <data name="UpdateWhatsNew110Title3" xml:space="preserve">
-    <value>신규: Ship Simulator</value>
+  <data name="UpdateWhatsNew120Title3" xml:space="preserve">
+    <value>3D 지도의 카메라와 드론 (Premium)</value>
   </data>
-  <data name="UpdateWhatsNew110Desc3" xml:space="preserve">
-    <value>게임의 보트 물리로 배의 최고 속도와 항로를 확인하고, 돛을 올리고 엔진을 켠 다음 직접 키를 잡고 항해하세요.</value>
+  <data name="UpdateWhatsNew120Desc3" xml:space="preserve">
+    <value>모든 카메라가 3D 지도의 실제 위치에 표시됩니다. 지도에서 바로 카메라 화면을 보고, 카메라를 조작하거나 드론을 조종하세요. HD 카메라가 보는 것은 실시간으로 지도에 그려집니다.</value>
   </data>
-  <data name="UpdateWhatsNew110Title4" xml:space="preserve">
-    <value>함께 짓기 (Premium)</value>
+  <data name="UpdateWhatsNew120Title4" xml:space="preserve">
+    <value>베이스를 스캔해 Base Builder로 (Premium)</value>
   </data>
-  <data name="UpdateWhatsNew110Desc4" xml:space="preserve">
-    <value>친구를 기지나 배로 초대해 건설 권한을 주고, 서로 짓고 항해하는 모습을 실시간으로 보세요. 게스트는 무료로 참여합니다.</value>
+  <data name="UpdateWhatsNew120Desc4" xml:space="preserve">
+    <value>HD 카메라나 드론으로 베이스를 스캔하고 이미지와 함께 Base Builder 라이브러리에 저장하세요. 거기서 이어서 짓거나 지도에서 실시간으로 볼 수 있습니다.</value>
   </data>
-  <data name="UpdateWhatsNew110Title5" xml:space="preserve">
-    <value>가져오기 및 내보내기</value>
+  <data name="UpdateWhatsNew120Title5" xml:space="preserve">
+    <value>Base Builder와 Ship Builder</value>
   </data>
-  <data name="UpdateWhatsNew110Desc5" xml:space="preserve">
-    <value>Builders Sanctuary 디자인과 CopyPaste 파일을 열고, 실제 Rust 서버용으로 기지를 내보내고, 서버의 3D 지도에 배치하세요.</value>
+  <data name="UpdateWhatsNew120Desc5" xml:space="preserve">
+    <value>베이스를 설계하고 꾸미고 직접 걸어 다녀 보세요. 나만의 배를 만들어 항해하고, 친구와 함께 둘 다 지을 수 있습니다. 베이스를 가져오고 내보내고 서버의 3D 지도에 배치하세요.</value>
   </data>
   <data name="BuildInviteMessageShip" xml:space="preserve">
     <value>{0}님이 Ship Builder에서 함께 배를 건조하자고 초대했습니다.</value>

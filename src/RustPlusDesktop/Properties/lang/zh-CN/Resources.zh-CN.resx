@@ -7602,6 +7602,9 @@ Rust+ Desktop 会将你的本地应用注册到 FCM，以便在后台接收相�
   <data name="HeatmapParseMapPrompt" xml:space="preserve">
     <value>热力图从服务器的地图文件中读取。现在查找并解析对应的地图吗？这同时会添加额外的纪念碑和热点。不会生成 3D 地图。</value>
   </data>
+  <data name="CameraParseMapPrompt" xml:space="preserve">
+    <value>摄像头的 3D 视图基于服务器的地图文件。现在查找并解析对应的地图吗？这同时会添加额外的纪念碑和热点。不会生成 3D 地图。</value>
+  </data>
   <data name="HeatmapParseMapConfirm" xml:space="preserve">
     <value>立即解析</value>
   </data>
@@ -7947,38 +7950,38 @@ Rust+ Desktop 会将你的本地应用注册到 FCM，以便在后台接收相�
   <data name="BuildRightsRevoked" xml:space="preserve">
     <value>主持人收回了你的建造权限。你又只能观看了。</value>
   </data>
-  <data name="UpdateWhatsNew110Summary" xml:space="preserve">
-    <value>一次更新，两个建造器：设计你的基地，建造自己的船并驾驶它出海，还能和好友一起建造。</value>
+  <data name="UpdateWhatsNew120Summary" xml:space="preserve">
+    <value>版本 12 让你的摄像头进入 3D：以真实的 3D 世界查看摄像头所见，在 3D 地图上操控无人机，并将基地扫描进 Base Builder。</value>
   </data>
-  <data name="UpdateWhatsNew110Title1" xml:space="preserve">
-    <value>Base Builder</value>
+  <data name="UpdateWhatsNew120Title1" xml:space="preserve">
+    <value>所有摄像头都能用 3D Lite</value>
   </data>
-  <data name="UpdateWhatsNew110Desc1" xml:space="preserve">
-    <value>按照游戏规则建造、布置并在基地中行走，包含所有 DLC 皮肤、TC 范围和维护费用。</value>
+  <data name="UpdateWhatsNew120Desc1" xml:space="preserve">
+    <value>不再只是 LiDAR 点：树木、地形、道路、基地和玩家都以 3D 世界呈现，由摄像头数据和服务器地图重建。无需额外订阅。</value>
   </data>
-  <data name="UpdateWhatsNew110Title2" xml:space="preserve">
-    <value>新增：Ship Builder</value>
+  <data name="UpdateWhatsNew120Title2" xml:space="preserve">
+    <value>HD 摄像头</value>
   </data>
-  <data name="UpdateWhatsNew110Desc2" xml:space="preserve">
-    <value>在 Boat Building Station 上用所有船体部件和船上设施建造船只，每块地最多三艘，并查看每艘的造价以及击沉它所需的弹药。</value>
+  <data name="UpdateWhatsNew120Desc2" xml:space="preserve">
+    <value>开通 Facepunch HD Premium 的摄像头显示真实的 HD 世界：每个模型、能看到手持物品的动态玩家、草地、水面和阴影。</value>
   </data>
-  <data name="UpdateWhatsNew110Title3" xml:space="preserve">
-    <value>新增：Ship Simulator</value>
+  <data name="UpdateWhatsNew120Title3" xml:space="preserve">
+    <value>3D 地图上的摄像头和无人机（Premium）</value>
   </data>
-  <data name="UpdateWhatsNew110Desc3" xml:space="preserve">
-    <value>根据游戏自身的船只物理查看最高速度和航向，升起船帆、启动引擎，然后亲自掌舵出航。</value>
+  <data name="UpdateWhatsNew120Desc3" xml:space="preserve">
+    <value>每个摄像头都显示在 3D 地图上的真实位置。直接在地图上查看画面、控制摄像头或驾驶无人机，HD 摄像头看到的内容会实时绘制到地图上。</value>
   </data>
-  <data name="UpdateWhatsNew110Title4" xml:space="preserve">
-    <value>一起建造（Premium）</value>
+  <data name="UpdateWhatsNew120Title4" xml:space="preserve">
+    <value>将基地扫描进 Base Builder（Premium）</value>
   </data>
-  <data name="UpdateWhatsNew110Desc4" xml:space="preserve">
-    <value>邀请好友来到你的基地或船上，授予建造权限，实时看到彼此建造和航行。访客免费加入。</value>
+  <data name="UpdateWhatsNew120Desc4" xml:space="preserve">
+    <value>用 HD 摄像头或无人机扫描基地，并连同图片保存到 Base Builder 库中。在那里继续建造，或在地图上实时查看。</value>
   </data>
-  <data name="UpdateWhatsNew110Title5" xml:space="preserve">
-    <value>导入与导出</value>
+  <data name="UpdateWhatsNew120Title5" xml:space="preserve">
+    <value>Base Builder 和 Ship Builder</value>
   </data>
-  <data name="UpdateWhatsNew110Desc5" xml:space="preserve">
-    <value>打开 Builders Sanctuary 设计和 CopyPaste 文件，为真实的 Rust 服务器导出基地，并将其放到服务器的 3D 地图上。</value>
+  <data name="UpdateWhatsNew120Desc5" xml:space="preserve">
+    <value>设计、布置并亲自走进你的基地，建造自己的船并扬帆航行，还能与好友一起建造。导入、导出基地，并将其放置到服务器的 3D 地图上。</value>
   </data>
   <data name="BuildInviteMessageShip" xml:space="preserve">
     <value>{0} 邀请你在 Ship Builder 中一起建造一艘船。</value>

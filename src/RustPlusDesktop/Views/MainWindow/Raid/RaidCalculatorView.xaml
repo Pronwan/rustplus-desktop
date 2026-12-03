@@ -26,6 +26,37 @@
             <Setter Property="CornerRadius" Value="12" />
         </Style>
 
+        <Style x:Key="RaidPaneTab" TargetType="RadioButton">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="TabBorder" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7">
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{TemplateBinding Content}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource RaidAccentSoft}" />
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!--  Hero stat tile with a soft entrance pop.  -->
         <Style x:Key="RaidStatTile" TargetType="Border">
             <Setter Property="CornerRadius" Value="12" />
@@ -41,11 +72,11 @@
                 <EventTrigger RoutedEvent="Loaded">
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.28" />
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.9" To="1" Duration="0:0:0.32">
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.25" />
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.9" To="1" Duration="0:0:0.25">
                                 <DoubleAnimation.EasingFunction><BackEase Amplitude="0.35" EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.9" To="1" Duration="0:0:0.32">
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.9" To="1" Duration="0:0:0.25">
                                 <DoubleAnimation.EasingFunction><BackEase Amplitude="0.35" EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                         </Storyboard>
@@ -93,16 +124,16 @@
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.86" Duration="0:0:0.08" />
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.86" Duration="0:0:0.08" />
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.86" Duration="0:0:0.083" />
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.86" Duration="0:0:0.083" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.EnterActions>
                                 <Trigger.ExitActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.12" />
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.12" />
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.083" />
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.083" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
@@ -140,16 +171,16 @@
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.045" Duration="0:0:0.14" />
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.045" Duration="0:0:0.14" />
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.045" Duration="0:0:0.167" />
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.045" Duration="0:0:0.167" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.EnterActions>
                                 <Trigger.ExitActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.18" />
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.18" />
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.167" />
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.167" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
@@ -203,8 +234,8 @@
                 <EventTrigger RoutedEvent="Loaded">
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.3" />
-                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="14" To="0" Duration="0:0:0.34">
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.25" />
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="14" To="0" Duration="0:0:0.25">
                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                         </Storyboard>
@@ -216,6 +247,7 @@
 
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -252,7 +284,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <Image Source="{Binding SulfurIcon}" Width="40" Height="40" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RaidSulfur}" Text="TOTAL SULFUR" />
+                        <TextBlock FontSize="{DynamicResource TypeCaption}" FontWeight="SemiBold" Foreground="{StaticResource RaidSulfur}" Text="TOTAL SULFUR" />
                         <StackPanel Orientation="Horizontal">
                             <TextBlock FontSize="30" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="{Binding TotalSulfurText}" />
                             <TextBlock Margin="7,0,0,5" VerticalAlignment="Bottom" FontSize="13" Foreground="{DynamicResource TextSubtle}" Text="sulfur" />
@@ -263,7 +295,7 @@
 
             <Border Grid.Column="2" Style="{StaticResource RaidStatTile}">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtle}" Text="RAID ITEMS" />
+                    <TextBlock FontSize="{DynamicResource TypeCaption}" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtle}" Text="RAID ITEMS" />
                     <StackPanel Orientation="Horizontal">
                         <TextBlock FontSize="26" FontWeight="Bold" Foreground="{DynamicResource Accent}" Text="{Binding TotalRaidItemsText}" />
                         <TextBlock Margin="7,0,0,4" VerticalAlignment="Bottom" FontSize="12" Foreground="{DynamicResource TextSubtle}" Text="to craft" />
@@ -273,7 +305,7 @@
 
             <Border Grid.Column="4" Style="{StaticResource RaidStatTile}">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtle}" Text="BENCH REQUIRED" />
+                    <TextBlock FontSize="{DynamicResource TypeCaption}" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtle}" Text="BENCH REQUIRED" />
                     <StackPanel Orientation="Horizontal">
                         <TextBlock FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="{Binding HighestWorkbench}" />
                         <TextBlock Margin="7,0,0,4" VerticalAlignment="Bottom" FontSize="12" Foreground="{DynamicResource TextSubtle}" Text="workbench tier" />
@@ -282,8 +314,19 @@
             </Border>
         </Grid>
 
+        <!--  Compact navigation stays separate from the panes so their controls are never reparented.  -->
+        <UniformGrid x:Name="CompactPaneTabs" Grid.Row="2" Columns="3" Margin="0,0,0,10" Visibility="Collapsed"
+                     KeyboardNavigation.DirectionalNavigation="Cycle">
+            <RadioButton x:Name="CatalogTab" Style="{StaticResource RaidPaneTab}" Margin="0,0,6,0"
+                         Content="{DynamicResource UiSearchTargets}" Checked="CompactPane_Checked" />
+            <RadioButton x:Name="PlanTab" Style="{StaticResource RaidPaneTab}" Margin="0,0,6,0" IsChecked="True"
+                         Content="{DynamicResource UiRaidPlan}" Checked="CompactPane_Checked" />
+            <RadioButton x:Name="ShoppingTab" Style="{StaticResource RaidPaneTab}"
+                         Content="{DynamicResource UiRaidSummary}" Checked="CompactPane_Checked" />
+        </UniformGrid>
+
         <!--  ============ MAIN CONTENT ============  -->
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="CatalogColumn" Width="330" />
                 <ColumnDefinition x:Name="CatalogSpacer" Width="10" />
@@ -324,7 +367,7 @@
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="{Binding}" FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextPrimary}" />
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
@@ -361,7 +404,7 @@
                                                        Text="{Binding CardTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
                                                        TextAlignment="Center" TextWrapping="Wrap" MaxHeight="34" ToolTip="{Binding CardTitle}" />
                                             <TextBlock Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding CardMeta}"
-                                                       FontSize="11" Foreground="{DynamicResource TextSubtle}" TextTrimming="CharacterEllipsis" />
+                                                       FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextSubtle}" TextTrimming="CharacterEllipsis" />
                                         </Grid>
                                     </Button>
                                 </DataTemplate>
@@ -378,7 +421,7 @@
             </Border>
 
             <!--  Plan  -->
-            <Border Grid.Column="2" Style="{StaticResource RaidPanel}" Padding="12" tutorials:Tutorial.TargetId="Raid.Plan">
+            <Border x:Name="PlanPanel" Grid.Column="2" Style="{StaticResource RaidPanel}" Padding="12" tutorials:Tutorial.TargetId="Raid.Plan">
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                     <DockPanel Margin="2,0,2,10" LastChildFill="True">
@@ -391,7 +434,7 @@
                         </WrapPanel>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource UiRaidPlan}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock FontSize="11" Foreground="{DynamicResource TextSubtle}" Text="{Binding PlanCountCaption}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextSubtle}" Text="{Binding PlanCountCaption}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <Popup IsOpen="{Binding IsChecked, ElementName=SmartMixButton}" Placement="Bottom" PlacementTarget="{Binding ElementName=SmartMixButton}" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
                             <Border Width="270" MaxHeight="410" Margin="0,4,0,0" Padding="8" Background="#FF24272D" BorderBrush="#FF454A54" BorderThickness="1" CornerRadius="8">
@@ -440,7 +483,7 @@
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="7,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock FontSize="11" Foreground="{DynamicResource TextSubtle}"><Run Text="{Binding Category, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding HealthText, Mode=OneWay}" /></TextBlock>
+                                                    <TextBlock FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextSubtle}"><Run Text="{Binding Category, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding HealthText, Mode=OneWay}" /></TextBlock>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                                                     <Button Style="{StaticResource RaidIconButton}" Click="Decrement_Click" ToolTip="{DynamicResource UiDecreaseQuantity}" AutomationProperties.Name="{DynamicResource UiDecreaseTargetQuantity}"><ui:SymbolIcon Symbol="Subtract20" FontSize="15" Foreground="{DynamicResource TextPrimary}" /></Button>
@@ -502,8 +545,8 @@
                                                     <Border Padding="7,2" Margin="0,0,6,0" CornerRadius="5" Background="{StaticResource RaidBestSoft}" BorderBrush="#5566BB6A" BorderThickness="1"
                                                             Visibility="{Binding IsUsingCheapest, Converter={StaticResource RaidBoolToVisibility}}">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <ui:SymbolIcon Symbol="Checkmark16" FontSize="11" Foreground="{StaticResource RaidBest}" VerticalAlignment="Center" />
-                                                            <TextBlock Margin="4,0,0,0" FontSize="11" FontWeight="Bold" Foreground="{StaticResource RaidBest}" Text="CHEAPEST BOOM" />
+                                                            <ui:SymbolIcon Symbol="Checkmark16" FontSize="{DynamicResource TypeCaption}" Foreground="{StaticResource RaidBest}" VerticalAlignment="Center" />
+                                                            <TextBlock Margin="4,0,0,0" FontSize="{DynamicResource TypeCaption}" FontWeight="Bold" Foreground="{StaticResource RaidBest}" Text="CHEAPEST BOOM" />
                                                         </StackPanel>
                                                     </Border>
                                                     <!--  Nudge with a one-click switch to the cheapest method  -->
@@ -518,15 +561,15 @@
                                                             </ControlTemplate>
                                                         </Button.Template>
                                                         <StackPanel Orientation="Horizontal">
-                                                            <ui:SymbolIcon Symbol="ArrowSwap16" FontSize="11" Foreground="{StaticResource RaidSulfur}" VerticalAlignment="Center" />
-                                                            <TextBlock Margin="4,0,0,0" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RaidSulfur}" Text="{Binding CostComparisonText}" />
+                                                            <ui:SymbolIcon Symbol="ArrowSwap16" FontSize="{DynamicResource TypeCaption}" Foreground="{StaticResource RaidSulfur}" VerticalAlignment="Center" />
+                                                            <TextBlock Margin="4,0,0,0" FontSize="{DynamicResource TypeCaption}" FontWeight="SemiBold" Foreground="{StaticResource RaidSulfur}" Text="{Binding CostComparisonText}" />
                                                         </StackPanel>
                                                     </Button>
                                                 </StackPanel>
                                                 <StackPanel Margin="0,5,0,0" Visibility="{Binding DataContext.ShowDetails, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource RaidBoolToVisibility}}">
-                                                    <TextBlock Text="{Binding SelectedMethod.CostText}" FontSize="11" Foreground="{DynamicResource TextSubtle}" TextWrapping="Wrap" />
-                                                    <TextBlock Margin="0,2,0,0" Text="{Binding SelectedMethod.DamageText}" FontSize="11" Foreground="{DynamicResource TextSubtle}" />
-                                                    <TextBlock Margin="0,2,0,0" Text="{Binding MethodWarning}" FontSize="11" Foreground="#FFFFC857" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding SelectedMethod.CostText}" FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextSubtle}" TextWrapping="Wrap" />
+                                                    <TextBlock Margin="0,2,0,0" Text="{Binding SelectedMethod.DamageText}" FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextSubtle}" />
+                                                    <TextBlock Margin="0,2,0,0" Text="{Binding MethodWarning}" FontSize="{DynamicResource TypeCaption}" Foreground="#FFFFC857" TextWrapping="Wrap" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </Grid>
@@ -543,7 +586,7 @@
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <TextBlock FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource UiRaidSummary}" />
-                    <TextBlock Grid.Row="1" Margin="0,4,0,10" FontSize="11" Foreground="{DynamicResource TextSubtle}" Text="{DynamicResource UiRaidItemsAndRawCraftingIngredients}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="1" Margin="0,4,0,10" FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextSubtle}" Text="{DynamicResource UiRaidItemsAndRawCraftingIngredients}" TextWrapping="Wrap" />
                     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <StackPanel Margin="0,28,0,0" HorizontalAlignment="Center"
@@ -552,7 +595,7 @@
                                 <TextBlock Margin="0,8,0,2" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource UiNothingToTotalYet}" />
                                 <TextBlock HorizontalAlignment="Center" Foreground="{DynamicResource TextSubtle}" Text="{DynamicResource UiAddATargetToSeeRaidCosts}" />
                             </StackPanel>
-                            <TextBlock Margin="0,0,0,8" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtle}" Text="{DynamicResource UiBOOMREQUIRED}"
+                            <TextBlock Margin="0,0,0,8" FontSize="{DynamicResource TypeCaption}" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtle}" Text="{DynamicResource UiBOOMREQUIRED}"
                                        Visibility="{Binding HasPlan, Converter={StaticResource RaidBoolToVisibility}}" />
                             <ItemsControl ItemsSource="{Binding BoomTotals}" Visibility="{Binding HasPlan, Converter={StaticResource RaidBoolToVisibility}}">
                                 <ItemsControl.ItemTemplate>
@@ -567,7 +610,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <Border Height="1" Margin="0,6,0,10" Background="{DynamicResource WhiteA22}" Visibility="{Binding HasPlan, Converter={StaticResource RaidBoolToVisibility}}" />
-                            <TextBlock Margin="0,0,0,8" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtle}" Text="{DynamicResource UiRAWRESOURCES}"
+                            <TextBlock Margin="0,0,0,8" FontSize="{DynamicResource TypeCaption}" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtle}" Text="{DynamicResource UiRAWRESOURCES}"
                                        Visibility="{Binding HasPlan, Converter={StaticResource RaidBoolToVisibility}}" />
                             <ItemsControl ItemsSource="{Binding ResourceTotals}" Visibility="{Binding HasPlan, Converter={StaticResource RaidBoolToVisibility}}">
                                 <ItemsControl.ItemTemplate>
@@ -585,10 +628,10 @@
                     </ScrollViewer>
                     <StackPanel Grid.Row="3">
                         <Border Margin="0,8,0,0" Padding="8" Background="#1AFFC857" CornerRadius="6" Visibility="{Binding HasUnavailableCosts, Converter={StaticResource RaidBoolToVisibility}}">
-                            <TextBlock FontSize="11" Foreground="#FFFFD782" Text="{DynamicResource UiSomeSelectedMethodsHaveNoCraftingCostInTheDatasetTheirReso6911DDF87D}" TextWrapping="Wrap" />
+                            <TextBlock FontSize="{DynamicResource TypeCaption}" Foreground="#FFFFD782" Text="{DynamicResource UiSomeSelectedMethodsHaveNoCraftingCostInTheDatasetTheirReso6911DDF87D}" TextWrapping="Wrap" />
                         </Border>
-                        <TextBlock Margin="0,8,0,0" FontSize="11" Foreground="{DynamicResource TextSubtle}" Text="{DynamicResource UiGunpowderExplosivesTimingAndCookedOreConversionsAreShownOnF8080FA30D}" TextWrapping="Wrap" />
-                        <TextBlock Margin="0,8,0,0" FontSize="11" Foreground="#FFFFC857" Text="{Binding StatusMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock Margin="0,8,0,0" FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextSubtle}" Text="{DynamicResource UiGunpowderExplosivesTimingAndCookedOreConversionsAreShownOnF8080FA30D}" TextWrapping="Wrap" />
+                        <TextBlock Margin="0,8,0,0" FontSize="{DynamicResource TypeCaption}" Foreground="#FFFFC857" Text="{Binding StatusMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>
                 </Grid>
             </Border>
