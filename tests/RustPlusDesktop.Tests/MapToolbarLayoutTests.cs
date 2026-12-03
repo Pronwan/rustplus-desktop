@@ -47,7 +47,7 @@ public class MapToolbarLayoutTests
         {
             MainWindow.SetMapQuickFilterMode(border, compact);
             border.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            Assert.AreEqual(6, toggles.Length);
+            Assert.AreEqual(7, toggles.Length);
             foreach (var toggle in toggles)
             {
                 var content = (StackPanel)toggle.Content;
