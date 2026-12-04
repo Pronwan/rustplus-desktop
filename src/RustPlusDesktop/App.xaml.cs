@@ -219,6 +219,11 @@ public partial class App : Application
             _ = Task.Run(CleanupLegacyNodeRuntime);
             _ = Task.Run(async () => { await Task.Delay(1000); EnsureUrlProtocolRegistered(); });
             Services.ModelPacks.ModelStoreService.Instance.StartAdoption(Views.MainWindow.ResolveMap3DViewerSourceRoot());
+#if HD_CAMERAS
+        // The camera page looks for a model in the 3D map's runtime folder (the adopted model packs) before it asks
+        // the Facepunch CDN; without this it only ever sees what ships beside the app.
+        Services.Camera.CameraViewerAssets.StoreRoot = Services.ModelPacks.ModelStoreService.ViewerRoot;
+#endif
             _ = Services.ModelPacks.ModelPackService.Instance.CheckForUpdatesAfterStartAsync();
             _ = _main?.OfferModelPacksAtFirstRunAsync();
         }

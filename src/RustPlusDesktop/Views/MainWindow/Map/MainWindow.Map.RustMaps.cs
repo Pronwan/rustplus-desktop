@@ -1507,6 +1507,9 @@ namespace RustPlusDesk.Views
             {
                 var uri = new Uri(args.Request.Uri);
                 if (TryRelayArchipelRequest(args, uri)) return;
+                // Only the map page's own host: other filtered hosts (the camera engine's CDN cache) answer for
+                // themselves, and a file lookup under the viewer root would turn their requests into 404s.
+                if (uri.Host != "rustplus3d.local") return;
                 string relativePath = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/')).Replace('/', Path.DirectorySeparatorChar);
                 if (string.IsNullOrWhiteSpace(relativePath)) relativePath = "index.html";
                 if (relativePath.Contains("..")) return;

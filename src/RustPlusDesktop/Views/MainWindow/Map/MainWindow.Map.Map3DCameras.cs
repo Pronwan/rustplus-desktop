@@ -123,6 +123,10 @@ public partial class MainWindow
         try
         {
             if (System.IO.Directory.Exists(viewer)) core.SetVirtualHostNameToFolderMapping("rustpluscam.local", viewer, allow);
+            // The engine's CDN models are kept on disk (the same cache the camera window uses), so a server the user
+            // has already flown over does not download them again.
+            RustPlusDesk.Services.Camera.CameraCdnCache.Attach(core, Dispatcher,
+                () => ReferenceEquals(_map3DWebView?.CoreWebView2, core), AppendLog);
             // (Not rustplus3d.local: that is the map page's own host, served by HandleMap3DResourceRequest - the local
             // models and Draco decoder the engine asks it for come from there. Mapped to a folder, it replaced the map page.)
         }
@@ -136,7 +140,11 @@ public partial class MainWindow
         if (core == null) return;
         try
         {
-            _ = core.ExecuteScriptAsync("if (window.initCameraFeedEngine) window.initCameraFeedEngine('https://rustpluscam.local/');");
+            // The page is told the engine chunk's name: it carries the build's hash, so only this side, which can
+            // look in the folder it serves, knows it.
+            var engine = RustPlusDesk.Services.Camera.CameraViewerAssets.FeedEngineChunk();
+            _ = core.ExecuteScriptAsync("if (window.initCameraFeedEngine) window.initCameraFeedEngine('https://rustpluscam.local/', " +
+                (engine == null ? "null" : System.Text.Json.JsonSerializer.Serialize(engine)) + ");");
             var key = (_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey;
             foreach (var json in RustPlusDesk.Services.Camera.CameraFeedStore.Load(key, _cameraIds))
                 _ = core.ExecuteScriptAsync("if (window.updateCameraFeed) window.updateCameraFeed(" + json + ");");
