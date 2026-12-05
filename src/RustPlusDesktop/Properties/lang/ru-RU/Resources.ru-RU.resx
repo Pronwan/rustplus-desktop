@@ -8373,4 +8373,10 @@ Rust+ Desktop регистрирует локальное приложение �
   <data name="ChatCmdOilRigCrateUnlockedAgo" xml:space="preserve">
     <value>{0}: ящик открылся {1} назад</value>
   </data>
+  <data name="ChatCmdOilRigNoTrigger" xml:space="preserve">
+    <value>На этом сервере не настроен триггер нефтяной вышки</value>
+  </data>
+  <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
+    <value>{0}: ещё не сработал</value>
+  </data>
 </root>

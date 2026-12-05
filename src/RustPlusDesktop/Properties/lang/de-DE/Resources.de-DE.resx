@@ -8524,4 +8524,10 @@ Die Antwort selbst war nicht betroffen. Falls der Modellname das Problem ist, ä
   <data name="SeenPlayersTeam" xml:space="preserve">
     <value>(Team)</value>
   </data>
+  <data name="ChatCmdOilRigNoTrigger" xml:space="preserve">
+    <value>Auf diesem Server ist kein Ölbohrinsel-Trigger eingerichtet</value>
+  </data>
+  <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
+    <value>{0}: noch nicht ausgelöst</value>
+  </data>
 </root>

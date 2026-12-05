@@ -28,9 +28,15 @@ public partial class MainWindow
             label = alarm.Title ?? "Oil Rig";
         }
 
+        // The push's own server, and the selected one only when the push names none. A push from
+        // a server behind Facepunch's companion socket has a name but no address; filling in the
+        // selected server's address made it look like that server's alarm.
+        bool pushNamesServer = !string.IsNullOrWhiteSpace(alarm.Ip) || !string.IsNullOrWhiteSpace(alarm.Server);
         NotificationCenterService.AddNotification(new RustPlusNotification(
             "OilRigAlarm", label, alarm.Message,
-            alarm.Ip ?? profile?.Host, alarm.Port ?? profile?.Port, alarm.Server ?? profile?.Name)
+            pushNamesServer ? alarm.Ip : profile?.Host,
+            pushNamesServer ? alarm.Port : profile?.Port,
+            pushNamesServer ? alarm.Server : profile?.Name)
         {
             Timestamp = eventTime,
             EntityId = alarm.EntityId,
@@ -100,12 +106,50 @@ public partial class MainWindow
     }
 
     public IReadOnlyList<RustPlusNotification> DockOilRigAlarms => NotificationCenterService.Notifications
-        .Where(n => n.Type == "OilRigAlarm" && _vm?.Selected is { } profile &&
-            (!string.IsNullOrWhiteSpace(n.ServerIp)
-                ? n.ServerIp == profile.Host && n.ServerPort == profile.Port
-                : !string.IsNullOrWhiteSpace(n.ServerName) && n.ServerName == profile.Name))
+        .Where(n => n.Type == "OilRigAlarm" && _vm?.Selected is { } profile && IsRigAlarmFrom(n, profile))
         .OrderByDescending(n => n.Timestamp)
         .ToList();
+
+    /// <summary>
+    /// Whether a recorded rig alarm came from this server: by address where both have one, else
+    /// by name. A server behind Facepunch's companion socket has no address of its own (its
+    /// Host is a stand-in), so comparing addresses alone never matched its alarms.
+    /// </summary>
+    private static bool IsRigAlarmFrom(RustPlusNotification n, ServerProfile profile)
+    {
+        if (!string.IsNullOrWhiteSpace(n.ServerIp) && profile.HasRealAddress
+            && n.ServerIp == profile.Host && n.ServerPort == profile.Port)
+            return true;
+
+        return !string.IsNullOrWhiteSpace(n.ServerName)
+            && string.Equals(CleanServerName(n.ServerName), CleanServerName(profile.Name), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// The rigs this server has a trigger for: an enabled rule starting that rig's timer, whose
+    /// alarm is still in the device list. A rule left over from last wipe, whose alarm is gone,
+    /// does not count.
+    /// </summary>
+    private Dictionary<uint, string> LiveOilRigTriggers(ServerProfile? profile)
+    {
+        var live = new Dictionary<uint, string>();
+        if (profile == null) return live;
+
+        foreach (var (entityId, target) in OilRigTriggerRegistry.TargetsForProfile(profile))
+            if (FindDeviceById(profile.Devices, entityId) != null)
+                live[entityId] = target;
+
+        return live;
+    }
+
+    /// <summary>
+    /// The latest alarm for one rig from one of its current triggers. An alarm that names
+    /// another entity came from an earlier trigger (last wipe's) and says nothing about now.
+    /// </summary>
+    private RustPlusNotification? LatestRigAlarm(IReadOnlyList<RustPlusNotification> alarms,
+        string canonicalRigName, IReadOnlyDictionary<uint, string> triggers)
+        => alarms.FirstOrDefault(a => GetOilRigKey(a) == canonicalRigName
+            && (!a.EntityId.HasValue || triggers.ContainsKey(a.EntityId.Value)));
 
     private string BuildSingleRigAnswer(string canonicalRigName, string label, RustPlusNotification? alarm)
     {
@@ -137,68 +181,31 @@ public partial class MainWindow
                 FormatAgo(unlockedAgo < TimeSpan.Zero ? TimeSpan.Zero : unlockedAgo));
         }
 
-        return $"{label}: {Properties.Resources.GetString("CodeUiNone") ?? "None"}";
+        return string.Format(
+            Properties.Resources.GetString("ChatCmdOilRigNotTriggered") ?? "{0}: not triggered yet", label);
     }
 
+    /// <summary>
+    /// The crate status for each rig this server has a trigger for, and only those: a rig with
+    /// no trigger can say nothing current, and an alarm remembered from last wipe made it look
+    /// as if it could.
+    /// </summary>
     internal string BuildOilRigAlarmAnswer()
     {
-        var profile = _vm?.Selected;
-        bool hasSmallRule = false;
-        bool hasLargeRule = false;
-        if (profile?.LogicRules != null)
-        {
-            foreach (var rule in profile.LogicRules.Where(r => r.IsEnabled))
-            {
-                foreach (var step in EnumerateSteps(rule))
-                {
-                    if (step.StepType == "StartTimer" && step.IsOilRigTimer)
-                    {
-                        if (step.TimerTarget == "SmallOilRig") hasSmallRule = true;
-                        if (step.TimerTarget == "LargeOilRig") hasLargeRule = true;
-                    }
-                }
-            }
-        }
+        var triggers = LiveOilRigTriggers(_vm?.Selected);
+        bool hasSmall = triggers.ContainsValue("SmallOilRig");
+        bool hasLarge = triggers.ContainsValue("LargeOilRig");
+        if (!hasSmall && !hasLarge)
+            return Properties.Resources.GetString("ChatCmdOilRigNoTrigger") ?? "No oil rig trigger set up on this server";
 
         var alarms = DockOilRigAlarms;
-        var smallAlarm = alarms.FirstOrDefault(a => GetOilRigKey(a) == "Small Oil Rig");
-        var largeAlarm = alarms.FirstOrDefault(a => GetOilRigKey(a) == "Large Oil Rig");
-        var genericAlarm = alarms.FirstOrDefault(a => GetOilRigKey(a) == "Oil Rig");
-
-        bool showBoth = (hasSmallRule && hasLargeRule) || (smallAlarm != null && largeAlarm != null);
-        bool showSmall = hasSmallRule || smallAlarm != null;
-        bool showLarge = hasLargeRule || largeAlarm != null;
-
         var parts = new List<string>();
-        if (showBoth || (showSmall && showLarge))
-        {
-            parts.Add(BuildSingleRigAnswer("Small Oil Rig", Properties.Resources.UiBadgeSmallOil, smallAlarm));
-            parts.Add(BuildSingleRigAnswer("Large Oil Rig", Properties.Resources.UiBadgeLargeOil, largeAlarm));
-        }
-        else if (showSmall)
-        {
-            parts.Add(BuildSingleRigAnswer("Small Oil Rig", Properties.Resources.UiBadgeSmallOil, smallAlarm));
-        }
-        else if (showLarge)
-        {
-            parts.Add(BuildSingleRigAnswer("Large Oil Rig", Properties.Resources.UiBadgeLargeOil, largeAlarm));
-        }
-        else if (genericAlarm != null)
-        {
-            parts.Add(BuildSingleRigAnswer("Oil Rig", "Oil Rig", genericAlarm));
-        }
-        else if (alarms.Count > 0)
-        {
-            var first = alarms[0];
-            string key = GetOilRigKey(first);
-            string lbl = key == "Small Oil Rig" ? Properties.Resources.UiBadgeSmallOil :
-                         key == "Large Oil Rig" ? Properties.Resources.UiBadgeLargeOil : "Oil Rig";
-            parts.Add(BuildSingleRigAnswer(key, lbl, first));
-        }
-        else
-        {
-            return "No Oil Rig Smart Alarm notification received.";
-        }
+        if (hasSmall)
+            parts.Add(BuildSingleRigAnswer("Small Oil Rig", Properties.Resources.UiBadgeSmallOil,
+                LatestRigAlarm(alarms, "Small Oil Rig", triggers)));
+        if (hasLarge)
+            parts.Add(BuildSingleRigAnswer("Large Oil Rig", Properties.Resources.UiBadgeLargeOil,
+                LatestRigAlarm(alarms, "Large Oil Rig", triggers)));
 
         return string.Join(" | ", parts);
     }
@@ -246,53 +253,17 @@ public partial class MainWindow
 
     private List<EventDockItem> BuildOilRigAlarmDockItems()
     {
+        // The same rigs the chat command reports: those with a trigger on this server.
         var items = new List<EventDockItem>();
-        var profile = _vm?.Selected;
-
-        bool hasSmallRule = false;
-        bool hasLargeRule = false;
-        if (profile?.LogicRules != null)
-        {
-            foreach (var rule in profile.LogicRules.Where(r => r.IsEnabled))
-            {
-                foreach (var step in EnumerateSteps(rule))
-                {
-                    if (step.StepType == "StartTimer" && step.IsOilRigTimer)
-                    {
-                        if (step.TimerTarget == "SmallOilRig") hasSmallRule = true;
-                        if (step.TimerTarget == "LargeOilRig") hasLargeRule = true;
-                    }
-                }
-            }
-        }
-
+        var triggers = LiveOilRigTriggers(_vm?.Selected);
         var alarms = DockOilRigAlarms;
-        var smallAlarm = alarms.FirstOrDefault(a => GetOilRigKey(a) == "Small Oil Rig");
-        var largeAlarm = alarms.FirstOrDefault(a => GetOilRigKey(a) == "Large Oil Rig");
-        var genericAlarm = alarms.FirstOrDefault(a => GetOilRigKey(a) == "Oil Rig");
 
-        bool showBoth = (hasSmallRule && hasLargeRule) || (smallAlarm != null && largeAlarm != null);
-        bool showSmall = hasSmallRule || smallAlarm != null;
-        bool showLarge = hasLargeRule || largeAlarm != null;
-
-        if (showBoth || (showSmall && showLarge))
-        {
-            items.Add(CreateOilRigDockItem("oilrig_small", Properties.Resources.UiBadgeSmallOil, "Small Oil Rig", smallAlarm));
-            items.Add(CreateOilRigDockItem("oilrig_large", Properties.Resources.UiBadgeLargeOil, "Large Oil Rig", largeAlarm));
-        }
-        else if (showSmall)
-        {
-            items.Add(CreateOilRigDockItem("oilrig_small", Properties.Resources.UiBadgeSmallOil, "Small Oil Rig", smallAlarm));
-        }
-        else if (showLarge)
-        {
-            items.Add(CreateOilRigDockItem("oilrig_large", Properties.Resources.UiBadgeLargeOil, "Large Oil Rig", largeAlarm));
-        }
-        else
-        {
-            var latest = genericAlarm ?? alarms.FirstOrDefault();
-            items.Add(CreateOilRigDockItem("oilrig", "Oil Rig Smart Alarm", "Oil Rig", latest));
-        }
+        if (triggers.ContainsValue("SmallOilRig"))
+            items.Add(CreateOilRigDockItem("oilrig_small", Properties.Resources.UiBadgeSmallOil, "Small Oil Rig",
+                LatestRigAlarm(alarms, "Small Oil Rig", triggers)));
+        if (triggers.ContainsValue("LargeOilRig"))
+            items.Add(CreateOilRigDockItem("oilrig_large", Properties.Resources.UiBadgeLargeOil, "Large Oil Rig",
+                LatestRigAlarm(alarms, "Large Oil Rig", triggers)));
 
         return items;
     }
@@ -383,6 +354,7 @@ public partial class MainWindow
 
         var labels = OilRigTriggerRegistry.ForProfile(profile);
         var targets = OilRigTriggerRegistry.TargetsForProfile(profile);
+        var hints = OilRigTriggerRegistry.AlarmTextHintsForProfile(profile);
 
         bool changed = false;
 
@@ -397,6 +369,14 @@ public partial class MainWindow
                 {
                     device.OilRigTriggerTarget = target;
                     changed = true;
+                }
+
+                string? hint = hints.TryGetValue(device.EntityId, out var h) ? h : null;
+                if (device.OilRigAlarmTextHint != hint)
+                {
+                    device.OilRigAlarmTextHint = hint;
+                    // Only reaches the cloud while no real title is known.
+                    if (string.IsNullOrWhiteSpace(device.InGameAlarmTitle)) changed = true;
                 }
 
                 if (device.Children != null) Walk(device.Children);

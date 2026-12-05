@@ -9359,4 +9359,10 @@ The answer itself was unaffected. If the model name is the problem, change it un
   <data name="SeenPlayersTeam" xml:space="preserve">
     <value>(team)</value>
   </data>
+  <data name="ChatCmdOilRigNoTrigger" xml:space="preserve">
+    <value>No oil rig trigger set up on this server</value>
+  </data>
+  <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
+    <value>{0}: not triggered yet</value>
+  </data>
 </root>

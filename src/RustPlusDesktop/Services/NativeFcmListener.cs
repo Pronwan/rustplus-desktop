@@ -422,7 +422,7 @@ namespace RustPlusDesk.Services
                             alarmAt,
                             ImageOf(body),
                             IsServerAlert: string.IsNullOrWhiteSpace(body?.Type)));
-                        _log($"[fcm-native] {(string.IsNullOrWhiteSpace(body?.Type) ? "Server alert" : "Alarm")} | {body?.Name ?? "-"} | {device} | \"{msg}\" " +
+                        _log($"[fcm-native] {(string.IsNullOrWhiteSpace(body?.Type) ? "Server alert" : "Alarm")} | {body?.Name ?? "-"} | {device} | \"{title}\" / \"{msg}\" " +
                              $"| sent {alarmAt:HH:mm:ss} ({(int)(DateTime.Now - alarmAt).TotalSeconds}s ago)");
                         break;
 

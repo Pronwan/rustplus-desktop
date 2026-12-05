@@ -8373,4 +8373,10 @@ Cierra esta vista previa cuando el panel te guste.</value>
   <data name="ChatCmdOilRigCrateUnlockedAgo" xml:space="preserve">
     <value>{0}: caja abierta hace {1}</value>
   </data>
+  <data name="ChatCmdOilRigNoTrigger" xml:space="preserve">
+    <value>No hay ningún activador de plataforma petrolífera en este servidor</value>
+  </data>
+  <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
+    <value>{0}: aún no activada</value>
+  </data>
 </root>

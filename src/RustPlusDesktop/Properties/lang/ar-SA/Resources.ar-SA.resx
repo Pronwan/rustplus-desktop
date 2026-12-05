@@ -8264,4 +8264,10 @@
   <data name="ChatCmdOilRigCrateUnlockedAgo" xml:space="preserve">
     <value>{0}: فُتح الصندوق قبل {1}</value>
   </data>
+  <data name="ChatCmdOilRigNoTrigger" xml:space="preserve">
+    <value>لا يوجد مشغّل لمنصة النفط على هذا الخادم</value>
+  </data>
+  <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
+    <value>{0}: لم يتم التشغيل بعد</value>
+  </data>
 </root>

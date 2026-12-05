@@ -8294,4 +8294,10 @@ Rust+ Desktop은 로컬 앱을 FCM에 등록하여 백그라운드에서 동일�
   <data name="ChatCmdOilRigCrateUnlockedAgo" xml:space="preserve">
     <value>{0}: {1} 전에 상자 열림</value>
   </data>
+  <data name="ChatCmdOilRigNoTrigger" xml:space="preserve">
+    <value>이 서버에 설정된 석유 시추선 트리거가 없습니다</value>
+  </data>
+  <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
+    <value>{0}: 아직 작동하지 않음</value>
+  </data>
 </root>

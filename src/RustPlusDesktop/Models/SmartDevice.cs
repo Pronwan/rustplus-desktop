@@ -50,6 +50,22 @@ public class SmartDevice : INotifyPropertyChanged
     }
 
     /// <summary>
+    /// The alarm text typed into this alarm's oil rig rule, while one uses it as a trigger.
+    /// Synced in place of <see cref="InGameAlarmTitle"/> until that has been learned: the cloud
+    /// worker identifies an alarm push by its title, and the rule's text is what the user said
+    /// that title is. Derived from the rules, never persisted locally.
+    /// </summary>
+    [JsonIgnore]
+    private string? _oilRigAlarmTextHint;
+
+    [JsonIgnore]
+    public string? OilRigAlarmTextHint
+    {
+        get => _oilRigAlarmTextHint;
+        set { if (_oilRigAlarmTextHint != value) { _oilRigAlarmTextHint = value; OnProp(); } }
+    }
+
+    /// <summary>
     /// The upper line of the alarm's message as set in-game — the text Rust puts in the push
     /// notification title.
     ///

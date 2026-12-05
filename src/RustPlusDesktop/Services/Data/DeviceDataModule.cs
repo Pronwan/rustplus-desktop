@@ -28,7 +28,8 @@ namespace RustPlusDesk.Services.Data
                 IsGroup = d.IsGroup,
                 CustomIconId = d.CustomIconId,
                 CustomIconShortName = d.CustomIconShortName,
-                InGameAlarmTitle = d.InGameAlarmTitle,
+                // The rule's text stands in until the alarm's real title has been learned.
+                InGameAlarmTitle = !string.IsNullOrWhiteSpace(d.InGameAlarmTitle) ? d.InGameAlarmTitle : d.OilRigAlarmTextHint,
                 OilRigTrigger = d.OilRigTriggerTarget
             };
 

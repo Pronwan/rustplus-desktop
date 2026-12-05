@@ -1864,4 +1864,10 @@
   <data name="ChatCmdOilRigCrateUnlockedAgo" xml:space="preserve">
     <value>{0}：箱子已于 {1} 前解锁</value>
   </data>
+  <data name="ChatCmdOilRigNoTrigger" xml:space="preserve">
+    <value>此服务器未设置石油平台触发器</value>
+  </data>
+  <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
+    <value>{0}：尚未触发</value>
+  </data>
 </root>

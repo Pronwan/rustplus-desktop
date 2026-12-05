@@ -146,6 +146,29 @@ public static class OilRigTriggerRegistry
     }
 
     /// <summary>
+    /// The alarm text typed into each trigger's rule, keyed by the trigger's entity id. Only
+    /// texts that can identify an alarm (<see cref="IsDistinctive"/>) are returned.
+    /// </summary>
+    public static Dictionary<uint, string> AlarmTextHintsForProfile(ServerProfile? profile)
+    {
+        var map = new Dictionary<uint, string>();
+        if (profile?.LogicRules == null) return map;
+
+        foreach (var rule in profile.LogicRules)
+        {
+            if (!rule.IsEnabled) continue;
+            if (rule.TriggerType != "SmartAlarm" || rule.TriggerEntityId == 0) continue;
+
+            var step = EnumerateSteps(rule)
+                .FirstOrDefault(s => s.StepType == "StartTimer" && s.IsOilRigTimer);
+            if (step != null && IsDistinctive(step.AlarmTextHint))
+                map[rule.TriggerEntityId] = step.AlarmTextHint.Trim();
+        }
+
+        return map;
+    }
+
+    /// <summary>
     /// Texts every unrenamed alarm sends. Matching on one of these would suppress every alarm
     /// on every server, which is the one failure this feature must never produce: a real raid
     /// alert swallowed. An alarm left at its default simply does not take part in text

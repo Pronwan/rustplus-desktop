@@ -114,6 +114,15 @@ namespace RustPlusDesk.Views
             }
         }
 
+        // The alarm text decides which pushes count as crate hacks. Applied as soon as it is
+        // typed: the panel is often left by switching pages, which never reaches the close
+        // button above, and the old text then stayed in force until the next start.
+        private void AlarmTextHint_LostFocus(object sender, RoutedEventArgs e)
+        {
+            _vm?.Save();
+            if (Window.GetWindow(this) is MainWindow mw) mw.RefreshOilRigTimerCapability();
+        }
+
         private void BtnStopLogicEngine_Click(object sender, RoutedEventArgs e)
         {
             ParentWindow?.StopLogicEngineExecution();

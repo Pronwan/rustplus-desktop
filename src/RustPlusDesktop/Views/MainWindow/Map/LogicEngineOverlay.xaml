@@ -482,7 +482,7 @@
 
                                                                     <!--  Own row: optional, and closes the gap for pushes carrying no entity ID.  -->
                                                                     <ui:TextBox Text="{Binding AlarmTextHint, Mode=TwoWay}" Width="330" Margin="0,6,0,0"
-                                                                                HorizontalAlignment="Left"
+                                                                                HorizontalAlignment="Left" LostFocus="AlarmTextHint_LostFocus"
                                                                                 PlaceholderText="{DynamicResource UiAlarmTextHint}">
                                                                         <ui:TextBox.ToolTip>
                                                                             <!--  Wrapped: the default tooltip is a single line and ran off screen.  -->
