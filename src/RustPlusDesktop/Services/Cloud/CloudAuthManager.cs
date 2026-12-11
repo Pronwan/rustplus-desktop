@@ -84,8 +84,10 @@ namespace RustPlusDesk.Services.Cloud
         /// UI as a signed-out state — the same outcome as a failed Supabase refresh.
         ///
         /// Successful checks are cached, so this stays cheap on hot paths like sync.
+        /// <paramref name="force"/> asks the server anyway, to pick up a change just made
+        /// on the website (a linked Discord, a new password).
         /// </summary>
-        public static async Task<bool> EnsureValidSessionAsync()
+        public static async Task<bool> EnsureValidSessionAsync(bool force = false)
         {
             if (!IsAuthenticated) return false;
 
@@ -96,14 +98,14 @@ namespace RustPlusDesk.Services.Cloud
                 return false;
             }
 
-            if (DateTime.UtcNow - _lastValidatedUtc < ValidationInterval)
+            if (!force && DateTime.UtcNow - _lastValidatedUtc < ValidationInterval)
                 return true;
 
             await ValidationLock.WaitAsync();
             try
             {
                 // Another caller may have validated while this one waited.
-                if (DateTime.UtcNow - _lastValidatedUtc < ValidationInterval)
+                if (!force && DateTime.UtcNow - _lastValidatedUtc < ValidationInterval)
                     return IsAuthenticated;
 
                 var (status, body) = await CloudApiClient.TryCallApiAsync("me", HttpMethod.Get);

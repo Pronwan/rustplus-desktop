@@ -102,6 +102,15 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
 
     private async void BtnLinkDiscord_Click(object sender, RoutedEventArgs e)
     {
+        // On the platform the account is linked on the website. The Supabase path below needs
+        // a Supabase session, which a platform sign-in never has, so it stopped before opening
+        // the browser.
+        if (RustPlusDesk.Services.Cloud.CloudBackend.UsePlatform)
+        {
+            OpenAccountPage("settings/connections", "Link Discord on the website. This window updates when you come back.");
+            return;
+        }
+
         SetBusy(true, "Complete the Discord authorization in your browser...");
         var (success, error) = await SupabaseAuthManager.LinkDiscordIdentityAsync();
         SetBusy(false, success ? "Discord is now linked to this cloud account." : error ?? "Discord linking failed.",
@@ -111,6 +120,13 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
 
     private void BtnShowEmailLink_Click(object sender, RoutedEventArgs e)
     {
+        // Same as Discord: on the platform a password is set on the website.
+        if (RustPlusDesk.Services.Cloud.CloudBackend.UsePlatform)
+        {
+            OpenAccountPage("settings/security", "Set a password on the website. This window updates when you come back.");
+            return;
+        }
+
         PanelEmailLink.Visibility = PanelEmailLink.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -147,17 +163,49 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
         InfoStatus.IsOpen = true;
     }
 
-    private void BtnWebPortal_Click(object sender, RoutedEventArgs e)
+    private void BtnWebPortal_Click(object sender, RoutedEventArgs e) => OpenAccountPage("dashboard", null);
+
+    private bool _awaitingWebChange;
+
+    /// <summary>Opens a page of the website, on the same host the client talks to.</summary>
+    private void OpenAccountPage(string path, string? hint)
     {
-        // Same host the client talks to, so the portal always matches this build's backend.
-        string url = $"{Services.Data.DataManager.CLOUD_API_BASEURL.TrimEnd('/')}/dashboard";
+        string url = $"{Services.Data.DataManager.CLOUD_API_BASEURL.TrimEnd('/')}/{path}";
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+            if (hint != null)
+            {
+                _awaitingWebChange = true;
+                SetBusy(false, hint);
+            }
         }
         catch (Exception ex)
         {
             SetBusy(false, ex.Message, InfoBarSeverity.Error);
+        }
+    }
+
+    /// <summary>Reads the account again after a change on the website, so a new link shows here.</summary>
+    protected override async void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (!_awaitingWebChange) return;
+
+        bool hadDiscord = _hasDiscord, hadEmail = _hasEmail;
+        if (!await RustPlusDesk.Services.Cloud.CloudAuthManager.EnsureValidSessionAsync(force: true)) return;
+        RefreshAccountData();
+
+        if (_hasDiscord && !hadDiscord)
+        {
+            _awaitingWebChange = false;
+            _ = SupabaseAuthManager.SyncDiscordRolesAsync();
+            SetBusy(false, "Discord is now linked to this cloud account.", InfoBarSeverity.Success);
+        }
+        else if (_hasEmail && !hadEmail)
+        {
+            _awaitingWebChange = false;
+            SetBusy(false, "Email login added.", InfoBarSeverity.Success);
         }
     }
 
