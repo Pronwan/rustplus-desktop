@@ -58,6 +58,55 @@ removed and/or adjusted the features in question. Details can be found here:
 [![YouTube Video](./docs/media/app/Images/RustPlus_V4_Thumbnail.png)](https://youtu.be/tmbAn3lIKmM)
 *(click the image to watch on YouTube)*
 
+# v12.1.0 — A Scanned World That Stays: Base Outlines, Boats & LiDAR Overlay
+
+What your cameras scan now stays on the map. Bases come back when you open the 3D map again, show as outlines on the 2D map, and are found and saved from one list. Scanned boats go to the Boat Builder. The HD camera window scans straight to the 3D map and can lay its LiDAR points over the picture. The map also keeps itself current: players, vehicles and trash piles disappear when the cameras no longer see them.
+
+![Scanned bases kept on the 3D map](docs/media/app/Screenshots/12.1/scanned-world-3d-map.jpg)
+
+## 🛰️ A Scanned World That Stays *(Cloud package)*
+- **Kept between visits:** the bases your cameras scanned are saved when you leave the 3D map and built up again when you open it. You can turn this off under Bases → On map.
+- **Snapshots:** save a copy of everything scanned on the map and restore it later, or go back to the map as you last left it.
+- **Faster loading:** scanned bases load several times faster. Every piece first appears as a simple model and then sharpens. A bar next to the FPS counter shows how far loading has got.
+- **Walk through them:** in Walk mode you can stand on the floors and stairs of scanned bases, and walls stop you.
+
+## 🏠 Find, Save & Clean Up Scanned Bases
+- **Every base in one list:** Bases → Scanned lists each base the cameras found, with its size, main grade and the cameras that saw it. Fly to it, or save it to your library with its doors, boxes and turrets.
+- **Select & Eraser:** click a base on the map to jump to it in the list. The Eraser removes a single piece, or a whole base with Shift.
+- **Sort out small builds:** a slider sets the smallest base the list shows. It starts at 10 pieces, so an outside tool cupboard or a 1x1 stays off the list.
+- **Boats to the Boat Builder:** scanned boats get their own list (the Boats button on the left of the 3D map). Saving one puts it in the Boat Builder library, squared up on a Boat Building Station.
+- **Base outlines on the 2D map:** every scanned base is outlined and coloured by its main grade. You don't need to open the 3D map first, and you can switch the outlines off under Layers.
+
+## 👀 A Map That Stays Current
+- **Gone means gone:** when a camera's LiDAR sees through the place where a piece stood, the piece is removed. Pieces that are only hidden behind a wall stay.
+- **Players and aircraft** disappear 20 seconds after no camera sees them anymore. Helicopters that landed at a base count as part of it.
+- **Vehicles and boats** disappear when a camera looks at their spot and doesn't see them, or at the latest after 10 minutes. At a base they stay until a camera shows they're gone. Vehicles nobody has seen for 2 minutes are drawn see-through.
+- **Trash piles:** piles that respawned a few metres away no longer stack up on one spot. Only the newest pile stays.
+
+## ✨ Players on the 3D Map
+- **Player holo** *(new setting under View)*: players your cameras see get a soft glow: green for your team, red for others, orange when they're too far away for their name to come through.
+- **Names over their heads** when they're close enough to a camera for the name to come through.
+
+## 📹 HD Camera Window *(Facepunch HD)*
+- **Scan to 3D map:** one switch sends what the camera sees straight to the 3D map while you watch the live picture *(Cloud package)*.
+- **LiDAR overlay:** lay the camera's LiDAR points over the HD picture at 25 to 100 %.
+- **Action button on the 3D map:** zoom PTZ cameras and fire turrets from the camera panel on the 3D map.
+
+## 🗺️ 3D Map & Settings
+- **New layers:** Trees and Assets (turrets, trash piles, barricades, boxes and more) can be switched separately. Bases and foundations now also hides scanned bases.
+- **Opens where you left it:** the 3D map remembers your last view for each map. A new map or a wipe starts from above again.
+- **Layers remembered:** the 2D map and the 3D map's Layers panel share the same switches and keep your choices.
+- **Graphics presets work again.**
+
+## 🏗️ Builders
+- **Large Solar Panel** in the Base and Ship Builder. It stays when you import a base.
+- The library no longer shows the map-only On map and Scanned tabs. Importing by share code or file is now at the top.
+
+## 🐛 Fixes
+- Linking Discord and adding or changing your password from the account window work again.
+- Oil rig triggers pick up a changed alarm text right away. `!oilrig` and the event dock only answer for rigs whose trigger still exists.
+- Grey copies of roads no longer appear on the 3D map.
+
 # v12.0.0 — 🎥 Rust+ Desktop v12.0 — Cameras in 3D
 ## 🧊 3D Lite — free for every camera
 * **From points to a world**: Instead of LiDAR dots, the camera window rebuilds the scene in 3D: Rust's own trees, terrain, roads and power poles, base walls, floors and roofs with their doors and windows, animated players with their names, and animals.
