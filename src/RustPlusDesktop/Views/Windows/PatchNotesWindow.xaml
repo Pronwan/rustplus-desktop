@@ -238,7 +238,7 @@
                                     <!-- Summary Lead Box -->
                                     <Border Background="{DynamicResource AccentTintBrush}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
                                         <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="{DynamicResource TextPrimary}">
-                                            What your cameras scan now stays on the map. Bases come back when you open the 3D map again, show as outlines on the 2D map, and are found and saved from one list. Scanned boats go to the Boat Builder. The HD camera window scans straight to the 3D map and can lay its LiDAR points over the picture. The 3D map also remembers where you left it and which layers you had on.
+                                            What your cameras scan now stays on the map. Bases come back when you open the 3D map again, show as outlines on the 2D map, and are found and saved from one list. Scanned boats go to the Boat Builder. The HD camera window scans straight to the 3D map and can lay its LiDAR points over the picture. The map keeps itself current: players, vehicles and trash piles go when the cameras no longer see them, and the players they do see glow in team colours with their names over their heads.
                                         </TextBlock>
                                     </Border>
 
@@ -315,6 +315,36 @@
                                         </TextBlock>
                                     </StackPanel>
 
+                                    <!-- A map that stays current -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="Eye24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="A Map That Stays Current" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Players &amp; Aircraft:</Run>
+                                            Players, helicopters, balloons and drones disappear 20 seconds after no camera sees them anymore. A helicopter that landed at a base counts as part of the base and stays until a camera shows it is gone.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Vehicles &amp; Boats:</Run>
+                                            Cars, RHIBs, rowboats and other vehicles disappear when a camera looks at their spot and does not see them, or at the latest after 10 minutes. At a base they stay until a camera shows they are gone. A vehicle nobody has seen for 2 minutes is drawn see-through.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Trash Piles:</Run>
+                                            Trash piles respawn a few metres away. They no longer stack up on one spot: only the newest pile stays.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Player Holo:</Run>
+                                            Players your cameras see get a soft glow: green for your team, red for others, orange when they are too far away for their name to come through. Switch it off under View &#x2192; Player holo.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Names Over Their Heads:</Run>
+                                            A player close enough to a camera for the name to come through shows the name over the head on the 3D map.
+                                        </TextBlock>
+                                    </StackPanel>
+
                                     <!-- HD camera window -->
                                     <StackPanel Margin="0,0,0,12">
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
@@ -328,11 +358,15 @@
                                         </StackPanel>
                                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
                                             <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Scan to 3D Map:</Run>
-                                            One switch in the camera window sends what the camera sees straight to the 3D map while you watch the live picture.
+                                            One switch in the camera window sends what the camera sees straight to the 3D map while you watch the live picture. Scanning needs the Rust+ Desktop Cloud package.
                                         </TextBlock>
                                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
                                             <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; LiDAR Overlay:</Run>
                                             Lay the camera's LiDAR points over the HD picture at 25 to 100 %, or leave it at 0 % to hide them.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Zoom &amp; Fire From the 3D Map:</Run>
+                                            The camera panel on the 3D map has an action button: it steps the zoom of a PTZ camera and fires a turret while you hold it.
                                         </TextBlock>
                                     </StackPanel>
 
@@ -357,14 +391,18 @@
                                             Picking a quality preset in the 3D map's settings applies it and saves it again.
                                         </TextBlock>
                                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Trees &amp; Assets Layers:</Run>
+                                            Trees and Assets (turrets, trash piles, barricades, boxes and more) can now be switched on and off on their own. Bases and foundations now also hides the bases your cameras scanned.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
                                             <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Builders:</Run>
-                                            The Base and Boat Builder no longer show the map-only On map and Scanned tabs. Importing by share code or file is now at the top of the library.
+                                            The Large Solar Panel is in the Base and Ship Builder and stays when you import a base. The builders no longer show the map-only On map and Scanned tabs. Importing by share code or file is now at the top of the library.
                                         </TextBlock>
                                     </StackPanel>
 
                                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,10" LineHeight="19">
                                         <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Fixes:</Run>
-                                        Linking Discord and adding a password from the account window work again, and your Discord roles sync once you come back. Oil rig triggers pick up a changed alarm text right away, and !oilrig and the event dock only answer for rigs whose trigger still exists, so last wipe's Large Oil no longer shows. Grey copies of roads no longer appear on the 3D map.
+                                        Linking Discord and adding or changing your password from the account window work again. Once linked, the buttons open your account settings on the website, and your Discord roles sync once you come back. Oil rig triggers pick up a changed alarm text right away, and !oilrig and the event dock only answer for rigs whose trigger still exists, so last wipe's Large Oil no longer shows. Grey copies of roads no longer appear on the 3D map.
                                     </TextBlock>
 
                                     <views:ImageGallery Margin="0,4,0,4">
