@@ -8530,4 +8530,13 @@ Die Antwort selbst war nicht betroffen. Falls der Modellname das Problem ist, ä
   <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
     <value>{0}: noch nicht ausgelöst</value>
   </data>
+  <data name="CameraScanNeedsCloud" xml:space="preserve">
+    <value>Für den Base-Scan wird das Rust+ Desktop Cloud-Paket benötigt</value>
+  </data>
+  <data name="CodeUiManageLink" xml:space="preserve">
+    <value>Verwalten</value>
+  </data>
+  <data name="CodeUiChangePassword" xml:space="preserve">
+    <value>Passwort ändern</value>
+  </data>
 </root>

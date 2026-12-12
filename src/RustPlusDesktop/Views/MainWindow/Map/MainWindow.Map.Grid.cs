@@ -58,6 +58,7 @@ public partial class MainWindow
     {
         RedrawGrid();
         RedrawBuildingBlockedZones();
+        RedrawScanFootprints();
         RedrawCargoPath();
         RedrawKeycards();
     }

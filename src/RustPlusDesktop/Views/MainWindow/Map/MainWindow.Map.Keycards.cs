@@ -93,7 +93,17 @@ public partial class MainWindow
             return;
         }
 
+        // Remembered only while there are sites: the resets on a server change untick both
+        // boxes without that being the user's choice.
+        if (_keycardSites != null && _vm != null && !_vm.IsInitializing)
+        {
+            if (ReferenceEquals(sender, ChkCardReaders))
+                RustPlusDesk.Services.TrackingService.MapShowCardReaders = ChkCardReaders?.IsChecked == true;
+            else if (ReferenceEquals(sender, ChkKeycards))
+                RustPlusDesk.Services.TrackingService.MapShowKeycards = ChkKeycards?.IsChecked == true;
+        }
         RedrawKeycards();
+        SyncMapLayersTo3D();
     }
 
     /// <summary>Switches both layers on once there is something to show.</summary>
@@ -102,8 +112,8 @@ public partial class MainWindow
         UpdateKeycardToggleState();
         if (_keycardSites == null) return;
 
-        if (ChkCardReaders?.IsEnabled == true) ChkCardReaders.IsChecked = true;
-        if (ChkKeycards?.IsEnabled == true) ChkKeycards.IsChecked = true;
+        if (ChkCardReaders?.IsEnabled == true) ChkCardReaders.IsChecked = RustPlusDesk.Services.TrackingService.MapShowCardReaders;
+        if (ChkKeycards?.IsEnabled == true) ChkKeycards.IsChecked = RustPlusDesk.Services.TrackingService.MapShowKeycards;
         RedrawKeycards();
     }
 
@@ -204,8 +214,13 @@ public partial class MainWindow
             _keycardSites = null;
         }
 
-        UpdateKeycardToggleState();
-        RedrawKeycards();
+        // Both layers as the user left them (on by default), like the cargo route.
+        if (_keycardSites != null) EnableKeycardLayersAfterParse();
+        else
+        {
+            UpdateKeycardToggleState();
+            RedrawKeycards();
+        }
     }
 
     // Reads the map data off the UI thread, then applies it unless the server changed meanwhile.

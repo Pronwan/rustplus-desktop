@@ -7343,4 +7343,13 @@ Panel istediğin gibi göründüğünde bu önizlemeyi kapat.</value>
   <data name="UiServerAlertSnackTitle" xml:space="preserve">
     <value>Sunucu uyarısı</value>
   </data>
+  <data name="CameraScanNeedsCloud" xml:space="preserve">
+    <value>Üs taraması için Rust+ Desktop Cloud paketi gerekir</value>
+  </data>
+  <data name="CodeUiManageLink" xml:space="preserve">
+    <value>Yönet</value>
+  </data>
+  <data name="CodeUiChangePassword" xml:space="preserve">
+    <value>Şifreyi değiştir</value>
+  </data>
 </root>

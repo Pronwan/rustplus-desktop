@@ -212,6 +212,7 @@
 	  <None Remove="Assets\Screenshots\10.0\*.jpg" />
 	  <None Remove="Assets\Screenshots\11.0\*.jpg" />
 	  <None Remove="Assets\Screenshots\12.0\*.jpg" />
+	  <None Remove="Assets\Screenshots\12.1\*.jpg" />
 	  <None Remove="Assets\Screenshots\9.1\*.jpg" />
 	  <None Remove="Assets\TitleScreen-rust-plus-desktop.png" />
 	</ItemGroup>
@@ -615,6 +616,7 @@
     <Resource Include="Assets\Screenshots\10.0\*.jpg" />
     <Resource Include="Assets\Screenshots\11.0\*.jpg" />
     <Resource Include="Assets\Screenshots\12.0\*.jpg" />
+    <Resource Include="Assets\Screenshots\12.1\*.jpg" />
     <Resource Include="Assets\Screenshots\9.1\*.jpg" />
     <Resource Include="Assets\Screenshots\beta-5.1_3.png" />
     <Resource Include="Assets\Flags\*.png" />

@@ -46,10 +46,11 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
     internal string? CurrentServerKey { get; private set; }
 
 #if HD_CAMERAS
-    /// <summary>A camera for the 3D map's feed: its own connection, the HD view's entity table only (no rays).</summary>
+    /// <summary>A camera for the 3D map's feed: its own connection, the HD view's entity table and its LiDAR rays (the
+    /// depth that proves a scanned piece gone).</summary>
     internal Task<RustPlusDesk.Services.Camera.HdCameraSession> StartCameraFeedSessionAsync(string cameraId, CancellationToken ct)
         => _connectionCurrent is { } c
-            ? RustPlusDesk.Services.Camera.HdCameraSession.StartAsync(c, cameraId, 0, null, ct)
+            ? RustPlusDesk.Services.Camera.HdCameraSession.StartAsync(c, cameraId, 100, null, ct)
             : throw new InvalidOperationException("Not connected.");
 #endif
     private const int RequestTimeoutMs = 2500;

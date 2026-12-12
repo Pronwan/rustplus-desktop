@@ -8270,4 +8270,13 @@
   <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
     <value>{0}: لم يتم التشغيل بعد</value>
   </data>
+  <data name="CameraScanNeedsCloud" xml:space="preserve">
+    <value>يلزم باقة Rust+ Desktop Cloud لمسح القواعد</value>
+  </data>
+  <data name="CodeUiManageLink" xml:space="preserve">
+    <value>إدارة</value>
+  </data>
+  <data name="CodeUiChangePassword" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
 </root>

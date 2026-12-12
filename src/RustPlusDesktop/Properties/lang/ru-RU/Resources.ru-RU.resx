@@ -8379,4 +8379,13 @@ Rust+ Desktop регистрирует локальное приложение �
   <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
     <value>{0}: ещё не сработал</value>
   </data>
+  <data name="CameraScanNeedsCloud" xml:space="preserve">
+    <value>Для сканирования баз нужен пакет Rust+ Desktop Cloud</value>
+  </data>
+  <data name="CodeUiManageLink" xml:space="preserve">
+    <value>Управлять</value>
+  </data>
+  <data name="CodeUiChangePassword" xml:space="preserve">
+    <value>Сменить пароль</value>
+  </data>
 </root>

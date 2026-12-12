@@ -79,6 +79,8 @@ namespace RustPlusDesk.Views
         public void UpdateRustMapsUi()
         {
             UpdateMap3DCameraUi();
+            // The death heatmap is drawn on the 2D map only: its toolbar switch does nothing above the 3D view.
+            if (ChkDeathHeatmap != null) ChkDeathHeatmap.Visibility = _isMap3DActive ? Visibility.Collapsed : Visibility.Visible;
             var profile = _vm.Selected;
             UpdateMapViewSelector();
             if (profile == null)
@@ -1196,6 +1198,8 @@ namespace RustPlusDesk.Views
 
         private void CloseMap3DView()
         {
+            // The scanned world as it was left (the auto snapshot; the Scanned tab can switch it off).
+            if (_isMap3DActive) SaveAutoScanSnapshot();
             _map3DPointerLockNotice?.Dispose();
             _map3DPointerLockNotice = null;
             if (_fullscreenWindow != null)
@@ -1305,6 +1309,11 @@ namespace RustPlusDesk.Views
                         {
                             OpenCameraFromMap3D(doc.RootElement);
                         }
+                        else if (typeStr == "camera_fire")
+                        {
+                            var fire = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => FireCameraFromMap3D(fire)));
+                        }
                         else if (typeStr == "camera_steer")
                         {
                             var steer = doc.RootElement.Clone();
@@ -1339,6 +1348,21 @@ namespace RustPlusDesk.Views
                         {
                             var feed = doc.RootElement.Clone();
                             _ = Dispatcher.BeginInvoke(new Action(() => ToggleCameraFeed(feed)));
+                        }
+                        else if (typeStr == "scan_snapshot")
+                        {
+                            var snapshot = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ScanSnapshotFromMap3D(snapshot)));
+                        }
+                        else if (typeStr == "scanned_footprints")
+                        {
+                            var footprints = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ReceiveScanFootprints(footprints)));
+                        }
+                        else if (typeStr == "last_wipe")
+                        {
+                            var lastWipe = doc.RootElement.Clone();
+                            _ = Dispatcher.BeginInvoke(new Action(() => ShowLastWipeOnMap3D(lastWipe)));
                         }
                         else if (typeStr == "camera_land")
                         {

@@ -52,7 +52,12 @@ public partial class MainWindow
             return;
         }
 
+        // Remembered only while there is a route: the resets on a server change or a missing
+        // map untick the box without that being the user's choice.
+        if (_cargoPathData != null && _vm != null && !_vm.IsInitializing)
+            RustPlusDesk.Services.TrackingService.MapShowCargoPath = ChkCargoPath?.IsChecked == true;
         RedrawCargoPath();
+        SyncMapLayersTo3D();
     }
 
     private void ResetCargoPathForServerChange()
@@ -165,7 +170,7 @@ public partial class MainWindow
             if (ChkCargoPath != null)
             {
                 ChkCargoPath.Opacity = 1.0;
-                ChkCargoPath.IsChecked = true;
+                ChkCargoPath.IsChecked = RustPlusDesk.Services.TrackingService.MapShowCargoPath;
                 // No reason to show: the Layers panel prints this tooltip under the toggle.
                 ChkCargoPath.ToolTip = null;
             }

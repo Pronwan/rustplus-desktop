@@ -54,12 +54,15 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
             : $"{_owner.SteamDisplayName} · {_owner.ViewModel.SteamId64}";
 
         TxtDiscordState.Text = hasDiscord ? RustPlusDesk.Properties.Resources.GetString("CodeUiLinkedToThisCloudAccount") : RustPlusDesk.Properties.Resources.GetString("CodeUiNotLinked");
-        BtnLinkDiscord.Content = hasDiscord ? RustPlusDesk.Properties.Resources.GetString("CodeUiLinked") : RustPlusDesk.Properties.Resources.GetString("CodeUiLinkDiscord");
-        BtnLinkDiscord.IsEnabled = !hasDiscord;
+        // On the platform both stay clickable once set up: they open the website, where a link is managed and a password changed.
+        // (Disabled "Linked" / "Enabled" buttons left nothing to do there.)
+        bool web = RustPlusDesk.Services.Cloud.CloudBackend.UsePlatform;
+        BtnLinkDiscord.Content = RustPlusDesk.Properties.Resources.GetString(hasDiscord ? (web ? "CodeUiManageLink" : "CodeUiLinked") : "CodeUiLinkDiscord");
+        BtnLinkDiscord.IsEnabled = web || !hasDiscord;
 
         TxtEmailState.Text = hasEmail ? RustPlusDesk.Properties.Resources.GetString("CodeUiEmailLoginEnabled") : RustPlusDesk.Properties.Resources.GetString("CodeUiAddAnEmailAndPasswordToThisAccount");
-        BtnShowEmailLink.Content = hasEmail ? RustPlusDesk.Properties.Resources.GetString("CodeUiEnabled") : RustPlusDesk.Properties.Resources.GetString("UiAddLogin");
-        BtnShowEmailLink.IsEnabled = !hasEmail;
+        BtnShowEmailLink.Content = RustPlusDesk.Properties.Resources.GetString(hasEmail ? (web ? "CodeUiChangePassword" : "CodeUiEnabled") : "UiAddLogin");
+        BtnShowEmailLink.IsEnabled = web || !hasEmail;
         if (!hasEmail && !string.IsNullOrWhiteSpace(email))
             TxtLinkEmail.Text = email;
 
@@ -107,7 +110,7 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
         // the browser.
         if (RustPlusDesk.Services.Cloud.CloudBackend.UsePlatform)
         {
-            OpenAccountPage("settings/connections", "Link Discord on the website. This window updates when you come back.");
+            OpenAccountPage("settings/connections", _hasDiscord ? "Manage your Discord link on the website." : "Link Discord on the website. This window updates when you come back.");
             return;
         }
 
@@ -123,7 +126,7 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
         // Same as Discord: on the platform a password is set on the website.
         if (RustPlusDesk.Services.Cloud.CloudBackend.UsePlatform)
         {
-            OpenAccountPage("settings/security", "Set a password on the website. This window updates when you come back.");
+            OpenAccountPage("settings/security", _hasEmail ? "Change your password on the website." : "Set a password on the website. This window updates when you come back.");
             return;
         }
 
@@ -153,8 +156,9 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
 
     private void SetBusy(bool busy, string message, InfoBarSeverity severity = InfoBarSeverity.Informational)
     {
-        BtnLinkDiscord.IsEnabled = !busy && !_hasDiscord;
-        BtnShowEmailLink.IsEnabled = !busy && !_hasEmail;
+        bool web = RustPlusDesk.Services.Cloud.CloudBackend.UsePlatform;
+        BtnLinkDiscord.IsEnabled = !busy && (web || !_hasDiscord);
+        BtnShowEmailLink.IsEnabled = !busy && (web || !_hasEmail);
         BtnAddEmailLogin.IsEnabled = !busy;
         BtnLogout.IsEnabled = !busy;
         BtnWebPortal.IsEnabled = !busy;

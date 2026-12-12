@@ -8300,4 +8300,13 @@ Rust+ Desktop은 로컬 앱을 FCM에 등록하여 백그라운드에서 동일�
   <data name="ChatCmdOilRigNotTriggered" xml:space="preserve">
     <value>{0}: 아직 작동하지 않음</value>
   </data>
+  <data name="CameraScanNeedsCloud" xml:space="preserve">
+    <value>기지 스캔에는 Rust+ Desktop Cloud 패키지가 필요합니다</value>
+  </data>
+  <data name="CodeUiManageLink" xml:space="preserve">
+    <value>관리</value>
+  </data>
+  <data name="CodeUiChangePassword" xml:space="preserve">
+    <value>비밀번호 변경</value>
+  </data>
 </root>

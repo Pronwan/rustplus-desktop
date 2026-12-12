@@ -503,8 +503,9 @@ public partial class MainWindow
     {
         _showDeathMarkers = ChkDeathMarkers.IsChecked == true;
         if (_vm != null && !_vm.IsInitializing) TrackingService.MapShowDeathTags = _showDeathMarkers;
-        
+
         RedrawDeathPins();
+        SyncMapLayersTo3D();
     }
 
     /// <summary>
