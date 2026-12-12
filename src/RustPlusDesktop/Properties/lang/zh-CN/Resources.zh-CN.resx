@@ -8121,4 +8121,13 @@ Rust+ Desktop 会将你的本地应用注册到 FCM，以便在后台接收相�
   <data name="UiServerAlertSnackTitle" xml:space="preserve">
     <value>服务器警报</value>
   </data>
+  <data name="CameraScanNeedsCloud" xml:space="preserve">
+    <value>扫描基地需要 Rust+ Desktop Cloud 套餐</value>
+  </data>
+  <data name="CodeUiManageLink" xml:space="preserve">
+    <value>管理</value>
+  </data>
+  <data name="CodeUiChangePassword" xml:space="preserve">
+    <value>更改密码</value>
+  </data>
 </root>

@@ -70,6 +70,10 @@ public class TrackingSettings
     public bool AllAchievementsTicketOffered { get; set; } = false;
     public bool MapShowPlayerArrows { get; set; } = true;
     public bool MapShowDeathTags { get; set; } = false;
+    // The map layers that need a parsed map; remembered once there is one, on by default.
+    public bool MapShowCargoPath { get; set; } = true;
+    public bool MapShowCardReaders { get; set; } = true;
+    public bool MapShowKeycards { get; set; } = true;
     public bool MapShowDeathHeatmap { get; set; } = false;
     public int MaxSelfDeathMarkers { get; set; } = 3;
     public int MaxTeamDeathMarkers { get; set; } = 3;
@@ -1121,6 +1125,21 @@ public static class TrackingService
     {
         get => _settings.MapShowDeathTags;
         set { _settings.MapShowDeathTags = value; SaveDB(); }
+    }
+    public static bool MapShowCargoPath
+    {
+        get => _settings.MapShowCargoPath;
+        set { _settings.MapShowCargoPath = value; SaveDB(); }
+    }
+    public static bool MapShowCardReaders
+    {
+        get => _settings.MapShowCardReaders;
+        set { _settings.MapShowCardReaders = value; SaveDB(); }
+    }
+    public static bool MapShowKeycards
+    {
+        get => _settings.MapShowKeycards;
+        set { _settings.MapShowKeycards = value; SaveDB(); }
     }
     public static bool MapShowDeathHeatmap
     {

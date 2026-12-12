@@ -56,6 +56,10 @@ public partial class MainWindow
         NoBuildLayer.Height = hDip;
         NoBuildLayer.IsHitTestVisible = false;
 
+        ScanFootprintLayer.Width = wDip;
+        ScanFootprintLayer.Height = hDip;
+        ScanFootprintLayer.IsHitTestVisible = true;
+
         CargoPathLayer.Width = wDip;
         CargoPathLayer.Height = hDip;
         CargoPathLayer.IsHitTestVisible = true;
@@ -90,6 +94,7 @@ public partial class MainWindow
         (ImgHeatmap.Parent as Panel)?.Children.Remove(ImgHeatmap);
         (GridLayer.Parent as Panel)?.Children.Remove(GridLayer);
         (NoBuildLayer.Parent as Panel)?.Children.Remove(NoBuildLayer);
+        (ScanFootprintLayer.Parent as Panel)?.Children.Remove(ScanFootprintLayer);
         (CargoPathLayer.Parent as Panel)?.Children.Remove(CargoPathLayer);
         (KeycardLayer.Parent as Panel)?.Children.Remove(KeycardLayer);
         (Overlay.Parent as Panel)?.Children.Remove(Overlay);
@@ -110,6 +115,7 @@ public partial class MainWindow
         _scene.Children.Add(Wrap(ref _heatmapWrapper, ImgHeatmap)); Panel.SetZIndex(_heatmapWrapper!, 1);
         _scene.Children.Add(Wrap(ref _gridWrapper, GridLayer)); Panel.SetZIndex(_gridWrapper!, 2);
         _scene.Children.Add(Wrap(ref _noBuildWrapper, NoBuildLayer)); Panel.SetZIndex(_noBuildWrapper!, 3);
+        _scene.Children.Add(ScanFootprintLayer); Panel.SetZIndex(ScanFootprintLayer, 3);
         _scene.Children.Add(CargoPathLayer); Panel.SetZIndex(CargoPathLayer, 4);
         // Above the monument icons it annotates. Shares ZIndex 7 with the death
         // wrapper added below, and loses to it on insertion order, which is what we
@@ -270,6 +276,8 @@ public partial class MainWindow
         GridLayer.SetDrawing(null);
         RefreshMapGridViewport();
         NoBuildLayer?.Children.Clear();
+        ScanFootprintLayer?.Children.Clear();
+        _scanFootprintEls.Clear();
         CargoPathLayer?.Children.Clear();
 
         // Monuments belong to the map being left. Without this the next map merges its

@@ -718,6 +718,7 @@ public partial class MainWindow
             if (!ReferenceEquals(_vm?.Selected, connectingProfile)) throw new OperationCanceledException();
         }
         ResetBuildingBlockedZonesForServerChange();
+        ResetScanFootprintsForServerChange();
         ResetCargoPathForServerChange();
         ResetKeycardsForServerChange();
 

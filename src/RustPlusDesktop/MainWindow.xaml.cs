@@ -3000,6 +3000,12 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
         // filter existed for a long while without ever being able to fire: a queued
         // push from two hours ago arrived stamped "now".
         var eventTime = n.EventTime ?? n.Timestamp;
+
+        // From the rules as they are now. A rule edit that never reached a refresh used to leave
+        // the previous texts in force, and a rig trigger rang as a raid until the next start.
+        // Alarms are rare and the rebuild is a walk over the saved rules.
+        RebuildOilRigTriggerRegistry();
+
         if (OilRigTriggerRegistry.Lookup(n.EntityId, n.Title, n.Message) is string oilRigLabel)
             RecordOilRigAlarm(n, oilRigLabel);
         if ((DateTime.Now - eventTime).TotalMinutes > 5) return;

@@ -465,6 +465,7 @@ public partial class MainWindow
             ResetMapDisplay();
             _monumentWatcher.Reset();
             ResetBuildingBlockedZonesForServerChange();
+            ResetScanFootprintsForServerChange();
             ResetCargoPathForServerChange();
             ResetKeycardsForServerChange();
             DeleteMapCache(cacheKey);
@@ -484,6 +485,8 @@ public partial class MainWindow
             _ = RustPlusDesk.Services.Deaths.DeathReporter.ClearCloudAsync(deathServerKey);
             _deathTracker.Reset();
             AppendLog("[deaths] Wipe detected; cleared the death log.");
+            // The cameras' stored scans are the old wipe's bases: kept as Last wipe, not shown on the new map.
+            ArchiveCameraScansForWipe(currentWipeTime ?? DateTime.UtcNow);
             if (_vm?.Selected != null && !string.IsNullOrEmpty(_vm.Selected.CustomMapUrl))
             {
                 AppendLog("[map-cache] Wipe detected; resetting Custom HD Map URL for current server profile.");
@@ -732,6 +735,7 @@ public partial class MainWindow
             MergeCachedExtraMonumentsForCurrentMap();
             BuildMonumentOverlays();
             LoadCachedBuildingBlockedZonesForCurrentServer();
+            LoadScanFootprintsForCurrentServer();
             LoadCachedCargoPathForCurrentServer();
             LoadCachedKeycardSitesForCurrentServer();
 

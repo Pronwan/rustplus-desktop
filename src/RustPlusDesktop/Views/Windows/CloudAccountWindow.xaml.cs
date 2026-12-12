@@ -54,12 +54,15 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
             : $"{_owner.SteamDisplayName} · {_owner.ViewModel.SteamId64}";
 
         TxtDiscordState.Text = hasDiscord ? RustPlusDesk.Properties.Resources.GetString("CodeUiLinkedToThisCloudAccount") : RustPlusDesk.Properties.Resources.GetString("CodeUiNotLinked");
-        BtnLinkDiscord.Content = hasDiscord ? RustPlusDesk.Properties.Resources.GetString("CodeUiLinked") : RustPlusDesk.Properties.Resources.GetString("CodeUiLinkDiscord");
-        BtnLinkDiscord.IsEnabled = !hasDiscord;
+        // On the platform both stay clickable once set up: they open the website, where a link is managed and a password changed.
+        // (Disabled "Linked" / "Enabled" buttons left nothing to do there.)
+        bool web = RustPlusDesk.Services.Cloud.CloudBackend.UsePlatform;
+        BtnLinkDiscord.Content = RustPlusDesk.Properties.Resources.GetString(hasDiscord ? (web ? "CodeUiManageLink" : "CodeUiLinked") : "CodeUiLinkDiscord");
+        BtnLinkDiscord.IsEnabled = web || !hasDiscord;
 
         TxtEmailState.Text = hasEmail ? RustPlusDesk.Properties.Resources.GetString("CodeUiEmailLoginEnabled") : RustPlusDesk.Properties.Resources.GetString("CodeUiAddAnEmailAndPasswordToThisAccount");
-        BtnShowEmailLink.Content = hasEmail ? RustPlusDesk.Properties.Resources.GetString("CodeUiEnabled") : RustPlusDesk.Properties.Resources.GetString("UiAddLogin");
-        BtnShowEmailLink.IsEnabled = !hasEmail;
+        BtnShowEmailLink.Content = RustPlusDesk.Properties.Resources.GetString(hasEmail ? (web ? "CodeUiChangePassword" : "CodeUiEnabled") : "UiAddLogin");
+        BtnShowEmailLink.IsEnabled = web || !hasEmail;
         if (!hasEmail && !string.IsNullOrWhiteSpace(email))
             TxtLinkEmail.Text = email;
 
@@ -102,6 +105,15 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
 
     private async void BtnLinkDiscord_Click(object sender, RoutedEventArgs e)
     {
+        // On the platform the account is linked on the website. The Supabase path below needs
+        // a Supabase session, which a platform sign-in never has, so it stopped before opening
+        // the browser.
+        if (RustPlusDesk.Services.Cloud.CloudBackend.UsePlatform)
+        {
+            OpenAccountPage("settings/connections", _hasDiscord ? "Manage your Discord link on the website." : "Link Discord on the website. This window updates when you come back.");
+            return;
+        }
+
         SetBusy(true, "Complete the Discord authorization in your browser...");
         var (success, error) = await SupabaseAuthManager.LinkDiscordIdentityAsync();
         SetBusy(false, success ? "Discord is now linked to this cloud account." : error ?? "Discord linking failed.",
@@ -111,6 +123,13 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
 
     private void BtnShowEmailLink_Click(object sender, RoutedEventArgs e)
     {
+        // Same as Discord: on the platform a password is set on the website.
+        if (RustPlusDesk.Services.Cloud.CloudBackend.UsePlatform)
+        {
+            OpenAccountPage("settings/security", _hasEmail ? "Change your password on the website." : "Set a password on the website. This window updates when you come back.");
+            return;
+        }
+
         PanelEmailLink.Visibility = PanelEmailLink.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -137,8 +156,9 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
 
     private void SetBusy(bool busy, string message, InfoBarSeverity severity = InfoBarSeverity.Informational)
     {
-        BtnLinkDiscord.IsEnabled = !busy && !_hasDiscord;
-        BtnShowEmailLink.IsEnabled = !busy && !_hasEmail;
+        bool web = RustPlusDesk.Services.Cloud.CloudBackend.UsePlatform;
+        BtnLinkDiscord.IsEnabled = !busy && (web || !_hasDiscord);
+        BtnShowEmailLink.IsEnabled = !busy && (web || !_hasEmail);
         BtnAddEmailLogin.IsEnabled = !busy;
         BtnLogout.IsEnabled = !busy;
         BtnWebPortal.IsEnabled = !busy;
@@ -147,17 +167,49 @@ public partial class CloudAccountWindow : Wpf.Ui.Controls.FluentWindow
         InfoStatus.IsOpen = true;
     }
 
-    private void BtnWebPortal_Click(object sender, RoutedEventArgs e)
+    private void BtnWebPortal_Click(object sender, RoutedEventArgs e) => OpenAccountPage("dashboard", null);
+
+    private bool _awaitingWebChange;
+
+    /// <summary>Opens a page of the website, on the same host the client talks to.</summary>
+    private void OpenAccountPage(string path, string? hint)
     {
-        // Same host the client talks to, so the portal always matches this build's backend.
-        string url = $"{Services.Data.DataManager.CLOUD_API_BASEURL.TrimEnd('/')}/dashboard";
+        string url = $"{Services.Data.DataManager.CLOUD_API_BASEURL.TrimEnd('/')}/{path}";
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+            if (hint != null)
+            {
+                _awaitingWebChange = true;
+                SetBusy(false, hint);
+            }
         }
         catch (Exception ex)
         {
             SetBusy(false, ex.Message, InfoBarSeverity.Error);
+        }
+    }
+
+    /// <summary>Reads the account again after a change on the website, so a new link shows here.</summary>
+    protected override async void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (!_awaitingWebChange) return;
+
+        bool hadDiscord = _hasDiscord, hadEmail = _hasEmail;
+        if (!await RustPlusDesk.Services.Cloud.CloudAuthManager.EnsureValidSessionAsync(force: true)) return;
+        RefreshAccountData();
+
+        if (_hasDiscord && !hadDiscord)
+        {
+            _awaitingWebChange = false;
+            _ = SupabaseAuthManager.SyncDiscordRolesAsync();
+            SetBusy(false, "Discord is now linked to this cloud account.", InfoBarSeverity.Success);
+        }
+        else if (_hasEmail && !hadEmail)
+        {
+            _awaitingWebChange = false;
+            SetBusy(false, "Email login added.", InfoBarSeverity.Success);
         }
     }
 

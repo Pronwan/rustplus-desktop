@@ -146,11 +146,140 @@ public partial class MainWindow
             _ = core.ExecuteScriptAsync("if (window.initCameraFeedEngine) window.initCameraFeedEngine('https://rustpluscam.local/', " +
                 (engine == null ? "null" : System.Text.Json.JsonSerializer.Serialize(engine)) + ");");
             var key = (_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey;
-            foreach (var json in RustPlusDesk.Services.Camera.CameraFeedStore.Load(key, _cameraIds))
-                _ = core.ExecuteScriptAsync("if (window.updateCameraFeed) window.updateCameraFeed(" + json + ");");
+            // Tables from before this wipe (the app was closed over it) go to Last wipe first.
+            ArchiveCameraScansForWipe(_vm?.Selected?.WipeTime);
+            // The scanned world as it was left (On map > Scanned world > Keep it between visits, on by default);
+            // switched off, the map opens with only what the cameras send from now on.
+            if (ScanSnapshotAuto)
+                foreach (var json in RustPlusDesk.Services.Camera.CameraFeedStore.Load(key, _cameraIds))
+                    _ = core.ExecuteScriptAsync("if (window.updateCameraFeed) window.updateCameraFeed(" + json + ");");
+            SendLastWipeAvailability();
+            SendScanSnapshots();
         }
         catch (Exception ex) { AppendLog("[map3d] Camera feed: " + ex.Message); }
+        HookWindowScans();
         EnsureCameraFeed();
+    }
+
+    // A camera window's "Scan to 3D map": its tables come in like the feed's (stored already), on the map while it is open.
+    private bool _windowScansHooked;
+    private void HookWindowScans()
+    {
+        if (_windowScansHooked) return;
+        _windowScansHooked = true;
+        RustPlusDesk.Services.Camera.CameraScanKeeper.WindowTable += json => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (!_isMap3DActive) return;
+            try { _ = _map3DWebView?.CoreWebView2?.ExecuteScriptAsync("if (window.updateCameraFeed) window.updateCameraFeed(" + json + ");"); }
+            catch { /* page gone */ }
+        }));
+    }
+
+    /// <summary>
+    /// A new wipe: what the cameras scanned before <paramref name="wipeTime"/> moves to the server's Last wipe store
+    /// (one earlier wipe is kept), and the feed forgets it, so the 3D map shows only this wipe's bases.
+    /// </summary>
+    private void ArchiveCameraScansForWipe(DateTime? wipeTime)
+    {
+        var key = (_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey;
+        if (key == null || wipeTime == null) return;
+        var t = wipeTime.Value;
+        var utc = t.Kind == DateTimeKind.Local ? t.ToUniversalTime() : DateTime.SpecifyKind(t, DateTimeKind.Utc);
+        int moved = RustPlusDesk.Services.Camera.CameraFeedStore.ArchiveBefore(key, utc);
+        if (moved == 0) return;
+        RustPlusDesk.Services.Camera.CameraScanKeeper.ForgetAll(key);
+        AppendLog($"[map3d] New wipe: {moved} stored camera scan(s) moved to Last wipe.");
+        if (_isMap3DActive) SendLastWipeAvailability();
+    }
+
+    // The viewer's Last wipe button: shown when this server has an earlier wipe's scans.
+    private void SendLastWipeAvailability()
+    {
+        var key = (_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey;
+        var ended = RustPlusDesk.Services.Camera.CameraFeedStore.LastWipeEnded(key);
+        var json = System.Text.Json.JsonSerializer.Serialize(new { available = ended != null, ended = ended?.ToString("O") });
+        try { _ = _map3DWebView?.CoreWebView2?.ExecuteScriptAsync("if (window.setLastWipeAvailable) window.setLastWipeAvailable(" + json + ");"); }
+        catch { /* page gone */ }
+    }
+
+    /// <summary>The viewer's last_wipe { on }: the last wipe's stored scans to the page (it shows them instead), or not.</summary>
+    private void ShowLastWipeOnMap3D(JsonElement message)
+    {
+        var core = _map3DWebView?.CoreWebView2;
+        if (core == null) return;
+        bool on = message.TryGetProperty("on", out var o) && o.ValueKind == JsonValueKind.True;
+        var key = (_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey;
+        var tables = on ? RustPlusDesk.Services.Camera.CameraFeedStore.LoadLastWipe(key) : Array.Empty<string>();
+        try { _ = core.ExecuteScriptAsync("if (window.showLastWipe) window.showLastWipe([" + string.Join(",", tables) + "]);"); }
+        catch (Exception ex) { AppendLog("[map3d] Last wipe: " + ex.Message); }
+    }
+
+    // ---------- snapshots of the scanned world ----------
+    // Two per server: the one the user saves, and the one taken when the 3D map closes (unless switched off in the
+    // Scanned tab). Restoring one puts its tables back and the page draws them anew.
+    private static string ScanSnapshotAutoFile => System.IO.Path.Combine(RustPlusDesk.Services.Camera.CameraFeedStore.Root, "snapshot-auto.txt");
+    private static bool ScanSnapshotAuto
+    {
+        get { try { return !System.IO.File.Exists(ScanSnapshotAutoFile) || System.IO.File.ReadAllText(ScanSnapshotAutoFile).Trim() != "off"; } catch { return true; } }
+        set
+        {
+            try
+            {
+                System.IO.Directory.CreateDirectory(RustPlusDesk.Services.Camera.CameraFeedStore.Root);
+                System.IO.File.WriteAllText(ScanSnapshotAutoFile, value ? "on" : "off");
+            }
+            catch { /* best effort */ }
+        }
+    }
+
+    private void SendScanSnapshots()
+    {
+        var key = (_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey;
+        var saved = RustPlusDesk.Services.Camera.CameraFeedStore.SnapshotTime(key, "saved");
+        var auto = RustPlusDesk.Services.Camera.CameraFeedStore.SnapshotTime(key, "auto");
+        var json = JsonSerializer.Serialize(new { saved = saved?.ToString("O"), auto = auto?.ToString("O"), autoOn = ScanSnapshotAuto });
+        try { _ = _map3DWebView?.CoreWebView2?.ExecuteScriptAsync("if (window.setScanSnapshots) window.setScanSnapshots(" + json + ");"); }
+        catch { /* page gone */ }
+    }
+
+    /// <summary>The viewer's scan_snapshot { action: save | restore | auto, slot, on }.</summary>
+    private void ScanSnapshotFromMap3D(JsonElement message)
+    {
+        var key = (_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey;
+        if (key == null) return;
+        var action = message.TryGetProperty("action", out var a) ? a.GetString() : null;
+        var slot = message.TryGetProperty("slot", out var s) && s.GetString() == "auto" ? "auto" : "saved";
+        switch (action)
+        {
+            case "save":
+                int n = RustPlusDesk.Services.Camera.CameraFeedStore.SaveSnapshot(key, "saved");
+                AppendLog($"[map3d] Snapshot saved ({n} table(s)).");
+                break;
+            case "auto":
+                ScanSnapshotAuto = message.TryGetProperty("on", out var o) && o.ValueKind == JsonValueKind.True;
+                break;
+            case "restore":
+                if (!RustPlusDesk.Services.Camera.CameraFeedStore.RestoreSnapshot(key, slot)) { AppendLog("[map3d] Snapshot: nothing to restore."); break; }
+                RustPlusDesk.Services.Camera.CameraScanKeeper.ForgetAll(key);
+                var core = _map3DWebView?.CoreWebView2;
+                if (core != null)
+                {
+                    _ = core.ExecuteScriptAsync("if (window.clearCameraFeedTable) window.clearCameraFeedTable();");
+                    foreach (var json in RustPlusDesk.Services.Camera.CameraFeedStore.Load(key, _cameraIds))
+                        _ = core.ExecuteScriptAsync("if (window.updateCameraFeed) window.updateCameraFeed(" + json + ");");
+                }
+                AppendLog("[map3d] Snapshot restored (" + slot + ").");
+                break;
+        }
+        SendScanSnapshots();
+    }
+
+    /// <summary>The 3D map closes: the scanned world as it was left, into the auto snapshot (when on).</summary>
+    private void SaveAutoScanSnapshot()
+    {
+        var key = (_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey;
+        if (key == null || !ScanSnapshotAuto) return;
+        _ = System.Threading.Tasks.Task.Run(() => RustPlusDesk.Services.Camera.CameraFeedStore.SaveSnapshot(key, "auto"));
     }
 
     /// <summary>
@@ -181,19 +310,35 @@ public partial class MainWindow
         _cameraFeed?.Steer(id, N("x"), N("y"), N("mx"), N("my"), N("up"));
     }
 
+    /// <summary>The viewer's camera_fire { id, pressed }: the panel's action button. A PTZ camera zooms on the press, a
+    /// turret shoots while it is held (a drone has no action yet).</summary>
+    private void FireCameraFromMap3D(JsonElement message)
+    {
+        if (!message.TryGetProperty("id", out var idProp) || idProp.GetString() is not { Length: > 0 } id) return;
+        bool pressed = message.TryGetProperty("pressed", out var p) && p.ValueKind == JsonValueKind.True;
+        if (FireMapCameraLite(id, pressed)) return;
+        _cameraFeed?.Fire(id, pressed);
+    }
+
     /// <summary>The viewer's camera_gone { ids }: entities a camera proved gone, no longer kept in the stored tables.</summary>
     private void ForgetGoneFromMap3D(JsonElement message)
     {
-        if (_cameraFeed == null || !message.TryGetProperty("ids", out var ids) || ids.ValueKind != JsonValueKind.Array) return;
-        _cameraFeed.Forget(ids.EnumerateArray().Select(e => e.ValueKind == JsonValueKind.String ? e.GetString() ?? "" : e.ToString()).ToList());
+        var key = (_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey;
+        if (key == null || !message.TryGetProperty("ids", out var ids) || ids.ValueKind != JsonValueKind.Array) return;
+        var gone = ids.EnumerateArray().Select(e => e.ValueKind == JsonValueKind.String ? e.GetString() ?? "" : e.ToString()).ToList();
+        RustPlusDesk.Services.Camera.CameraScanKeeper.Forget(key, gone);
+        // Also out of the stored tables now: a camera not looking again (no feed, no window) would bring them back
+        // when the map opens next.
+        _ = System.Threading.Tasks.Task.Run(() => RustPlusDesk.Services.Camera.CameraFeedStore.Forget(key, gone));
     }
 
     /// <summary>The viewer's camera_wipe { id }: what a camera scanned off the map (the page drops it itself) and off disk.</summary>
     private void WipeCameraFromMap3D(JsonElement message)
     {
         if (!message.TryGetProperty("id", out var idProp) || idProp.GetString() is not { Length: > 0 } id) return;
-        _cameraFeed?.ForgetCamera(id);
-        RustPlusDesk.Services.Camera.CameraFeedStore.Wipe((_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey, id);
+        var key = (_rust as RustPlusDesk.Services.RustPlusClientReal)?.CurrentServerKey;
+        if (key != null) RustPlusDesk.Services.Camera.CameraScanKeeper.ForgetCamera(key, id);
+        RustPlusDesk.Services.Camera.CameraFeedStore.Wipe(key, id);
         AppendLog("[map3d] Scans of camera " + id + " wiped from the map.");
     }
 
@@ -275,6 +420,7 @@ public partial class MainWindow
     }
 #else
     private void SteerCameraFromMap3D(JsonElement message) { }
+    private void FireCameraFromMap3D(JsonElement message) { }
     private string[] CameraTreeSelection() => Array.Empty<string>();
     private void ToggleCameraTrees(JsonElement message) { }
     private void WipeCameraFromMap3D(JsonElement message) { }
@@ -284,6 +430,10 @@ public partial class MainWindow
     private object CameraFeedStatus() => new { };
     private void MapCameraFeedHosts(Microsoft.Web.WebView2.Core.CoreWebView2 core) { }
     private void InitCameraFeedOnMap() { }
+    private void ArchiveCameraScansForWipe(DateTime? wipeTime) { }
+    private void ShowLastWipeOnMap3D(JsonElement message) { }
+    private void ScanSnapshotFromMap3D(JsonElement message) { }
+    private void SaveAutoScanSnapshot() { }
     private void ToggleCameraFeed(JsonElement message) { }
     private void StopCameraFeed() { }
 #endif
@@ -486,6 +636,13 @@ public partial class MainWindow
     {
         if (_mapLiteView is not { } view || !string.Equals(view.CameraId, id, StringComparison.OrdinalIgnoreCase)) return false;
         view.SteerFromOutside(x, y, mx, my, up);
+        return true;
+    }
+
+    private bool FireMapCameraLite(string id, bool pressed)
+    {
+        if (_mapLiteView is not { } view || !string.Equals(view.CameraId, id, StringComparison.OrdinalIgnoreCase)) return false;
+        view.FireFromOutside(pressed);
         return true;
     }
 #else

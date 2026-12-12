@@ -6784,4 +6784,13 @@ You can find more information on the server's official website:
   <data name="ConnectionRetryAction" xml:space="preserve"><value>Retry</value></data>
   <data name="ConnectionMissingCompanionIdTitle" xml:space="preserve"><value>Server pairing needs updating</value></data>
   <data name="ConnectionMissingCompanionIdDescription" xml:space="preserve"><value>This saved pairing has no companion ID. In Rust, open Esc → Rust+ → Pair with Server to refresh this server pairing.</value></data>
+  <data name="CameraScanNeedsCloud" xml:space="preserve">
+    <value>Rust+ Desktop Cloud package needed for base scan</value>
+  </data>
+  <data name="CodeUiManageLink" xml:space="preserve">
+    <value>Manage</value>
+  </data>
+  <data name="CodeUiChangePassword" xml:space="preserve">
+    <value>Change password</value>
+  </data>
 </root>

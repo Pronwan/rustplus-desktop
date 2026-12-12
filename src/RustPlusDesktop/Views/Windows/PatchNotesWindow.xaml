@@ -214,9 +214,9 @@
                         <StackPanel x:Name="PatchNotesContent">
 
                             <!-- ============================================== -->
-                            <!-- v12.0.0 MAJOR RELEASE -->
+                            <!-- v12.1.0 RELEASE -->
                             <!-- ============================================== -->
-                            <Border x:Name="Card_v12_0_0"
+                            <Border x:Name="Card_v12_1_0"
                                     Background="{DynamicResource SurfaceAlt}"
                                     BorderBrush="{DynamicResource Accent}"
                                     BorderThickness="1.5"
@@ -230,6 +230,204 @@
                                             <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,10,0">
                                                 <TextBlock Text="LATEST RELEASE" FontSize="{DynamicResource TypeCaption}" FontWeight="Bold" Foreground="White"/>
                                             </Border>
+                                            <TextBlock Text="v12.1.0 | A Scanned World That Stays: Base Outlines, Boats &amp; LiDAR Overlay"
+                                                       FontWeight="Bold" FontSize="18" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Summary Lead Box -->
+                                    <Border Background="{DynamicResource AccentTintBrush}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                                        <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="{DynamicResource TextPrimary}">
+                                            What your cameras scan now stays on the map. Bases come back when you open the 3D map again, show as outlines on the 2D map, and are found and saved from one list. Scanned boats go to the Boat Builder. The HD camera window scans straight to the 3D map and can lay its LiDAR points over the picture. The map keeps itself current: players, vehicles and trash piles go when the cameras no longer see them, and the players they do see glow in team colours with their names over their heads.
+                                        </TextBlock>
+                                    </Border>
+
+                                    <!-- A scanned world that stays -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="Cube24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="A Scanned World That Stays" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                            <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="PREMIUM" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Kept Between Visits:</Run>
+                                            The bases your cameras scanned are saved when you leave the 3D map and built up again when you open it. You can turn this off under Bases &#x2192; On map.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Snapshots:</Run>
+                                            Save a copy of everything scanned on the map and restore it later, or go back to the map as you last left it.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Faster Loading With Progress:</Run>
+                                            Scanned bases load several times faster. Every piece first appears as a simple model and then sharpens. A bar next to the FPS counter shows how far the scanned bases have loaded.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Gone Means Gone:</Run>
+                                            When a camera sees through the place where a piece stood, the piece is removed from the map. Pieces that are only hidden behind a wall stay.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Walk Through Them:</Run>
+                                            In Walk mode you can stand on the floors and stairs of scanned bases, and walls stop you. Fly mode slows down near a scanned base, as it already does near a placed one.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- Scanned list, boats -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="ScanObject24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="Find, Save &amp; Clean Up Scanned Bases" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Every Base in One List:</Run>
+                                            Bases &#x2192; Scanned lists each base the cameras found, with its size, main grade and the cameras that saw it. Fly to it, or save it to your library with its doors, boxes and turrets. Group within decides whether external walls and nearby builds count as part of the base.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Select &amp; Eraser:</Run>
+                                            Click Select, then click a base on the map, and the list jumps to it. The Eraser removes a single piece, or a whole base with Shift.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Sort Out Small Builds:</Run>
+                                            A slider sets the smallest base the list shows, from your smallest to your largest scan. It starts at 10 pieces, so an outside tool cupboard or a 1x1 stays off the list. Small builds are still drawn on the 3D map and outlined on the 2D map.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Boats to the Boat Builder:</Run>
+                                            Scanned boats get their own list, opened with the Boats button on the left of the 3D map. Even small boats are listed. Saving one puts it in the Boat Builder library, squared up on a Boat Building Station and ready to open.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- 2D outlines -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="Map24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="Base Outlines on the 2D Map" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Scanned Bases Layer:</Run>
+                                            The 2D map shows the outline of every scanned base, coloured by its main grade. The outlines are there without opening the 3D map, and you can switch them off under Layers.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- A map that stays current -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="Eye24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="A Map That Stays Current" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Players &amp; Aircraft:</Run>
+                                            Players, helicopters, balloons and drones disappear 20 seconds after no camera sees them anymore. A helicopter that landed at a base counts as part of the base and stays until a camera shows it is gone.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Vehicles &amp; Boats:</Run>
+                                            Cars, RHIBs, rowboats and other vehicles disappear when a camera looks at their spot and does not see them, or at the latest after 10 minutes. At a base they stay until a camera shows they are gone. A vehicle nobody has seen for 2 minutes is drawn see-through.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Trash Piles:</Run>
+                                            Trash piles respawn a few metres away. They no longer stack up on one spot: only the newest pile stays.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Player Holo:</Run>
+                                            Players your cameras see get a soft glow: green for your team, red for others, orange when they are too far away for their name to come through. Switch it off under View &#x2192; Player holo.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Names Over Their Heads:</Run>
+                                            A player close enough to a camera for the name to come through shows the name over the head on the 3D map.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- HD camera window -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="Video24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="HD Camera Window" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                            <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="FACEPUNCH HD" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Scan to 3D Map:</Run>
+                                            One switch in the camera window sends what the camera sees straight to the 3D map while you watch the live picture. Scanning needs the Rust+ Desktop Cloud package.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; LiDAR Overlay:</Run>
+                                            Lay the camera's LiDAR points over the HD picture at 25 to 100 %, or leave it at 0 % to hide them.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Zoom &amp; Fire From the 3D Map:</Run>
+                                            The camera panel on the 3D map has an action button: it steps the zoom of a PTZ camera and fires a turret while you hold it.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- 3D map and settings -->
+                                    <StackPanel Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                                                <ui:SymbolIcon Symbol="Settings24" Foreground="{DynamicResource Accent}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="3D Map &amp; Settings" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Opens Where You Left It:</Run>
+                                            The 3D map remembers your last view for each map. A new map or a wipe starts from above again.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Layers Remembered:</Run>
+                                            Cargo ship route, card readers, keycard spawns, deaths and cameras keep the setting you chose. The 2D map and the 3D map's Layers panel now share the same switches.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Graphics Presets Work Again:</Run>
+                                            Picking a quality preset in the 3D map's settings applies it and saves it again.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Trees &amp; Assets Layers:</Run>
+                                            Trees and Assets (turrets, trash piles, barricades, boxes and more) can now be switched on and off on their own. Bases and foundations now also hides the bases your cameras scanned.
+                                        </TextBlock>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Builders:</Run>
+                                            The Large Solar Panel is in the Base and Ship Builder and stays when you import a base. The builders no longer show the map-only On map and Scanned tabs. Importing by share code or file is now at the top of the library.
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,10" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Fixes:</Run>
+                                        Linking Discord and adding or changing your password from the account window work again. Once linked, the buttons open your account settings on the website, and your Discord roles sync once you come back. Oil rig triggers pick up a changed alarm text right away, and !oilrig and the event dock only answer for rigs whose trigger still exists, so last wipe's Large Oil no longer shows. Grey copies of roads no longer appear on the 3D map.
+                                    </TextBlock>
+
+                                    <views:ImageGallery Margin="0,4,0,4">
+                                        <views:GalleryItem ImagePath="pack://application:,,,/Assets/Screenshots/12.1/scanned-world-3d-map.jpg" Description="Scanned bases kept on the 3D map: opening it again builds them back up, with the progress next to the FPS counter"/>
+                                        <views:GalleryItem ImagePath="pack://application:,,,/Assets/Screenshots/12.1/scanned-bases-2d-outlines.jpg" Description="Scanned base outlines on the 2D map, coloured by their main grade"/>
+                                        <views:GalleryItem ImagePath="pack://application:,,,/Assets/Screenshots/12.1/scanned-list-save-to-library.jpg" Description="Bases found automatically in the Scanned list: hover one to see it on the map, then save it to your library"/>
+                                        <views:GalleryItem ImagePath="pack://application:,,,/Assets/Screenshots/12.1/hd-camera-scan-lidar-overlay.jpg" Description="A live HD camera with the new Scan to 3D map switch and the LiDAR overlay"/>
+                                    </views:ImageGallery>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ============================================== -->
+                            <!-- v12.0.0 MAJOR RELEASE -->
+                            <!-- ============================================== -->
+                            <Border x:Name="Card_v12_0_0"
+                                    Background="{DynamicResource SurfaceAlt}"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="16"
+                                    Margin="0,0,0,16">
+                                <StackPanel>
+                                    <!-- Header Banner -->
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="v12.0.0 | Cameras in 3D: 3D Lite, HD Cameras, Drones on the 3D Map &amp; Base Scanning"
                                                        FontWeight="Bold" FontSize="18" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                         </StackPanel>

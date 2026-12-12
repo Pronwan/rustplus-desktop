@@ -5956,6 +5956,28 @@
                                                     IsEnabled="{Binding IsEnabled, ElementName=ChkNoBuildZones}" />
                                             </Grid>
 
+                                            <!--  Scanned bases: the outlines of the bases the cameras scanned onto the 3D map (shown once there are any).  -->
+                                            <Grid x:Name="ScannedBasesLayerItem" Style="{StaticResource LayerItem}" Visibility="Collapsed"
+                                                  ToolTip="The bases your cameras scanned onto the 3D map, coloured by their main grade">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ui:SymbolIcon Style="{StaticResource LayerIcon}" Symbol="ScanObject24" />
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Style="{StaticResource LayerName}" Text="Scanned bases" />
+                                                    <TextBlock Style="{StaticResource LayerCaption}" Text="From your cameras on the 3D map" />
+                                                </StackPanel>
+                                                <ui:ToggleSwitch
+                                                    x:Name="TglScannedBases"
+                                                    Grid.Column="2"
+                                                    AutomationProperties.Name="Scanned bases"
+                                                    IsChecked="True"
+                                                    Checked="TglScannedBases_Changed"
+                                                    Unchecked="TglScannedBases_Changed" />
+                                            </Grid>
+
                                             <!--  Parsed-map layers. Clicking one before the map is parsed offers to
                                                   parse it; the caption says why it is dim.  -->
                                             <Grid Style="{StaticResource LayerItem}">
@@ -8884,6 +8906,8 @@
                         <!--  No Build zones get their own canvas: they used to live on GridLayer, whose
                               wrapper opacity follows the Grid toggle, so turning the grid off hid them too.  -->
                         <Canvas x:Name="NoBuildLayer" IsHitTestVisible="False" />
+                        <!--  Outlines of the bases the cameras scanned onto the 3D map.  -->
+                        <Canvas x:Name="ScanFootprintLayer" IsHitTestVisible="True" />
                         <Canvas x:Name="CargoPathLayer" IsHitTestVisible="False" />
                         <!--  Keycard readers and findable cards. Its own canvas so both can be
                               switched independently of the monument icons they sit on.  -->
