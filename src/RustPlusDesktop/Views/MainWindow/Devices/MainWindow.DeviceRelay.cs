@@ -63,7 +63,7 @@ public partial class MainWindow
 
                 // The import may have marked a device this player paired too. Nobody can relay
                 // it, but this player's own pairing may work: try that once before giving up.
-                if (reason is "owner_offline" or "owner_blocked" or "device_unknown" or "owner_commands_off" or "owner_plan"
+                if (reason is "owner_offline" or "owner_offline_no_cloud" or "owner_blocked" or "device_unknown" or "owner_commands_off" or "owner_plan"
                     && await TrySwitchDirectlyAsync(dev, on, profile))
                     return;
 

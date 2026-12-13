@@ -336,6 +336,8 @@ public class DeviceRelayTests
         Assert.AreEqual("1 days, 2 hours, 3 minutes", tc.StorageSummary);
         StringAssert.Contains(tc.RelayTooltip, "Hover the upkeep");
         Assert.AreEqual("Owner offline", DeviceRelay.ShortReason("owner_offline"));
+        Assert.AreEqual("Owner offline [No cloud]", DeviceRelay.ShortReason("owner_offline_no_cloud"));
+        StringAssert.Contains(DeviceRelay.Describe("owner_offline_no_cloud", "Mate"), "Mate's app is offline. [Not subscribed to cloud]");
         Assert.AreEqual("Unavailable", DeviceRelay.ShortReason("anything_else"));
     }
 }

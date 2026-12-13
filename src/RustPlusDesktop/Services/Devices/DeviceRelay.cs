@@ -204,6 +204,7 @@ namespace RustPlusDesk.Services.Devices
         public static string ShortReason(string reason) => reason switch
         {
             "owner_offline" => "Owner offline",
+            "owner_offline_no_cloud" => "Owner offline [No cloud]",
             "owner_commands_off" => "Owner's commands off",
             "owner_blocked" => "Not allowed",
             "not_found" => "Owner can't reach it",
@@ -246,6 +247,7 @@ namespace RustPlusDesk.Services.Devices
         public static string Describe(string reason, string ownerName) => reason switch
         {
             "owner_offline" => $"{ownerName}'s app is closed and their cloud is not running, so nobody can switch it for you. Pair it yourself in game for direct control.",
+            "owner_offline_no_cloud" => $"{ownerName}'s app is offline. [Not subscribed to cloud] With a cloud subscription, their cloud would do this for you while their app is closed. Or pair it yourself in game.",
             "owner_blocked" => $"{ownerName} switched off team control for this device. Pair it yourself in game to use it.",
             "owner_commands_off" => $"{ownerName} has chat commands turned off or does not allow you to use them, which also covers switching their devices for you.",
             "owner_plan" => $"{ownerName}'s plan does not include switching devices from the cloud.",
