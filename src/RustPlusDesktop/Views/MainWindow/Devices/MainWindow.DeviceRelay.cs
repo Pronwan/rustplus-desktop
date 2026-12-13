@@ -173,7 +173,7 @@ public partial class MainWindow
         && TrackingService.CloudSyncEnabled
         && _mySteamId != 0
         && TeamMembers.Any(t => t.SteamId != 0 && t.SteamId != _mySteamId)
-        && profile.AllDevices.Any(d => !d.IsRelayed && !d.TeamRelayBlocked && DeviceRelay.IsSwitch(d));
+        && profile.AllDevices.Any(d => !d.IsRelayed && ((!d.TeamRelayBlocked && DeviceRelay.IsSwitch(d)) || DeviceRelay.IsStorageMonitor(d)));
 
     /// <summary>
     /// Ask the platform for switches teammates want done with this player's pairing. Asking is
@@ -222,6 +222,12 @@ public partial class MainWindow
         // Claimed first, so a second app of this player or the cloud does not do it as well.
         if (!await DeviceRelayApi.ClaimAsync(command.Id)) return;
 
+        if (command.IsUpkeep)
+        {
+            await AnswerUpkeepRelayAsync(profile, command, dev, who);
+            return;
+        }
+
         var refusal = DeviceRelay.RefuseToExecute(dev);
         if (refusal == null && (_logicEngineRunningAction || _deviceAutomationRunningAction)) refusal = "busy";
         if (refusal == null && (!ReferenceEquals(_vm?.Selected, profile) || !profile.IsConnected)) refusal = "disconnected";
@@ -267,11 +273,118 @@ public partial class MainWindow
         }
     }
 
-    private async Task CompleteRelayAsync(string id, bool ok, string? error)
+    /// <summary>
+    /// A teammate hovered one of this player's cupboards: answer with its upkeep, worded as the
+    /// upkeep chat command would, without writing anything in chat.
+    /// </summary>
+    private async Task AnswerUpkeepRelayAsync(ServerProfile profile, DeviceRelayApi.Pending command, SmartDevice? dev, string who)
+    {
+        var refusal = DeviceRelay.RefuseToRead(dev);
+        if (refusal == null && (!ReferenceEquals(_vm?.Selected, profile) || !profile.IsConnected)) refusal = "disconnected";
+        if (refusal != null)
+        {
+            await CompleteRelayAsync(command.Id, false, refusal);
+            return;
+        }
+
+        try
+        {
+            // Normally kept current by the subscription; ask once when nothing came in yet.
+            if (dev!.Storage == null) await RefreshDeviceStateAsync(dev, log: false, forcePull: true, maxRetries: 1);
+            if (dev.Storage == null)
+            {
+                await CompleteRelayAsync(command.Id, false, dev.IsMissing ? "not_found" : "timeout");
+                return;
+            }
+
+            var answer = DeviceRelay.UpkeepAnswer(dev.UpkeepSeconds, dev.Storage.IsToolCupboard, dev.Storage.ItemsCount,
+                Properties.Resources.ChatCmdUpkeepDays, Properties.Resources.ChatCmdUpkeepHours, Properties.Resources.ChatCmdUpkeepMinutes);
+            AppendLog($"[relay] {who} checked the upkeep of {dev.PureName} through your app.");
+            await CompleteRelayAsync(command.Id, true, null, answer);
+        }
+        catch (Exception ex)
+        {
+            await CompleteRelayAsync(command.Id, false, DeviceRelay.FailureCode(ex));
+        }
+    }
+
+    /// <summary>
+    /// Ask a teammate's app or cloud for the upkeep of a cupboard they paired. Reuses the last
+    /// answer for a minute, so moving the mouse across the list does not spend the rate limit.
+    /// </summary>
+    private async Task FetchRelayedUpkeepAsync(SmartDevice dev)
+    {
+        if (!dev.IsRelayed || !DeviceRelay.IsStorageMonitor(dev) || dev.IsRelayPending) return;
+        if (DateTime.UtcNow - dev.RelayUpkeepAt < DeviceRelay.UpkeepFreshFor) return;
+
+        var profile = _vm?.Selected;
+        var owner = string.IsNullOrWhiteSpace(dev.RelayOwnerName) ? "Your teammate" : dev.RelayOwnerName!;
+        dev.RelayUpkeepAt = DateTime.UtcNow;
+
+        if (profile == null) return;
+        if (!CloudAuth.UsePlatform || !CloudAuth.IsCloudAvailable)
+        {
+            dev.RelayUpkeepText = DeviceRelay.ShortReason("signed_out");
+            return;
+        }
+
+        dev.IsRelayPending = true;
+        dev.RelayUpkeepText = "Asking " + owner + "…";
+        try
+        {
+            DeviceRelayApi.Queued queued;
+            try
+            {
+                queued = await DeviceRelayApi.RequestUpkeepAsync(profile.ServerKey, dev.EntityId);
+            }
+            catch (Exception ex)
+            {
+                var reason = DeviceRelay.ReasonOf(ex);
+                dev.RelayUpkeepText = DeviceRelay.ShortReason(reason);
+                AppendLog($"[relay] Upkeep of #{dev.EntityId}: {DeviceRelay.Describe(reason, owner)}");
+                return;
+            }
+
+            // Shorter than a switch: nothing happens late if this is given up on.
+            var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(45);
+            var delay = TimeSpan.FromMilliseconds(700);
+            while (DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(delay);
+                delay = TimeSpan.FromMilliseconds(Math.Min(2500, delay.TotalMilliseconds * 1.4));
+
+                DeviceRelayApi.Status status;
+                try { status = await DeviceRelayApi.StatusAsync(queued.CommandId); }
+                catch { continue; }
+
+                if (!status.IsFinal) continue;
+
+                if (status.Ok == true)
+                {
+                    dev.RelayUpkeepText = string.IsNullOrWhiteSpace(status.Response) ? "–" : status.Response;
+                    dev.RelayUpkeepAt = DateTime.UtcNow;
+                    return;
+                }
+
+                var failure = string.IsNullOrWhiteSpace(status.Error) ? status.State : status.Error!;
+                dev.RelayUpkeepText = DeviceRelay.ShortReason(failure);
+                AppendLog($"[relay] Upkeep of #{dev.EntityId}: {DeviceRelay.Describe(failure, owner)}");
+                return;
+            }
+
+            dev.RelayUpkeepText = DeviceRelay.ShortReason("expired");
+        }
+        finally
+        {
+            dev.IsRelayPending = false;
+        }
+    }
+
+    private async Task CompleteRelayAsync(string id, bool ok, string? error, string? response = null)
     {
         try
         {
-            await DeviceRelayApi.CompleteAsync(id, ok, error);
+            await DeviceRelayApi.CompleteAsync(id, ok, error, response);
         }
         catch (Exception ex)
         {

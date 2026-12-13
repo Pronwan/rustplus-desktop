@@ -27,6 +27,13 @@ namespace RustPlusDesk.Services.Devices
         /// <summary>How long the platform keeps a relay before dropping it. Mirrors the server.</summary>
         public static readonly TimeSpan CommandLifetime = TimeSpan.FromSeconds(120);
 
+        public static bool IsStorageMonitor(SmartDevice d) =>
+            string.Equals(d.Kind, "StorageMonitor", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(d.Kind, "Storage Monitor", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>How long a teammate's upkeep answer is shown before hovering asks again.</summary>
+        public static readonly TimeSpan UpkeepFreshFor = TimeSpan.FromSeconds(60);
+
         public static bool IsSwitch(SmartDevice d) =>
             string.Equals(d.Kind, "SmartSwitch", StringComparison.OrdinalIgnoreCase)
             || string.Equals(d.Kind, "Smart Switch", StringComparison.OrdinalIgnoreCase);
@@ -159,6 +166,55 @@ namespace RustPlusDesk.Services.Devices
             return null;
         }
 
+        /// <summary>Why this app, as the owner, will not read a cupboard's upkeep for a teammate.</summary>
+        public static string? RefuseToRead(SmartDevice? d)
+        {
+            if (d is null || d.IsGroup || d.IsFakeSandbox) return "device_unknown";
+            if (d.IsRelayed) return "not_owner";
+            if (!IsStorageMonitor(d)) return "not_a_monitor";
+
+            return null;
+        }
+
+        /// <summary>
+        /// A cupboard's upkeep as the upkeep chat command words it, without the name. The
+        /// formats are the chat command's own ("{0} days", "{0} hours", "{0} minutes").
+        /// </summary>
+        public static string UpkeepAnswer(int? upkeepSeconds, bool isToolCupboard, int itemsCount,
+            string daysFormat, string hoursFormat, string minutesFormat)
+        {
+            if (!isToolCupboard && itemsCount > 0) return $"Storage ({itemsCount} items, not a TC)";
+
+            var secs = upkeepSeconds ?? 0;
+            if (secs <= 0) return "Empty or expired";
+
+            int days = secs / 86400;
+            int hours = secs % 86400 / 3600;
+            int mins = secs % 3600 / 60;
+
+            var parts = new List<string>();
+            if (days > 0) parts.Add(string.Format(daysFormat, days));
+            if (hours > 0 || days > 0) parts.Add(string.Format(hoursFormat, hours));
+            parts.Add(string.Format(minutesFormat, mins));
+
+            return string.Join(", ", parts);
+        }
+
+        /// <summary>A refusal short enough for the upkeep pill.</summary>
+        public static string ShortReason(string reason) => reason switch
+        {
+            "owner_offline" => "Owner offline",
+            "owner_commands_off" => "Owner's commands off",
+            "owner_blocked" => "Not allowed",
+            "not_found" => "Owner can't reach it",
+            "device_unknown" => "Owner removed it",
+            "rate_limited" or "rate_limit" => "Too many requests",
+            "expired" or "timeout" => "No answer",
+            "not_on_team" => "Not on team",
+            "signed_out" => "Sign in for upkeep",
+            _ => "Unavailable",
+        };
+
         /// <summary>A short code for a switch that failed, for the teammate who asked.</summary>
         public static string FailureCode(Exception ex)
         {
@@ -221,17 +277,29 @@ namespace RustPlusDesk.Services.Devices
     {
         public readonly record struct Queued(string CommandId, string Executor);
 
-        public readonly record struct Status(string State, bool? Ok, string? Error)
+        public readonly record struct Status(string State, bool? Ok, string? Error, string? Response = null)
         {
             public bool IsFinal => State is "completed" or "failed" or "expired" or "suppressed";
         }
 
-        public readonly record struct Pending(string Id, uint EntityId, bool TurnOn, string RequesterSteamId, string? RequesterName);
+        public readonly record struct Pending(string Id, uint EntityId, bool TurnOn, string RequesterSteamId, string? RequesterName, string Action = "switch")
+        {
+            public bool IsUpkeep => Action == "upkeep";
+        }
 
         public static async Task<Queued> RequestAsync(string serverKey, uint entityId, bool turnOn)
         {
             var body = await CloudApiClient.CallApiAsync("sync/device-relay", HttpMethod.Post, null,
-                new { server_key = serverKey, entity_id = entityId, turn_on = turnOn });
+                new { server_key = serverKey, entity_id = entityId, action = "switch", turn_on = turnOn });
+
+            return ParseQueued(body);
+        }
+
+        /// <summary>Ask the owner's app or cloud for a cupboard's upkeep, like the upkeep chat command.</summary>
+        public static async Task<Queued> RequestUpkeepAsync(string serverKey, uint entityId)
+        {
+            var body = await CloudApiClient.CallApiAsync("sync/device-relay", HttpMethod.Post, null,
+                new { server_key = serverKey, entity_id = entityId, action = "upkeep" });
 
             return ParseQueued(body);
         }
@@ -253,9 +321,9 @@ namespace RustPlusDesk.Services.Devices
                 && claimed.ValueKind == JsonValueKind.True;
         }
 
-        public static Task CompleteAsync(string commandId, bool ok, string? error)
+        public static Task CompleteAsync(string commandId, bool ok, string? error, string? response = null)
             => CloudApiClient.CallApiAsync($"sync/device-relay/{Uri.EscapeDataString(commandId)}/complete", HttpMethod.Post, null,
-                new { ok, error });
+                new { ok, error, response });
 
         public static Queued ParseQueued(string body)
         {
@@ -275,7 +343,7 @@ namespace RustPlusDesk.Services.Devices
                 ? okEl.GetBoolean()
                 : null;
 
-            return new Status(Str(data, "status") ?? "", ok, Str(data, "error"));
+            return new Status(Str(data, "status") ?? "", ok, Str(data, "error"), Str(data, "response"));
         }
 
         public static IReadOnlyList<Pending> ParsePending(string body)
@@ -289,9 +357,17 @@ namespace RustPlusDesk.Services.Devices
                 var id = ReadId(item, "id");
                 if (id is null) continue;
                 if (!item.TryGetProperty("entity_id", out var eid) || !eid.TryGetUInt32(out var entityId) || entityId == 0) continue;
-                if (!item.TryGetProperty("turn_on", out var on) || on.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) continue;
 
-                result.Add(new Pending(id, entityId, on.GetBoolean(), Str(item, "requester_steam_id") ?? "", Str(item, "requester_name")));
+                var action = Str(item, "action") ?? "switch";
+                if (action is not ("switch" or "upkeep")) continue; // something a newer platform added
+                bool turnOn = false;
+                if (action == "switch")
+                {
+                    if (!item.TryGetProperty("turn_on", out var on) || on.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) continue;
+                    turnOn = on.GetBoolean();
+                }
+
+                result.Add(new Pending(id, entityId, turnOn, Str(item, "requester_steam_id") ?? "", Str(item, "requester_name"), action));
             }
 
             return result;

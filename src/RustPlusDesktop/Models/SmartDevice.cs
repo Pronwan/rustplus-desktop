@@ -143,7 +143,7 @@ public class SmartDevice : INotifyPropertyChanged
             var normalized = value is 0 ? null : value;
             if (_relayOwnerSteamId == normalized) return;
             _relayOwnerSteamId = normalized;
-            OnProp(); OnProp(nameof(IsRelayed)); OnProp(nameof(RelayOwnerInitial)); OnProp(nameof(RelayTooltip));
+            OnProp(); OnProp(nameof(IsRelayed)); OnProp(nameof(RelayOwnerInitial)); OnProp(nameof(RelayTooltip)); OnProp(nameof(StorageSummary));
         }
     }
 
@@ -185,9 +185,26 @@ public class SmartDevice : INotifyPropertyChanged
     }
 
     [JsonIgnore]
-    public string RelayTooltip => _teamRelayBlocked
+    public string RelayTooltip => !_teamRelayBlocked && (string.Equals(Kind, "StorageMonitor", StringComparison.OrdinalIgnoreCase) || string.Equals(Kind, "Storage Monitor", StringComparison.OrdinalIgnoreCase))
+        ? $"Paired by {_relayOwnerName ?? "a teammate"}. Hover the upkeep to ask their app or cloud: pair it yourself for live contents."
+        : _teamRelayBlocked
         ? $"Paired by {_relayOwnerName ?? "a teammate"}. They switched off team control for it: pair it yourself to use it."
         : $"Paired by {_relayOwnerName ?? "a teammate"}. Switched through their app or cloud: pair it yourself for direct control.";
+
+    /// <summary>
+    /// A teammate's cupboard: its upkeep as the owner's app or cloud last answered it, shown in
+    /// the storage pill. Asked for on hover, like typing the upkeep chat command.
+    /// </summary>
+    private string? _relayUpkeepText;
+    [JsonIgnore]
+    public string? RelayUpkeepText
+    {
+        get => _relayUpkeepText;
+        set { if (_relayUpkeepText != value) { _relayUpkeepText = value; OnProp(); OnProp(nameof(StorageSummary)); } }
+    }
+
+    [JsonIgnore]
+    public DateTime RelayUpkeepAt { get; set; } = DateTime.MinValue;
 
     /// <summary>Set on the first relayed device in the list, which carries the section header.</summary>
     private bool _startsRelaySection;
@@ -264,6 +281,9 @@ public class SmartDevice : INotifyPropertyChanged
     {
         get
         {
+            // A teammate's cupboard: this player gets no storage data for it, only what its
+            // owner answers when asked.
+            if (IsRelayed) return _relayUpkeepText ?? "Hover for upkeep";
             if (Storage == null) return "–";
             if (Storage.IsToolCupboard)
             {

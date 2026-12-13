@@ -277,4 +277,65 @@ public class DeviceRelayTests
         Assert.AreEqual("42", DeviceRelayApi.ParseQueued("""{"data":{"command_id":42,"executor":"cloud"}}""").CommandId);
         Assert.ThrowsException<FormatException>(() => DeviceRelayApi.ParseQueued("""{"data":{"executor":"cloud"}}"""));
     }
+
+    [TestMethod]
+    public void Upkeep_reads_like_the_chat_command()
+    {
+        const string d = "{0} days", h = "{0} hours", m = "{0} minutes";
+        Assert.AreEqual("2 days, 4 hours, 10 minutes", DeviceRelay.UpkeepAnswer(2 * 86400 + 4 * 3600 + 10 * 60 + 5, true, 3, d, h, m));
+        Assert.AreEqual("1 days, 0 hours, 0 minutes", DeviceRelay.UpkeepAnswer(86400, true, 1, d, h, m));
+        Assert.AreEqual("45 minutes", DeviceRelay.UpkeepAnswer(45 * 60, true, 1, d, h, m));
+        Assert.AreEqual("Empty or expired", DeviceRelay.UpkeepAnswer(0, true, 0, d, h, m));
+        Assert.AreEqual("Empty or expired", DeviceRelay.UpkeepAnswer(null, true, 0, d, h, m));
+        Assert.AreEqual("Storage (5 items, not a TC)", DeviceRelay.UpkeepAnswer(null, false, 5, d, h, m));
+        // An empty box reads like an empty cupboard, as the chat command treats it.
+        Assert.AreEqual("Empty or expired", DeviceRelay.UpkeepAnswer(null, false, 0, d, h, m));
+    }
+
+    [TestMethod]
+    public void The_owner_only_reads_its_own_storage_monitors()
+    {
+        Assert.IsNull(DeviceRelay.RefuseToRead(new SmartDevice { EntityId = 1, Kind = "StorageMonitor" }));
+        Assert.IsNull(DeviceRelay.RefuseToRead(new SmartDevice { EntityId = 1, Kind = "Storage Monitor" }));
+        Assert.AreEqual("not_a_monitor", DeviceRelay.RefuseToRead(Switch(1)));
+        Assert.AreEqual("not_owner", DeviceRelay.RefuseToRead(new SmartDevice { EntityId = 1, Kind = "StorageMonitor", RelayOwnerSteamId = Mate }));
+        Assert.AreEqual("device_unknown", DeviceRelay.RefuseToRead(null));
+        // The switch opt-out is about switching; upkeep follows the chat commands setting.
+        Assert.IsNull(DeviceRelay.RefuseToRead(new SmartDevice { EntityId = 1, Kind = "StorageMonitor", TeamRelayBlocked = true }));
+    }
+
+    [TestMethod]
+    public void Pending_upkeep_needs_no_switch_state_and_unknown_actions_are_skipped()
+    {
+        var pending = DeviceRelayApi.ParsePending("""
+        {"data":[
+          {"id":"1","entity_id":7,"action":"upkeep","requester_steam_id":"765"},
+          {"id":"2","entity_id":8,"action":"reboot","turn_on":true},
+          {"id":"3","entity_id":9,"turn_on":true}
+        ]}
+        """);
+
+        Assert.AreEqual(2, pending.Count);
+        Assert.IsTrue(pending[0].IsUpkeep);
+        Assert.IsFalse(pending[1].IsUpkeep, "Older platforms send no action: a switch.");
+    }
+
+    [TestMethod]
+    public void Upkeep_answers_come_back_with_the_status()
+    {
+        var s = DeviceRelayApi.ParseStatus("""{"data":{"status":"completed","ok":true,"error":null,"response":"3 hours, 2 minutes"}}""");
+        Assert.AreEqual("3 hours, 2 minutes", s.Response);
+    }
+
+    [TestMethod]
+    public void A_teammates_cupboard_shows_what_its_owner_answered()
+    {
+        var tc = new SmartDevice { EntityId = 1, Kind = "StorageMonitor", RelayOwnerSteamId = Mate, RelayOwnerName = "Mate" };
+        Assert.AreEqual("Hover for upkeep", tc.StorageSummary);
+        tc.RelayUpkeepText = "1 days, 2 hours, 3 minutes";
+        Assert.AreEqual("1 days, 2 hours, 3 minutes", tc.StorageSummary);
+        StringAssert.Contains(tc.RelayTooltip, "Hover the upkeep");
+        Assert.AreEqual("Owner offline", DeviceRelay.ShortReason("owner_offline"));
+        Assert.AreEqual("Unavailable", DeviceRelay.ShortReason("anything_else"));
+    }
 }

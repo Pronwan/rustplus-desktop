@@ -2768,6 +2768,14 @@ private void DeviceRow_Click(object sender, MouseButtonEventArgs e)
         // Tooltip nur zeigen, wenn Daten da sind
         if (sender is FrameworkElement fe && fe.DataContext is SmartDevice dev)
         {
+            // A teammate's cupboard: hovering asks its owner, like the upkeep chat command.
+            if (dev.IsRelayed)
+            {
+                e.Handled = true;
+                _ = FetchRelayedUpkeepAsync(dev);
+                return;
+            }
+
             if (dev.Storage == null || dev.Storage.ItemsCount == 0)
             {
                 e.Handled = true;
