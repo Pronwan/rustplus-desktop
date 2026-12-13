@@ -174,6 +174,16 @@ namespace RustPlusDesk.Models
         /// <summary>"SmallOilRig"/"LargeOilRig" when a rule uses this alarm as a rig trigger.
         /// Lets the cloud worker tell a crate hack from a raid while the app is closed.</summary>
         public string? OilRigTrigger { get; set; }
+
+        /// <summary>Steam id of the teammate who paired a device this player imported but never
+        /// paired. A string, because a steam id does not fit a JSON double. Null on a device
+        /// this player paired: the server only offers and relays those.</summary>
+        public string? RelayOwnerSteamId { get; set; }
+
+        public string? RelayOwnerName { get; set; }
+
+        /// <summary>The owner does not let teammates switch it through their app or cloud.</summary>
+        public bool TeamRelayBlocked { get; set; }
     }
 
     [JsonConverter(typeof(SavedStrokeJsonConverter))]

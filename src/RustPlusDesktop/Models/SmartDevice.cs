@@ -124,6 +124,88 @@ public class SmartDevice : INotifyPropertyChanged
     }
 
     public ulong? PairedBySteamId { get; set; }
+
+    /// <summary>
+    /// The teammate who paired this device, when it came in through the team import and this
+    /// player never paired it in game.
+    ///
+    /// Since the December 2026 Rust update a device answers only players who paired it, so a
+    /// switch like this one cannot be sent from here. It is shown under "Cloud devices from
+    /// team" and switched through the owner's app or cloud instead (the device relay). Pairing
+    /// it in game clears this and makes it an ordinary device again.
+    /// </summary>
+    private ulong? _relayOwnerSteamId;
+    public ulong? RelayOwnerSteamId
+    {
+        get => _relayOwnerSteamId;
+        set
+        {
+            var normalized = value is 0 ? null : value;
+            if (_relayOwnerSteamId == normalized) return;
+            _relayOwnerSteamId = normalized;
+            OnProp(); OnProp(nameof(IsRelayed)); OnProp(nameof(RelayOwnerInitial)); OnProp(nameof(RelayTooltip));
+        }
+    }
+
+    private string? _relayOwnerName;
+    public string? RelayOwnerName
+    {
+        get => _relayOwnerName;
+        set
+        {
+            if (_relayOwnerName == value) return;
+            _relayOwnerName = value;
+            OnProp(); OnProp(nameof(RelayOwnerInitial)); OnProp(nameof(RelayTooltip));
+        }
+    }
+
+    /// <summary>
+    /// On a device this player paired: teammates may not switch it through this player's app
+    /// or cloud, and have to pair it themselves. On a relayed copy: the owner's choice as last
+    /// seen, so the switch can say so before asking.
+    /// </summary>
+    private bool _teamRelayBlocked;
+    public bool TeamRelayBlocked
+    {
+        get => _teamRelayBlocked;
+        set { if (_teamRelayBlocked != value) { _teamRelayBlocked = value; OnProp(); OnProp(nameof(RelayTooltip)); } }
+    }
+
+    [JsonIgnore]
+    public bool IsRelayed => _relayOwnerSteamId.HasValue;
+
+    [JsonIgnore]
+    public string RelayOwnerInitial
+    {
+        get
+        {
+            var name = (_relayOwnerName ?? "").Trim();
+            return name.Length > 0 ? char.ToUpperInvariant(name[0]).ToString() : "?";
+        }
+    }
+
+    [JsonIgnore]
+    public string RelayTooltip => _teamRelayBlocked
+        ? $"Paired by {_relayOwnerName ?? "a teammate"}. They switched off team control for it: pair it yourself to use it."
+        : $"Paired by {_relayOwnerName ?? "a teammate"}. Switched through their app or cloud: pair it yourself for direct control.";
+
+    /// <summary>Set on the first relayed device in the list, which carries the section header.</summary>
+    private bool _startsRelaySection;
+    [JsonIgnore]
+    public bool StartsRelaySection
+    {
+        get => _startsRelaySection;
+        set { if (_startsRelaySection != value) { _startsRelaySection = value; OnProp(); } }
+    }
+
+    /// <summary>A relayed switch is waiting for the owner's app or cloud to answer.</summary>
+    private bool _isRelayPending;
+    [JsonIgnore]
+    public bool IsRelayPending
+    {
+        get => _isRelayPending;
+        set { if (_isRelayPending != value) { _isRelayPending = value; OnProp(); } }
+    }
     public DateTime? PairedLocationCapturedAt { get; set; }
 
     [JsonIgnore]

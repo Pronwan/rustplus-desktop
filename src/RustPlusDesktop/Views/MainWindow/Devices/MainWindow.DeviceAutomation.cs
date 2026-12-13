@@ -124,6 +124,11 @@ public partial class MainWindow
 
                 var decision = targetGroup.First();
                 if (decision.Target.IsOn == decision.State) continue;
+                if (decision.Target.IsRelayed)
+                {
+                    AppendLog($"[DeviceAutomation] Skipped {decision.Target.DisplayName}: paired by {decision.Target.RelayOwnerName}. Automations only switch devices you paired yourself.");
+                    continue;
+                }
                 if (_globalToggleBusy || _logicEngineRunningAction) continue;
 
                 _deviceAutomationRunningAction = true;

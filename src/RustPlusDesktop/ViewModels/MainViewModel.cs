@@ -511,6 +511,8 @@ public class MainViewModel : INotifyPropertyChanged
             if (_selected != null) _selected.PropertyChanged += SelectedProfile_PropertyChanged;
             // Remember this choice so the next startup restores it instead of the first profile.
             if (_selected != null) TrackingService.LastSelectedServerKey = _selected.MatchKey;
+            // The "Cloud devices from team" header is not saved; put it back on the list.
+            if (_selected?.Devices != null) RustPlusDesk.Services.Devices.DeviceRelay.ArrangeSection(_selected.Devices);
             OnPropertyChanged();                   // "Selected"
             OnPropertyChanged(nameof(IsMapPreviewVisible));
             OnPropertyChanged(nameof(CurrentDevices));

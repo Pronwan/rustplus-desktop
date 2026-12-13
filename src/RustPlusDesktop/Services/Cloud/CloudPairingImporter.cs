@@ -337,17 +337,28 @@ namespace RustPlusDesk.Services.Cloud
                         // record through the pairing push or the history sync.
                         if (profile.RemovedDevices.ContainsKey(entityId)) continue;
 
-                        profile.Devices.Add(new SmartDevice
+                        var created = new SmartDevice
                         {
                             EntityId = entityId,
                             Name = name,
                             Kind = kind,
                             Alias = alias,
                             CustomIconShortName = icon,
-                        });
+                            TeamRelayBlocked = item.TryGetProperty("TeamRelayBlocked", out var blockedEl) && blockedEl.ValueKind == JsonValueKind.True,
+                        };
+                        // A copy of a teammate's device this player uploaded from another install:
+                        // it stays one, since only the owner's pairing can switch it.
+                        if (ulong.TryParse(Str(item, "RelayOwnerSteamId"), out var relayOwner) && relayOwner != 0)
+                            RustPlusDesk.Services.Devices.DeviceRelay.MarkRelayed(created, relayOwner, Str(item, "RelayOwnerName"), created.TeamRelayBlocked);
+                        profile.Devices.Add(created);
                         added++;
                         continue;
                     }
+
+                    // The cloud saw this player's own pairing push for it: no longer a teammate's.
+                    if (device.IsRelayed && CloudPairedAt(item) != null && string.IsNullOrEmpty(Str(item, "RelayOwnerSteamId"))
+                        && RustPlusDesk.Services.Devices.DeviceRelay.Promote(device))
+                        changed++;
 
                     if (!string.IsNullOrWhiteSpace(name) && device.Name != name)
                     {
