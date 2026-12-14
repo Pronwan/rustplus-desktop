@@ -829,7 +829,16 @@ public partial class MainWindow : WpfUi.FluentWindow
         _pairing.Paired += Pairing_Paired;
 
         // Extra notification streams — exposed on both listener implementations via IPairingListener.
-        _pairing.AlarmReceived += (_, a) => Dispatcher.Invoke(() => ShowAlarmPopup(a));
+        _pairing.AlarmReceived += (_, a) =>
+        {
+            Dispatcher.Invoke(() => ShowAlarmPopup(a));
+            // Facepunch drops the cloud's push registration quietly; an alarm the cloud missed is
+            // the sign, and the only moment worth registering it again. A modded server's own
+            // alert is not a Smart Alarm and proves nothing about the registration.
+            if (!a.IsServerAlert)
+                _ = RustPlusDesk.Services.Cloud.CloudDeviceRegistrar.CheckAfterAlarmAsync(
+                    (a.EventTime ?? a.Timestamp).ToUniversalTime(), a.Title, a.Message);
+        };
         _pairing.OfflineDeathReceived += (_, d) => Dispatcher.Invoke(() => HandleOfflineDeath(d));
         _pairing.ChatReceived += (_, c) => Dispatcher.Invoke(() => HandleFcmChatReceived(c));
         _pairing.ServerInfoReceived += (_, info) => Dispatcher.BeginInvoke(new Action(() => CaptureFcmServerDescription(info)));
@@ -4008,15 +4017,6 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
                 // Hand the server back before the process goes, so the cloud
                 // picks it up in seconds rather than waiting out the lease.
                 await ReleaseCloudHoldOnExitAsync();
-            }
-            catch { }
-            try
-            {
-                // The cloud's alarm device as freshly registered as it can be for the time the
-                // app is closed: Facepunch drops registrations quietly after a while.
-                await Task.WhenAny(
-                    RustPlusDesk.Services.Cloud.CloudDeviceRegistrar.RenewAsync(null, "app closing", force: true),
-                    Task.Delay(TimeSpan.FromSeconds(4)));
             }
             catch { }
             finally
