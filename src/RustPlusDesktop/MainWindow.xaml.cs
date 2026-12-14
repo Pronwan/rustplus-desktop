@@ -619,6 +619,8 @@ public partial class MainWindow : WpfUi.FluentWindow
              _statusTimer.Tick += async (_, __) => await UpdateServerStatusAsync();
         _upkeepTimer.Tick += (_, __) => RefreshUpkeepUI();
         _upkeepTimer.Start();
+        StartDeviceRelayExecutor();
+        RustPlusDesk.Services.Cloud.CloudDeviceRegistrar.Start();
         
         _customTimerTicker.Tick += (_, __) => { CheckCustomTimers(); UpdateAdminUi(); };
         _customTimerTicker.Start();
@@ -4804,6 +4806,9 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
 
                     dev.IsMissing = false;
                     AppendLog($"Device updated → {dev.Display}");
+
+                    // This player paired it in game, so it no longer has to go through a teammate.
+                    if (dev.IsRelayed) PromoteRelayedDevice(dev, "you paired it in game");
                 }
 
                 /* >>>>>>> HIER EINSETZEN (direkt nach dem add/update-Block) <<<<<<< */

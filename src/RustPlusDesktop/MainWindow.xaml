@@ -2208,6 +2208,19 @@
                                                 <!--  Row + Details teilen sich den gleichen DataContext (SmartDevice)  -->
                                                 <StackPanel Margin="0,2,0,0">
 
+                                                    <!--  Section header above the first device a teammate paired (device relay)  -->
+                                                    <StackPanel Margin="2,10,0,4"
+                                                                Orientation="Horizontal"
+                                                                Visibility="{Binding StartsRelaySection, Converter={StaticResource BoolToVisibility}}"
+                                                                ToolTip="Paired by teammates. Since the December 2026 Rust update only the player who paired a device can switch it, so these switch through their owner's app or cloud. Pair one yourself in game to move it up.">
+                                                        <ui:SymbolIcon Symbol="CloudArrowDown20" FontSize="13" Foreground="{DynamicResource TextSubtle}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="CLOUD DEVICES FROM TEAM"
+                                                                   FontSize="11"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource TextSubtle}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+
                                                     <!--  ===== Zeile =====  -->
                                                     <Border
                                                         x:Name="DeviceRowCard"
@@ -2262,6 +2275,38 @@
                                                                                 <DataTrigger Binding="{Binding Kind}" Value="Smart Switch">
                                                                                     <Setter Property="Visibility" Value="Visible" />
                                                                                 </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </MenuItem.Style>
+                                                                </MenuItem>
+                                                                <MenuItem Header="{Binding RelayTooltip}" IsEnabled="False" MaxWidth="320">
+                                                                    <MenuItem.Style>
+                                                                        <Style TargetType="MenuItem" BasedOn="{StaticResource DarkMenuItem}">
+                                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsRelayed}" Value="True">
+                                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </MenuItem.Style>
+                                                                </MenuItem>
+                                                                <MenuItem Header="Teammates must pair this themselves"
+                                                                          ToolTip="Teammates who imported this switch cannot switch it through your app or cloud, and have to pair it in game."
+                                                                          IsCheckable="True"
+                                                                          IsChecked="{Binding TeamRelayBlocked, Mode=TwoWay}"
+                                                                          Click="Device_ToggleTeamRelayBlocked_Click">
+                                                                    <MenuItem.Style>
+                                                                        <Style TargetType="MenuItem" BasedOn="{StaticResource DarkMenuItem}">
+                                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                                            <Style.Triggers>
+                                                                                <MultiDataTrigger>
+                                                                                    <MultiDataTrigger.Conditions>
+                                                                                        <Condition Binding="{Binding Kind}" Value="SmartSwitch" />
+                                                                                        <Condition Binding="{Binding IsRelayed}" Value="False" />
+                                                                                    </MultiDataTrigger.Conditions>
+                                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                                </MultiDataTrigger>
                                                                             </Style.Triggers>
                                                                         </Style>
                                                                     </MenuItem.Style>
@@ -2497,6 +2542,38 @@
                                                                             </Style>
                                                                         </ui:SymbolIcon.Style>
                                                                     </ui:SymbolIcon>
+
+                                                                    <!--  Owner badge on a device a teammate paired (device relay)  -->
+                                                                    <Border Width="16"
+                                                                            Height="16"
+                                                                            Margin="0,0,-6,-6"
+                                                                            HorizontalAlignment="Right"
+                                                                            VerticalAlignment="Bottom"
+                                                                            CornerRadius="8"
+                                                                            BorderBrush="{DynamicResource FillControl}"
+                                                                            BorderThickness="1.5"
+                                                                            ToolTip="{Binding RelayTooltip}"
+                                                                            Visibility="{Binding IsRelayed, Converter={StaticResource BoolToVisibility}}">
+                                                                        <Border.Style>
+                                                                            <Style TargetType="Border">
+                                                                                <Setter Property="Background" Value="{DynamicResource Accent}" />
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding TeamRelayBlocked}" Value="True">
+                                                                                        <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+                                                                                    </DataTrigger>
+                                                                                    <DataTrigger Binding="{Binding IsRelayPending}" Value="True">
+                                                                                        <Setter Property="Opacity" Value="0.45" />
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </Border.Style>
+                                                                        <TextBlock Text="{Binding RelayOwnerInitial}"
+                                                                                   FontSize="9"
+                                                                                   FontWeight="Bold"
+                                                                                   Foreground="White"
+                                                                                   HorizontalAlignment="Center"
+                                                                                   VerticalAlignment="Center" />
+                                                                    </Border>
 
                                                                 </Grid>
                                                             </Border>

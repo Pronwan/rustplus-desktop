@@ -1,6 +1,7 @@
 using RustPlusDesk.Helpers;
 using RustPlusDesk.Models;
 using RustPlusDesk.Services.Data;
+using RustPlusDesk.Services.Devices;
 using RustPlusDesk.Services;
 using System;
 using System.Collections.Generic;
@@ -588,7 +589,7 @@ private void ListDevices_SelectedItemChanged(object sender, RoutedPropertyChange
         {
             // Keep commands serial and give the companion API breathing room after each attempt.
             if (sentPrevious) await Task.Delay(800, connection);
-            if (!IsCurrent() || device.IsMissing || device.IsToggleBusy || IsBusy(device)) return false;
+            if (!IsCurrent() || device.IsMissing || device.IsToggleBusy || device.IsRelayPending || IsBusy(device)) return false;
             if (!TryMarkToggleBusy(device.EntityId)) return false;
             sentPrevious = true;
             try
@@ -597,7 +598,9 @@ private void ListDevices_SelectedItemChanged(object sender, RoutedPropertyChange
                 AppendLog($"[group/toggle] Sending {(on ? "ON" : "OFF")} to #{device.EntityId} ({device.Name})...");
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(connection);
                 timeout.CancelAfter(TimeSpan.FromSeconds(5));
-                await client.ToggleSmartSwitchAsync(device.EntityId, on, timeout.Token);
+                // A teammate's device waits for them, which a five-second timeout would cut short.
+                if (device.IsRelayed) await SwitchRelayedDeviceAsync(device, on, connection);
+                else await client.ToggleSmartSwitchAsync(device.EntityId, on, timeout.Token);
                 return true;
             }
             finally
@@ -1045,7 +1048,7 @@ private async void DeviceToggle_Click(object sender, RoutedEventArgs e)
         var desired = ((ToggleButton)sender).IsChecked == true;
         try
         {
-            await _rust.ToggleSmartSwitchAsync(d.EntityId, desired);
+            await SwitchDeviceAsync(d, desired);
             // Verify holst du dir ja schon – zur Sicherheit:
             d.IsOn = desired;
         }
@@ -1082,6 +1085,13 @@ private async void DeviceToggle_Click(object sender, RoutedEventArgs e)
         if (_suppressToggleHandler) return;
         if ((sender as FrameworkElement)?.DataContext is not SmartDevice dev) return;
         if (!string.Equals(dev.Kind, "SmartSwitch", StringComparison.OrdinalIgnoreCase)) return;
+
+        if (dev.IsRelayed && dev.IsRelayPending)
+        {
+            AppendLog($"[relay] #{dev.EntityId} is still waiting for {dev.RelayOwnerName}.");
+            RevertRelayedToggle(dev, on);
+            return;
+        }
 
         // The switch is bound two-way, so the click has already set dev.IsOn. A click that is
         // not sent must take that back, or the list shows a state the server never got.
@@ -1127,6 +1137,30 @@ private async void DeviceToggle_Click(object sender, RoutedEventArgs e)
                 dev.IsOn = on;
                 _vm?.Save();
                 AppendLog($"[DEV] Simulated switch #{dev.EntityId} ({dev.PureName}) -> {(on ? "ON" : "OFF")}");
+                return;
+            }
+
+            // Paired by a teammate: the server only answers them, so they switch it.
+            if (dev.IsRelayed)
+            {
+                // The answer can take a while; other switches must not wait for it.
+                if (!ignoreGlobalBusy) _globalToggleBusy = false;
+                try
+                {
+                    await SwitchRelayedDeviceAsync(dev, on);
+                    success = true;
+                }
+                catch (DeviceRelayException ex)
+                {
+                    AppendLog($"[relay] #{dev.EntityId} not switched ({ex.Reason}): {ex.Message}");
+                    ShowInfoSnackbar(Loc.Text("DeviceRelayTitle", "Cloud devices from team"), ex.Message, WpfUi.ControlAppearance.Caution);
+                    RevertRelayedToggle(dev, on);
+                }
+                catch (Exception ex)
+                {
+                    AppendLog($"[relay] #{dev.EntityId} not switched: {ex.Message}");
+                    RevertRelayedToggle(dev, on);
+                }
                 return;
             }
 
@@ -1216,6 +1250,21 @@ private async void DeviceToggle_Click(object sender, RoutedEventArgs e)
     private bool IsUserToggle(SmartDevice dev) =>
         _userToggleIntent.id == dev.EntityId && DateTime.UtcNow - _userToggleIntent.at < TimeSpan.FromSeconds(2);
 
+    /// <summary>
+    /// Undo a click on a relayed switch that did not happen. Unlike a skipped toggle this is
+    /// long after the click, so it does not wait for the user's intent to be recent.
+    /// </summary>
+    private void RevertRelayedToggle(SmartDevice dev, bool clicked)
+    {
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () =>
+        {
+            if (dev.IsOn != clicked) return;
+            _suppressToggleHandler = true;
+            dev.IsOn = !clicked;
+            _suppressToggleHandler = false;
+        });
+    }
+
     private void RevertSkippedToggle(SmartDevice dev, bool clicked)
     {
         VerifyToggleSoon(dev);
@@ -1243,6 +1292,8 @@ private async void DeviceToggle_Click(object sender, RoutedEventArgs e)
     /// </summary>
     private void VerifyToggleSoon(SmartDevice dev)
     {
+        // Asking the server about a teammate's device only spends the rate limit on not_found.
+        if (dev.IsRelayed) return;
         if (!Dispatcher.CheckAccess())
         {
             Dispatcher.BeginInvoke(() => VerifyToggleSoon(dev));
@@ -1344,6 +1395,9 @@ private async void DeviceToggle_Click(object sender, RoutedEventArgs e)
 
         // Skip refreshing if it's a Group, because Groups don't exist on the Rust server
         if (dev.IsGroup) return;
+        // Paired by a teammate: the server answers not_found to this player by design, which
+        // would mark it missing and cost a request each time.
+        if (dev.IsRelayed) return;
 
         if (RustPlusClientReal.IsStorageDevice(dev))
         {
@@ -2290,6 +2344,7 @@ public List<ExportedDeviceDto> Devices { get; set; } = new();
                         continue;
 
                     var dev = MapDtoToDeviceFiltered(it.OriginalDto);
+                    ApplyImportedRelayOwner(dev, it);
                     _vm.Selected.Devices.Add(dev);
                 }
                 else
@@ -2306,9 +2361,13 @@ public List<ExportedDeviceDto> Devices { get; set; } = new();
                         Alias = it.Alias,
                         IsMissing = true
                     };
+                    ApplyImportedRelayOwner(dev, it);
                     _vm.Selected.Devices.Add(dev);
                 }
             }
+
+            // Teammates' devices go to the "Cloud devices from team" section.
+            DeviceRelay.ArrangeSection(_vm.Selected.Devices);
 
             // Imported switches and TC monitors need their chat-command mappings too.
             _vm.Selected.SyncChatCommands();
@@ -2331,8 +2390,13 @@ public List<ExportedDeviceDto> Devices { get; set; } = new();
 
     private async Task InitializeDevicesAsync(ServerProfile profile, bool reuseConnection)
     {
-        var devices = profile.AllDevices.ToList();
-        if (devices.Count == 0 || _rust is not RustPlusClientReal real) return;
+        // A teammate's devices answer only them: subscribing would fail for each one.
+        var devices = profile.AllDevices.Where(d => !d.IsRelayed).ToList();
+        if (devices.Count == 0 || _rust is not RustPlusClientReal real)
+        {
+            await ReconcileRelayedDevicesAsync(profile);
+            return;
+        }
         var ct = _connectionPollingCts.Token;
         // Saved timestamps cannot prove freshness on a new socket; subscription pushes can.
         if (!reuseConnection)
@@ -2359,6 +2423,8 @@ public List<ExportedDeviceDto> Devices { get; set; } = new();
         ct.ThrowIfCancellationRequested();
         if (!ReferenceEquals(_vm.Selected, profile)) throw new OperationCanceledException();
         await RefreshAllDevicesStatusAsync(maxRetries: 1, skipIfRecentlyChecked: true, ct: ct);
+        await Dispatcher.InvokeAsync(() => DeviceRelay.ArrangeSection(profile.Devices));
+        await ReconcileRelayedDevicesAsync(profile);
     }
 
     internal static bool NeedsDeviceStatusRefresh(SmartDevice device, DateTime now) =>
@@ -2400,7 +2466,7 @@ public List<ExportedDeviceDto> Devices { get; set; } = new();
             return;
 
         var profile = _vm.Selected;
-        var devices = profile.AllDevices.Where(d => !d.IsGroup).ToList();
+        var devices = profile.AllDevices.Where(d => !d.IsGroup && !d.IsRelayed).ToList();
         if (devices.Count == 0)
         {
             AppendLog("No Devices Available.");
@@ -2467,6 +2533,28 @@ public List<ExportedDeviceDto> Devices { get; set; } = new();
 
     }
 
+    /// <summary>
+    /// Mark an imported device with the teammate it has to be switched through, unless this
+    /// player can reach it with their own pairing. Children of a group follow the same rule,
+    /// each by the owner its own copy names.
+    /// </summary>
+    private void ApplyImportedRelayOwner(SmartDevice dev, DeviceImportItem it)
+    {
+        foreach (var d in DeviceRelay.Flatten(new[] { dev }))
+        {
+            if (d.IsGroup) continue;
+
+            bool isRow = ReferenceEquals(d, dev);
+            var listed = d.RelayOwnerSteamId;
+            var owner = DeviceRelay.RelayOwnerForImport(it.OwnerSteamId, listed?.ToString(), _mySteamId, isRow ? it.ExistsState : null);
+
+            if (owner is ulong o)
+                DeviceRelay.MarkRelayed(d, o, o == it.OwnerSteamId ? it.OwnerName : (d.RelayOwnerName ?? o.ToString()), d.TeamRelayBlocked || (isRow && it.OriginalDto?.TeamRelayBlocked == true));
+            else
+                DeviceRelay.Promote(d);
+        }
+    }
+
     private void AddDeviceToImportItems(List<DeviceImportItem> items, ExportedDeviceDto d, TeamMemberVM tm, bool fromPreviousWipe = false)
     {
         bool already = _vm.Selected?.Devices != null && FindDeviceById(_vm.Selected.Devices, d.EntityId) != null;
@@ -2480,6 +2568,7 @@ public List<ExportedDeviceDto> Devices { get; set; } = new();
             Name = d.Name,
             Alias = d.Alias,
             AlreadyPresent = already,
+            IsTeammateDevice = tm.SteamId != 0 && tm.SteamId != _mySteamId,
             FromPreviousWipe = fromPreviousWipe,
             // Stale entries stay in the list so the reason is visible, but nobody imports
             // dead devices by accident.
@@ -2679,6 +2768,14 @@ private void DeviceRow_Click(object sender, MouseButtonEventArgs e)
         // Tooltip nur zeigen, wenn Daten da sind
         if (sender is FrameworkElement fe && fe.DataContext is SmartDevice dev)
         {
+            // A teammate's cupboard: hovering asks its owner, like the upkeep chat command.
+            if (dev.IsRelayed)
+            {
+                e.Handled = true;
+                _ = FetchRelayedUpkeepAsync(dev);
+                return;
+            }
+
             if (dev.Storage == null || dev.Storage.ItemsCount == 0)
             {
                 e.Handled = true;

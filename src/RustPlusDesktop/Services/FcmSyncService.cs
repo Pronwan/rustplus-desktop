@@ -138,11 +138,25 @@ namespace RustPlusDesk.Services
 
                 if (CloudBackend.UsePlatform)
                 {
-                    await CloudApiClient.CallApiAsync("me/fcm", HttpMethod.Put, payload: new
+                    var fcmBody = await CloudApiClient.CallApiAsync("me/fcm", HttpMethod.Put, payload: new
                     {
                         steam_id = steamId,
                         fcm_config = fcmConfigDict,
                     });
+
+                    // The cloud's alarm device, when Facepunch refused to register it from the
+                    // cloud: registered from here, so a new login or turning Cloud 24/7 on
+                    // carries the cloud's alarms along without another step.
+                    try
+                    {
+                        var cloudDevice = Newtonsoft.Json.Linq.JObject.Parse(fcmBody)["data"]?["cloud_device"];
+                        if (cloudDevice is Newtonsoft.Json.Linq.JObject)
+                            _ = CloudDeviceRegistrar.EnsureAsync(cloudDevice, "FCM sync", force: true);
+                    }
+                    catch (Exception ex)
+                    {
+                        SupabaseAuthManager.AppendLog($"[FcmSync] Cloud device check skipped: {ex.Message}");
+                    }
 
                     try
                     {

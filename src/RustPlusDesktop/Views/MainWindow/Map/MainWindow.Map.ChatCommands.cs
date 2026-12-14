@@ -559,7 +559,9 @@ public partial class MainWindow
                         try
                         {
                             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-                            await real.ToggleSmartSwitchAsync(dev.EntityId, targetOn, cts.Token);
+                            // A teammate's device goes through them and takes as long as they do.
+                            if (dev.IsRelayed) await SwitchRelayedDeviceAsync(dev, targetOn);
+                            else await real.ToggleSmartSwitchAsync(dev.EntityId, targetOn, cts.Token);
                             toggledNames.Add(dev.PureName ?? dev.EntityId.ToString());
                             dev.IsOn = targetOn;
                             VerifyToggleSoon(dev);
@@ -773,8 +775,9 @@ public partial class MainWindow
         if (_rust == null) return false;
         try
         {
-            await _rust.ToggleSmartSwitchAsync(entityId, state);
             var device = _vm?.Selected?.AllDevices.FirstOrDefault(d => d.EntityId == entityId);
+            if (device?.IsRelayed == true) await SwitchRelayedDeviceAsync(device, state);
+            else await _rust.ToggleSmartSwitchAsync(entityId, state);
             if (device != null)
             {
                 device.IsOn = state;
@@ -819,7 +822,7 @@ public partial class MainWindow
 
             // Toggle: invert current state
             bool newState = !(dev.IsOn ?? false);
-            await _rust.ToggleSmartSwitchAsync(dev.EntityId, newState);
+            await SwitchDeviceAsync(dev, newState);
             VerifyToggleSoon(dev);
             string label = dev.Alias ?? dev.Name ?? dev.EntityId.ToString();
             AppendLog($"[DiscordBotListener] Toggled {label} → {(newState ? "ON" : "OFF")}");

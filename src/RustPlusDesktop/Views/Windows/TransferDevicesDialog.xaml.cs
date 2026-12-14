@@ -175,7 +175,10 @@ public partial class TransferDevicesDialog : FluentWindow
                         PairedX = dev.PairedX,
                         PairedY = dev.PairedY,
                         PairedBySteamId = dev.PairedBySteamId,
-                        PairedLocationCapturedAt = dev.PairedLocationCapturedAt
+                        PairedLocationCapturedAt = dev.PairedLocationCapturedAt,
+                        RelayOwnerSteamId = dev.RelayOwnerSteamId,
+                        RelayOwnerName = dev.RelayOwnerName,
+                        TeamRelayBlocked = dev.TeamRelayBlocked
                     });
                     existingIds.Add(dev.EntityId);
                     devicesTransferred++;

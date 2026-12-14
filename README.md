@@ -39,6 +39,13 @@ removed and/or adjusted the features in question. Details can be found here:
 
 [<img width="1672" height="941" alt="Image" src="https://github.com/user-attachments/assets/9f15a99f-76a3-4d8a-8063-bc53583d497f" />](https://www.youtube.com/watch?v=bJtCQMEbKaM)
 
+### Cloud 24/7 and device control (since v12.1.1)
+Facepunch no longer accepts connections from cloud servers to Rust servers. From now on:
+
+- **Cloud 24/7** delivers raid alarms and oil rig notifications while the app is closed, including to Alexa.
+- **Switching devices** with Alexa, Google Home, Home Assistant or Discord needs Rust+ Desktop running and connected to that server. The app carries out the command.
+- **Discord commands** are answered by the running app. When it is closed, the bot says so. `/mapfull` still works without the app.
+
 ## 🚀 Latest Release
 
 

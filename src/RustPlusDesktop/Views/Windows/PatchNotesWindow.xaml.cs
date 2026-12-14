@@ -44,7 +44,8 @@ namespace RustPlusDesk.Views
             _allVersions.Clear();
             _allVersions.AddRange(new[]
             {
-                new PatchVersionNavModel { Version = "v12.1.0", Title = "A Scanned World That Stays: Base Outlines, Boats & LiDAR Overlay", Category = "Update", IsLatest = true, TargetCardName = "Card_v12_1_0" },
+                new PatchVersionNavModel { Version = "v12.1.1", Title = "Device Control Through the App & Teammates' Devices", Category = "Hotfix", IsLatest = true, TargetCardName = "Card_v12_1_1" },
+                new PatchVersionNavModel { Version = "v12.1.0", Title = "A Scanned World That Stays: Base Outlines, Boats & LiDAR Overlay", Category = "Update", TargetCardName = "Card_v12_1_0" },
                 new PatchVersionNavModel { Version = "v12.0.0", Title = "Cameras in 3D: 3D Lite, HD Cameras, Drones on the 3D Map & Base Scanning", Category = "Major", TargetCardName = "Card_v12_0_0" },
                 new PatchVersionNavModel { Version = "v11.4.3", Title = "Correct Switch States", Category = "Hotfix", TargetCardName = "Card_v11_4_3" },
                 new PatchVersionNavModel { Version = "v11.4.2", Title = "Instant Map Previews, Clearer Connections & Server Alerts", Category = "Update", TargetCardName = "Card_v11_4_2" },

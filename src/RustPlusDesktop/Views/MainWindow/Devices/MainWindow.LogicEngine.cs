@@ -408,6 +408,13 @@ namespace RustPlusDesk.Views
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         if (sw.IsOn == targetOn) continue;
+                        // A teammate's device: only their pairing can switch it, and automations
+                        // do not go through other players.
+                        if (sw.IsRelayed)
+                        {
+                            AppendLog($"[LogicEngine] Skipped {sw.PureName}: paired by {sw.RelayOwnerName}, so only manual switches go through them.");
+                            continue;
+                        }
 
                         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                         cts.CancelAfter(TimeSpan.FromSeconds(5));
@@ -428,6 +435,7 @@ namespace RustPlusDesk.Views
                 var dev = FindDeviceById(profile.Devices, step.TargetEntityId);
                 if (dev == null) throw new Exception($"Target switch #{step.TargetEntityId} not found.");
                 if (dev.IsMissing) throw new Exception($"Target switch #{step.TargetEntityId} is offline/missing.");
+                if (dev.IsRelayed) throw new Exception($"Target switch #{step.TargetEntityId} was paired by {dev.RelayOwnerName}. The Logic Engine only switches devices you paired yourself.");
 
                 if (!await EnsureConnectedAsync()) throw new Exception("Companion app not connected.");
 

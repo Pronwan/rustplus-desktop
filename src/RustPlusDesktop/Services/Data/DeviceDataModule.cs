@@ -30,7 +30,10 @@ namespace RustPlusDesk.Services.Data
                 CustomIconShortName = d.CustomIconShortName,
                 // The rule's text stands in until the alarm's real title has been learned.
                 InGameAlarmTitle = !string.IsNullOrWhiteSpace(d.InGameAlarmTitle) ? d.InGameAlarmTitle : d.OilRigAlarmTextHint,
-                OilRigTrigger = d.OilRigTriggerTarget
+                OilRigTrigger = d.OilRigTriggerTarget,
+                RelayOwnerSteamId = d.RelayOwnerSteamId?.ToString(),
+                RelayOwnerName = d.IsRelayed ? d.RelayOwnerName : null,
+                TeamRelayBlocked = d.TeamRelayBlocked
             };
 
             if (d.IsGroup && d.Children != null && d.Children.Count > 0)
@@ -57,8 +60,13 @@ namespace RustPlusDesk.Services.Data
                 IsGroup = dto.IsGroup,
                 IsMissing = !dto.IsGroup,
                 CustomIconId = dto.CustomIconId,
-                CustomIconShortName = dto.CustomIconShortName
+                CustomIconShortName = dto.CustomIconShortName,
+                RelayOwnerSteamId = ulong.TryParse(dto.RelayOwnerSteamId, out var relayOwner) && relayOwner != 0 ? relayOwner : null,
+                RelayOwnerName = dto.RelayOwnerName,
+                TeamRelayBlocked = dto.TeamRelayBlocked
             };
+            // A relayed device cannot be read from here, so it is not missing for that reason.
+            if (dev.IsRelayed) dev.IsMissing = false;
 
             if (dto.Children != null && dto.Children.Count > 0)
             {
@@ -324,6 +332,7 @@ namespace RustPlusDesk.Services.Data
                         Children = null,
                         CustomIconId = (d.TryGetProperty("custom_icon_id", out var ci) && ci.ValueKind == JsonValueKind.Number && ci.TryGetInt32(out var ciId)) ? ciId : (int?)null,
                         CustomIconShortName = Str(d, "custom_icon_short_name"),
+                        TeamRelayBlocked = d.TryGetProperty("team_relay_blocked", out var blocked) && blocked.ValueKind == JsonValueKind.True,
                     };
 
                     ulong ownerSteamId = (d.TryGetProperty("owner_steam_id", out var os) && os.ValueKind == JsonValueKind.String && ulong.TryParse(os.GetString(), out var oid)) ? oid : 0;

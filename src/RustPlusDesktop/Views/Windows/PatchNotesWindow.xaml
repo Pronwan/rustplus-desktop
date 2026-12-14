@@ -214,9 +214,9 @@
                         <StackPanel x:Name="PatchNotesContent">
 
                             <!-- ============================================== -->
-                            <!-- v12.1.0 RELEASE -->
+                            <!-- v12.1.1 HOTFIX -->
                             <!-- ============================================== -->
-                            <Border x:Name="Card_v12_1_0"
+                            <Border x:Name="Card_v12_1_1"
                                     Background="{DynamicResource SurfaceAlt}"
                                     BorderBrush="{DynamicResource Accent}"
                                     BorderThickness="1.5"
@@ -230,8 +230,57 @@
                                             <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,10,0">
                                                 <TextBlock Text="LATEST RELEASE" FontSize="{DynamicResource TypeCaption}" FontWeight="Bold" Foreground="White"/>
                                             </Border>
-                                            <TextBlock Text="v12.1.0 | A Scanned World That Stays: Base Outlines, Boats &amp; LiDAR Overlay"
+                                            <TextBlock Text="v12.1.1 | Device Control Through the App &amp; Teammates' Devices"
                                                        FontWeight="Bold" FontSize="18" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Summary Lead Box -->
+                                    <Border Background="{DynamicResource AccentTintBrush}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                                        <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="{DynamicResource TextPrimary}">
+                                            Facepunch no longer accepts connections from cloud servers to Rust servers. Cloud 24/7 now covers raid alarms and oil rig notifications. Switching devices from Alexa, Google Home, Home Assistant or Discord needs this app running and connected to the server.
+                                        </TextBlock>
+                                    </Border>
+
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Smart Home Through Your App:</Run>
+                                        When you switch a device with Alexa, Google Home or Home Assistant, this app carries out the command while it is running and connected to that server. Discovering new devices for Alexa and Google Home works as before.
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Discord Commands:</Run>
+                                        Commands are answered by this app. When it is closed, Discord now says so after a few seconds instead of waiting with no answer. /mapfull still works with the app closed.
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Teammates' Devices:</Run>
+                                        Since the December Rust update, a device only answers players who paired it. Devices imported from a teammate show their owner and are switched through the owner's running app. If the owner's app is offline, the list says so. Pair a device in game to control it directly again.
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Upkeep on Hover:</Run>
+                                        Hover the upkeep of a cupboard a teammate paired to see it, read by their app, without writing in team chat.
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Safer Logs:</Run>
+                                        Rust+ login tokens are no longer written to the log or to crash reports.
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ============================================== -->
+                            <!-- v12.1.0 RELEASE -->
+                            <!-- ============================================== -->
+                            <Border x:Name="Card_v12_1_0"
+                                    Background="{DynamicResource SurfaceAlt}"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="16"
+                                    Margin="0,0,0,16">
+                                <StackPanel>
+                                    <!-- Header Banner -->
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="v12.1.0 | A Scanned World That Stays: Base Outlines, Boats &amp; LiDAR Overlay"
+                                                       FontWeight="Bold" FontSize="18" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                         </StackPanel>
                                     </Grid>
 

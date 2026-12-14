@@ -71,7 +71,7 @@
                             <TextBlock Text="Enable Cloud 24/7 (Global Consent)" FontSize="14" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Text="When enabled, the cloud actively runs 24/7 background sessions for your chosen live server(s) when this desktop app is closed."
+                        <TextBlock Text="When enabled, the cloud receives raid alarms and oil rig notifications for your servers while this desktop app is closed. Device control needs this app running."
                                    FontSize="12" Foreground="{DynamicResource TextSubtle}" Margin="26,3,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
 

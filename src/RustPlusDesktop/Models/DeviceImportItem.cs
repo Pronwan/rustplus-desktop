@@ -13,6 +13,10 @@ namespace RustPlusDesk.Models
         public string? Alias { get; init; }
         public bool AlreadyPresent { get; init; }
 
+        /// <summary>Paired by a teammate, not by this player. Unreachable from here since the
+        /// December 2026 Rust update, but still importable: it is switched through the owner.</summary>
+        public bool IsTeammateDevice { get; init; }
+
         /// <summary>True when the snapshot was taken during an earlier wipe, so the entity IDs
         /// in it are dead. Such devices import without complaint and then never come online.</summary>
         public bool FromPreviousWipe { get; init; }
@@ -55,6 +59,7 @@ namespace RustPlusDesk.Models
         public string ExtraInfo => ExistsState switch
         {
             "ok" => "Reachable in current map",
+            "missing" when IsTeammateDevice => $"Paired by {OwnerName}: switched through their app",
             "missing" => "Missing in current map",
             "err" => "Status unknown",
             "local" => "Already present",
