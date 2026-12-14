@@ -620,6 +620,7 @@ public partial class MainWindow : WpfUi.FluentWindow
         _upkeepTimer.Tick += (_, __) => RefreshUpkeepUI();
         _upkeepTimer.Start();
         StartDeviceRelayExecutor();
+        RustPlusDesk.Services.Cloud.CloudDeviceRegistrar.Start();
         
         _customTimerTicker.Tick += (_, __) => { CheckCustomTimers(); UpdateAdminUi(); };
         _customTimerTicker.Start();
