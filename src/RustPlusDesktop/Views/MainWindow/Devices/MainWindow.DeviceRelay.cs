@@ -24,6 +24,8 @@ public partial class MainWindow
         new() { Interval = TimeSpan.FromSeconds(5) };
 
     private int _deviceRelayPolling;
+    private int _deviceRelayPollAgain;
+    private int _deviceRelayTick;
     private readonly HashSet<string> _deviceRelayHandled = new();
     private readonly HashSet<uint> _deviceRelayDirectTried = new();
     private readonly Dictionary<string, DateTime> _deviceRelayReconciledAt = new();
@@ -33,6 +35,25 @@ public partial class MainWindow
     {
         _deviceRelayTimer.Tick += async (_, __) => await PollDeviceRelayAsync();
         _deviceRelayTimer.Start();
+        RealtimeClient.Shared.EventReceived += OnDeviceRelayQueuedEvent;
+    }
+
+    /// <summary>
+    /// The platform says a command is waiting for this app: ask at once instead of on the next
+    /// tick. Switching through a teammate or through Alexa then takes about a second.
+    /// </summary>
+    private void OnDeviceRelayQueuedEvent(string channel, string eventName, Newtonsoft.Json.Linq.JObject data)
+    {
+        if (eventName != "device_relay_queued") return;
+
+        _ = Dispatcher.InvokeAsync(async () =>
+        {
+            var profile = _vm?.Selected;
+            var serverKey = data["server_key"]?.ToString();
+            if (profile == null || string.IsNullOrEmpty(serverKey) || profile.ServerKey != serverKey) return;
+
+            await PollDeviceRelayAsync(urgent: true);
+        });
     }
 
     // ---------------------------------------------------------------- switching through a teammate
@@ -172,7 +193,16 @@ public partial class MainWindow
         && CloudAuth.UsePlatform && CloudAuth.IsCloudAvailable
         && TrackingService.CloudSyncEnabled
         && _mySteamId != 0
-        && TeamMembers.Any(t => t.SteamId != 0 && t.SteamId != _mySteamId)
+        && profile.AllDevices.Any(d => !d.IsRelayed && (DeviceRelay.IsSwitch(d) || DeviceRelay.IsStorageMonitor(d)));
+
+    /// <summary>
+    /// Whether teammates could ask this app for anything. Without them the app still polls, for
+    /// the player's own Alexa, Google Home or Home Assistant when the cloud cannot reach
+    /// Facepunch, but only every third tick: often enough to count as running (the platform's
+    /// window is 20 seconds), and the realtime nudge makes the switch itself immediate.
+    /// </summary>
+    private bool HasRelayTeammates(ServerProfile profile) =>
+        TeamMembers.Any(t => t.SteamId != 0 && t.SteamId != _mySteamId)
         && profile.AllDevices.Any(d => !d.IsRelayed && ((!d.TeamRelayBlocked && DeviceRelay.IsSwitch(d)) || DeviceRelay.IsStorageMonitor(d)));
 
     /// <summary>
@@ -180,13 +210,20 @@ public partial class MainWindow
     /// also what tells the platform this app is running, so it is not done for a player nobody
     /// could ask anything of.
     /// </summary>
-    private async Task PollDeviceRelayAsync()
+    private async Task PollDeviceRelayAsync(bool urgent = false)
     {
-        if (Interlocked.Exchange(ref _deviceRelayPolling, 1) == 1) return;
+        if (Interlocked.Exchange(ref _deviceRelayPolling, 1) == 1)
+        {
+            // A nudge during a running poll: ask once more when it is done, so the command is not
+            // left for the next tick.
+            if (urgent) Interlocked.Exchange(ref _deviceRelayPollAgain, 1);
+            return;
+        }
         try
         {
             var profile = _vm?.Selected;
             if (!CanCarryOutRelays(profile)) return;
+            if (!urgent && !HasRelayTeammates(profile!) && (++_deviceRelayTick % 3) != 0) return;
 
             var pending = await DeviceRelayApi.PendingAsync(profile!.ServerKey);
             _deviceRelayLastError = null;
@@ -212,6 +249,9 @@ public partial class MainWindow
         {
             Interlocked.Exchange(ref _deviceRelayPolling, 0);
         }
+
+        if (Interlocked.Exchange(ref _deviceRelayPollAgain, 0) == 1)
+            await PollDeviceRelayAsync(urgent: true);
     }
 
     private async Task CarryOutRelayAsync(ServerProfile profile, DeviceRelayApi.Pending command)
@@ -228,7 +268,10 @@ public partial class MainWindow
             return;
         }
 
-        var refusal = DeviceRelay.RefuseToExecute(dev);
+        // The player's own smart home switching through this app, not a teammate: only ever
+        // trusted for a command made in this player's own name.
+        var ownRequest = command.IsOwnSmartHome && command.RequesterSteamId == _mySteamId.ToString();
+        var refusal = DeviceRelay.RefuseToExecute(dev, ownRequest);
         if (refusal == null && (_logicEngineRunningAction || _deviceAutomationRunningAction)) refusal = "busy";
         if (refusal == null && (!ReferenceEquals(_vm?.Selected, profile) || !profile.IsConnected)) refusal = "disconnected";
 
@@ -256,7 +299,9 @@ public partial class MainWindow
             await _rust.ToggleSmartSwitchAsync(dev.EntityId, command.TurnOn, cts.Token);
             dev.IsOn = command.TurnOn;
             dev.IsMissing = false;
-            AppendLog($"[relay] {who} switched {dev.PureName} {(command.TurnOn ? "ON" : "OFF")} through your app.");
+            AppendLog(ownRequest
+                ? $"[relay] {who} switched {dev.PureName} {(command.TurnOn ? "ON" : "OFF")} through your app (the cloud cannot reach Facepunch right now)."
+                : $"[relay] {who} switched {dev.PureName} {(command.TurnOn ? "ON" : "OFF")} through your app.");
             await CompleteRelayAsync(command.Id, true, null);
         }
         catch (Exception ex)

@@ -170,6 +170,35 @@ public class DeviceRelayTests
     }
 
     [TestMethod]
+    public void The_teammate_opt_out_does_not_stop_the_players_own_smart_home()
+    {
+        var blocked = Switch(1); blocked.TeamRelayBlocked = true;
+        Assert.IsNull(DeviceRelay.RefuseToExecute(blocked, ownRequest: true));
+        // Everything else still applies to the player's own request.
+        Assert.AreEqual("not_owner", DeviceRelay.RefuseToExecute(Switch(1, Mate), ownRequest: true));
+        Assert.AreEqual("not_a_switch", DeviceRelay.RefuseToExecute(new SmartDevice { EntityId = 1, Kind = "SmartAlarm" }, ownRequest: true));
+    }
+
+    [TestMethod]
+    public void A_smart_home_relay_says_where_it_came_from()
+    {
+        var body = """
+        {"data":[
+          {"id":"21","entity_id":4512,"turn_on":true,"requester_steam_id":"765","requester_name":"Alexa","source":"alexa"},
+          {"id":"22","entity_id":4513,"turn_on":false,"requester_steam_id":"766","requester_name":"Mate","source":null}
+        ]}
+        """;
+
+        var pending = DeviceRelayApi.ParsePending(body);
+
+        Assert.AreEqual(2, pending.Count);
+        Assert.IsTrue(pending[0].IsOwnSmartHome);
+        Assert.AreEqual("alexa", pending[0].Source);
+        Assert.AreEqual("Alexa", pending[0].RequesterName);
+        Assert.IsFalse(pending[1].IsOwnSmartHome);
+    }
+
+    [TestMethod]
     public void Failures_get_short_codes()
     {
         Assert.AreEqual("not_found", DeviceRelay.FailureCode(new Exception("Entity not found")));

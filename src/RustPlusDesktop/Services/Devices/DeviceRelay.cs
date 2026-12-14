@@ -156,12 +156,13 @@ namespace RustPlusDesk.Services.Devices
         /// Why this app, as the owner, will not carry out a teammate's relay, or null when it
         /// will. The platform checked the same from the synced list; this is the live one.
         /// </summary>
-        public static string? RefuseToExecute(SmartDevice? d)
+        public static string? RefuseToExecute(SmartDevice? d, bool ownRequest = false)
         {
             if (d is null || d.IsGroup || d.IsFakeSandbox) return "device_unknown";
             if (d.IsRelayed) return "not_owner";
             if (!IsSwitch(d)) return "not_a_switch";
-            if (d.TeamRelayBlocked) return "owner_blocked";
+            // The opt-out keeps teammates off a device; the player's own Alexa or Google Home is not a teammate.
+            if (d.TeamRelayBlocked && !ownRequest) return "owner_blocked";
 
             return null;
         }
@@ -284,9 +285,15 @@ namespace RustPlusDesk.Services.Devices
             public bool IsFinal => State is "completed" or "failed" or "expired" or "suppressed";
         }
 
-        public readonly record struct Pending(string Id, uint EntityId, bool TurnOn, string RequesterSteamId, string? RequesterName, string Action = "switch")
+        public readonly record struct Pending(string Id, uint EntityId, bool TurnOn, string RequesterSteamId, string? RequesterName, string Action = "switch", string? Source = null)
         {
             public bool IsUpkeep => Action == "upkeep";
+
+            /// <summary>
+            /// The player's own smart-home platform (Alexa, Google Home, Home Assistant) switching
+            /// through this app because the cloud cannot reach Facepunch; not a teammate.
+            /// </summary>
+            public bool IsOwnSmartHome => !string.IsNullOrEmpty(Source);
         }
 
         public static async Task<Queued> RequestAsync(string serverKey, uint entityId, bool turnOn)
@@ -369,7 +376,7 @@ namespace RustPlusDesk.Services.Devices
                     turnOn = on.GetBoolean();
                 }
 
-                result.Add(new Pending(id, entityId, turnOn, Str(item, "requester_steam_id") ?? "", Str(item, "requester_name"), action));
+                result.Add(new Pending(id, entityId, turnOn, Str(item, "requester_steam_id") ?? "", Str(item, "requester_name"), action, Str(item, "source")));
             }
 
             return result;
