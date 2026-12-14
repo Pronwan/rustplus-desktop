@@ -184,13 +184,12 @@ public static class OilRigTriggerRegistry
     {
         if (string.IsNullOrWhiteSpace(text)) return false;
 
-        text = text.Trim();
-
-        // Two characters cannot identify anything, and a stray keystroke in the field must not
-        // start matching real raid alerts.
-        if (text.Length < 3) return false;
-
-        return !DefaultAlarmTexts.Contains(text);
+        // Any name of the player's own choosing, however short: it only ever matches an alarm
+        // titled exactly that. A minimum of three characters left a rig alarm named "d" unknown
+        // whenever its push came without an entity ID (every push before a server connection),
+        // so the app missed a rig the cloud announced and its timer never started. The texts the
+        // game uses for every alarm stay excluded; those are what could match a raid.
+        return !DefaultAlarmTexts.Contains(text.Trim());
     }
 
     /// <summary>
