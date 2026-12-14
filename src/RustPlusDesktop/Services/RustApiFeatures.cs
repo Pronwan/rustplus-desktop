@@ -1,21 +1,23 @@
+using RustPlusDesk.Services.Cloud;
+
 namespace RustPlusDesk.Services
 {
     /// <summary>
-    /// Flags for upcoming Rust+ API restrictions.
+    /// Whether the app asks Rust+ for vending shops at all.
     ///
-    /// Facepunch committed a change to stop sending vending-machine and dynamic
-    /// event markers (Cargo Ship, Patrol Helicopter, Travelling Vendor, Vending
-    /// machines) to Rust+. It takes effect on a force wipe, not immediately.
-    ///
-    /// Flip <see cref="EventsAndShopsRemoved"/> to true once that lands: the app
-    /// then hides the now-dead shops + events UI (map shop toggle + auto-load,
-    /// the events dock, and the events alerts column) and stops shop polling.
-    /// While false, everything behaves exactly as before.
+    /// Facepunch stopped sending vending-machine and dynamic event markers to Rust+ on most
+    /// servers, and every shop request counts towards the app's request rate, which should stay
+    /// close to Facepunch's own web app. So shop requests are off unless the backend's
+    /// <c>rustplus_shops</c> feature flag turns them on. While off, the app hides the shops UI,
+    /// skips the shop probe and the Deep Sea shop read, and takes events from the cloud.
     /// </summary>
     public static class RustApiFeatures
     {
-        // static readonly (not const) so flag-guarded branches are not compiled away as
-        // unreachable while this is false — that would raise CS0162 across the call sites.
-        public static readonly bool EventsAndShopsRemoved = false;
+        public const string ShopRequestsFlag = "rustplus_shops";
+
+        /// <summary>
+        /// True while shop requests are off. Fail-closed: an unreachable flag feed keeps them off.
+        /// </summary>
+        public static bool EventsAndShopsRemoved => !CloudFeatureFlags.IsWithinWindow(ShopRequestsFlag);
     }
 }

@@ -87,6 +87,7 @@ public partial class MainWindow
     private async Task LoadDeepSeaShopsOnceAsync()
     {
         if (_deepSeaShopsDrawn) return;
+        if (Services.RustApiFeatures.EventsAndShopsRemoved) return;
         if (DateTime.UtcNow - _deepSeaShopsAskedAt < DeepSeaShopRetryInterval) return;
         if (!Services.EventCapabilities.IsCloudSourced) return;
         if (_rust is not RustPlusClientReal real) return;

@@ -33,7 +33,12 @@ public partial class MainWindow
             // Settle the verdict for this session. Starts hidden, so
             // a server that starts delivering again is picked up — and it is the only
             // detection there is, since the ongoing shop timer stays off in fallback mode.
-            await ProbeShopDataAsync();
+            // Shop requests only run while the backend's flag allows them, so read the flags first.
+            try { await Services.Cloud.CloudFeatureFlags.RefreshAsync(); } catch { }
+            if (RustApiFeatures.EventsAndShopsRemoved)
+                AppendLog("[shops] Shop requests are off (backend flag) — events come from the cloud.");
+            else
+                await ProbeShopDataAsync();
         }
         catch (Exception ex)
         {

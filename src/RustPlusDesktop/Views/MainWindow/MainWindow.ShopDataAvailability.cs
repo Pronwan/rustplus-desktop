@@ -56,6 +56,7 @@ public partial class MainWindow
     internal async Task ProbeShopDataAsync()
     {
         if (_rust is not RustPlusClientReal real) return;
+        if (RustApiFeatures.EventsAndShopsRemoved) return;
 
         var token = _connectionPollingCts.Token;
         for (int attempt = 0; attempt < EmptyPollsBeforeHiding && !token.IsCancellationRequested; attempt++)
