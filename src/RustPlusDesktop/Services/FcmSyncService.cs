@@ -149,9 +149,15 @@ namespace RustPlusDesk.Services
                     // carries the cloud's alarms along without another step.
                     try
                     {
-                        var cloudDevice = Newtonsoft.Json.Linq.JObject.Parse(fcmBody)["data"]?["cloud_device"];
+                        var data = Newtonsoft.Json.Linq.JObject.Parse(fcmBody)["data"];
+                        var cloudDevice = data?["cloud_device"];
+                        var registeredDevice = data?["cloud_device_registered"];
                         if (cloudDevice is Newtonsoft.Json.Linq.JObject)
                             _ = CloudDeviceRegistrar.EnsureAsync(cloudDevice, "FCM sync", force: true);
+                        // Registered already, but Facepunch drops registrations quietly: renewed
+                        // at every start.
+                        else if (registeredDevice is Newtonsoft.Json.Linq.JObject)
+                            _ = CloudDeviceRegistrar.RenewAsync(registeredDevice, "FCM sync", force: true);
                     }
                     catch (Exception ex)
                     {

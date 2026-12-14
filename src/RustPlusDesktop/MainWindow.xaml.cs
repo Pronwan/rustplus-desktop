@@ -4009,6 +4009,15 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
                 await ReleaseCloudHoldOnExitAsync();
             }
             catch { }
+            try
+            {
+                // The cloud's alarm device as freshly registered as it can be for the time the
+                // app is closed: Facepunch drops registrations quietly after a while.
+                await Task.WhenAny(
+                    RustPlusDesk.Services.Cloud.CloudDeviceRegistrar.RenewAsync(null, "app closing", force: true),
+                    Task.Delay(TimeSpan.FromSeconds(4)));
+            }
+            catch { }
             finally
             {
                 Dispatcher.Invoke(() =>
