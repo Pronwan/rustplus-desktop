@@ -687,7 +687,8 @@ internal readonly HashSet<string> _camBusy = new(StringComparer.OrdinalIgnoreCas
 
     // Grabs a single thumbnail by briefly opening a native camera session, letting a few frames
     // accumulate (the image sharpens over successive frames), then disposing it.
-    private static async Task<(byte[]? png, int w, int h, string kind)> GrabCameraSnapshotAsync(RustPlusClientReal real, string id, string? server = null)
+    // <paramref name="stop"/>: a camera was opened meanwhile; the glance ends at once so only one camera streams.
+    private static async Task<(byte[]? png, int w, int h, string kind)> GrabCameraSnapshotAsync(RustPlusClientReal real, string id, string? server = null, Func<bool>? stop = null)
     {
         CameraSession? session = null;
         try
@@ -717,7 +718,9 @@ internal readonly HashSet<string> _camBusy = new(StringComparer.OrdinalIgnoreCas
             void OnFrame(byte[] p) { latest = p; if (++frames >= 40) ready.TrySetResult(true); }
 
             session.FrameRendered += OnFrame;
-            try { await ready.Task.WaitAsync(TimeSpan.FromSeconds(8)); } catch { /* use whatever accumulated */ }
+            var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(8);
+            while (!ready.Task.IsCompleted && DateTime.UtcNow < deadline && stop?.Invoke() != true)
+                await Task.WhenAny(ready.Task, Task.Delay(200));   // use whatever accumulated
             session.FrameRendered -= OnFrame;
 
             // Frames actually arrived and the stream rendered, so the camera works.
@@ -755,11 +758,17 @@ internal readonly HashSet<string> _camBusy = new(StringComparer.OrdinalIgnoreCas
             if (img == null) return;
             var id = img.Tag as string;
             if (string.IsNullOrWhiteSpace(id)) return;
-            if (_camBusy.Contains(id)) return;   // hier pausieren, wenn live
+            // One camera stream at a time: no thumbnail while any camera is open.
+            if (_camBusy.Count > 0) return;
             var status = FindTagged(cont, id + "|status");
             var typeTb = FindTagged(cont, id + "|type");
 
-            var (png, fw, fh, kind) = await GrabCameraSnapshotAsync(real, id, CurrentServerProfileName);
+            var (png, fw, fh, kind) = await GrabCameraSnapshotAsync(real, id, CurrentServerProfileName,
+                () => _camBusy.Count > 0
+#if HD_CAMERAS
+                      || RustPlusDesk.Services.Camera.CameraFeedService.Active
+#endif
+                );
             if (png != null)
             {
                 var bi = new BitmapImage();

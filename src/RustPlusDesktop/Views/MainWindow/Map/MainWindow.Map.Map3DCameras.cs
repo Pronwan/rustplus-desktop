@@ -373,7 +373,10 @@ public partial class MainWindow
         {
             var feed = new RustPlusDesk.Services.Camera.CameraFeedService(key,
                 (id, ct) => real.StartCameraFeedSessionAsync(id, ct),
-                id => Array.Exists(_camBusyCopy, b => string.Equals(b, id, StringComparison.OrdinalIgnoreCase)));
+                // Any camera open elsewhere (window, lens view, 3D Lite, a probe) has the one stream: the feed waits.
+                // The count is read straight away (a plain int read is safe off the UI thread), so a camera opened
+                // ends the feed's session within its next half-second check instead of after the copy's refresh.
+                _ => _camBusy.Count > 0);
             feed.Snapshot += json => Dispatcher.BeginInvoke(new Action(() =>
             {
                 try { _ = _map3DWebView?.CoreWebView2?.ExecuteScriptAsync("if (window.updateCameraFeed) window.updateCameraFeed(" + json + ");"); }
@@ -450,7 +453,13 @@ public partial class MainWindow
         Dispatcher.BeginInvoke(new Action(() =>
         {
 #if HD_CAMERAS
-            if (embed && !_camBusy.Contains(id) && StartMapCameraView(id)) return;
+            bool openInWindow = OwnedWindows.OfType<CameraWindow>().Any(w => string.Equals(w.Title, id, StringComparison.OrdinalIgnoreCase));
+            if (embed && !openInWindow)
+            {
+                // One camera at a time: a window showing another camera closes for the lens view.
+                CloseCameraWindows();
+                if (StartMapCameraView(id)) return;
+            }
 #endif
             if (embed) LeaveMapCameraOnPage(id);
             OpenCameraWindow(id);
@@ -585,7 +594,8 @@ public partial class MainWindow
         if (_mapLiteView?.CameraId == id) return;
         StopMapCameraLite();
         if (_rust is not RustPlusDesk.Services.RustPlusClientReal real || Map3DHost == null || _map3DWebView == null) return;
-        if (_camBusy.Contains(id) || _mapCameraView != null) { MapLiteState(id, "busy"); return; }
+        // One camera at a time: not while another is open in a window or in the map's lens view.
+        if (_camBusy.Count > 0 || _mapCameraView != null) { MapLiteState(id, "busy"); return; }
         var view = new CameraView(real, id)
         {
             Width = 960, Height = 540, IsHitTestVisible = false,
@@ -661,7 +671,8 @@ public partial class MainWindow
     {
         if (!message.TryGetProperty("id", out var idProp) || idProp.GetString() is not { Length: > 0 } id) return;
 #if HD_CAMERAS
-        if (_camBusy.Contains(id) || _rust is not RustPlusDesk.Services.RustPlusClientReal real) return;
+        // Not while any camera is open: one camera stream at a time.
+        if (_camBusy.Count > 0 || _rust is not RustPlusDesk.Services.RustPlusClientReal real) return;
         _camBusy.Add(id);   // (the overview's thumbnails leave it alone meanwhile)
         RustPlusDesk.Services.Camera.CameraSession? session = null;
         try
@@ -689,20 +700,53 @@ public partial class MainWindow
 #endif
     }
 
-    /// <summary>Opens a camera's window, or brings its open one to the front.</summary>
+    /// <summary>
+    /// Shows a camera: brings its open window to the front, or moves the open camera window to it, or opens one. One
+    /// camera streams at a time, as in the official apps (they cannot show two cameras under one login either): the
+    /// camera shown before stops at once, wherever it was open.
+    /// </summary>
     internal void OpenCameraWindow(string id)
     {
-        foreach (Window w in OwnedWindows)
-            if (w is CameraWindow cw && string.Equals(cw.Title, id, StringComparison.OrdinalIgnoreCase))
-            {
-                if (cw.WindowState == WindowState.Minimized) cw.WindowState = WindowState.Normal;
-                cw.Activate();
-                return;
-            }
+        var windows = OwnedWindows.OfType<CameraWindow>().ToList();
+        if (windows.FirstOrDefault(w => string.Equals(w.Title, id, StringComparison.OrdinalIgnoreCase)) is { } same)
+        {
+            foreach (var other in windows) if (other != same) other.Close();
+            if (same.WindowState == WindowState.Minimized) same.WindowState = WindowState.Normal;
+            same.Activate();
+            return;
+        }
         if (_rust is not RustPlusDesk.Services.RustPlusClientReal real) return;
+        StopOtherCameraViews();
+#if HD_CAMERAS
+        // The open window moves to the new camera (its 3D page stays); its old session ends before the new one starts.
+        if (windows.FirstOrDefault(w => w.CanSwitchCamera) is { } reuse)
+        {
+            foreach (var other in windows) if (other != reuse) other.Close();
+            if (reuse.WindowState == WindowState.Minimized) reuse.WindowState = WindowState.Normal;
+            reuse.Activate();
+            _ = reuse.SwitchCameraAsync(id);
+            return;
+        }
+#endif
+        foreach (var w in windows) w.Close();
         var window = new CameraWindow(real, id) { Owner = this };
         _camBusy.Add(id);
         window.Closed += (_, _) => _camBusy.Remove(id);
         window.Show();
+    }
+
+    /// <summary>The cameras shown in the 3D map's area (the lens view and the panel's 3D Lite) stop: another one is opened.</summary>
+    private void StopOtherCameraViews()
+    {
+        StopMapCameraLite();
+#if HD_CAMERAS
+        if (_mapCameraView != null) EndMapCameraView(resumeMap: true);
+#endif
+    }
+
+    /// <summary>Every camera window closes: the 3D map's lens view takes the one camera stream.</summary>
+    private void CloseCameraWindows()
+    {
+        foreach (var w in OwnedWindows.OfType<CameraWindow>().ToList()) w.Close();
     }
 }
