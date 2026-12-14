@@ -104,12 +104,24 @@ namespace RustPlusDesk.Services
         public static void AddRecentLog(string line)
         {
             if (string.IsNullOrWhiteSpace(line)) return;
-            _recentLogs.Enqueue($"[{DateTime.Now:HH:mm:ss.fff}] {line.Trim()}");
+            _recentLogs.Enqueue($"[{DateTime.Now:HH:mm:ss.fff}] {RedactSecrets(line.Trim())}");
             while (_recentLogs.Count > MaxRecentLogs)
             {
                 _recentLogs.TryDequeue(out _);
             }
         }
+
+        // Crash and support reports leave the machine, so anything that looks like a
+        // login token (JWT-style "eyJ…" strings, bearer headers, token/code fields) is
+        // masked before a log line is kept for them.
+        private static readonly System.Text.RegularExpressions.Regex SecretPattern = new(
+            @"eyJ[A-Za-z0-9_\-+/=]{10,}(\.[A-Za-z0-9_\-+/=]*){0,2}" +
+            @"|(?<=\b[Bb]earer\s)[A-Za-z0-9_\-+/=.]{16,}" +
+            @"|(?<=""?(?:[Tt]oken|[Aa]uth[Tt]oken|[Cc]ode|[Pp]layer[Tt]oken|access_token|refresh_token)""?\s*[:=]\s*""?)[A-Za-z0-9_\-+/=.]{16,}",
+            System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        internal static string RedactSecrets(string line)
+            => string.IsNullOrEmpty(line) ? line : SecretPattern.Replace(line, "[redacted]");
 
         public static string LogCrash(Exception ex, string source, bool isFatal = true)
         {
