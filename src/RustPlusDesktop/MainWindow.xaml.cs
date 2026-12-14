@@ -868,6 +868,7 @@ public partial class MainWindow : WpfUi.FluentWindow
                 ShowInfoSnackbar("Rust+ Companion Connected", $"Linked Steam ID: {TrackingService.SteamId64}", WpfUi.ControlAppearance.Success);
             }
             _ = StartTutorialOnboardingIfReadyAsync();
+            _ = ReconnectAfterSignInAsync();
         }));
         _pairing.Failed += (_, msg) => Dispatcher.BeginInvoke(new Action(() =>
         {

@@ -125,6 +125,19 @@ public partial class MainWindow
         }
     }
 
+    // A sign-in from the re-pair notification or the listener menu wrote a new login but left the server on
+    // "Sign in again": only the button in the connection panel reconnected afterwards, so users signed in twice.
+    private async Task ReconnectAfterSignInAsync()
+    {
+        if (_vm.Selected is not { ConnectionFailure: ConnectionFailureKind.SignInRequired } profile
+            || _connectionActionPending || _connectionAttemptsActive > 0 || _isReconnecting) return;
+        AppendLog("[connection] New Rust+ login, connecting again.");
+        _connectionActionPending = true;
+        try { await RunConnectionAttemptsAsync(profile.WantsFullConnection, silent: false); }
+        catch (Exception error) { AppendLog("[connection] Reconnect after sign-in failed: " + error.Message); }
+        finally { _connectionActionPending = false; }
+    }
+
     private async void BtnConnectionRecovery_Click(object sender, RoutedEventArgs e)
     {
         if (_vm.Selected is not { } profile || _connectionActionPending || _connectionAttemptsActive > 0) return;
