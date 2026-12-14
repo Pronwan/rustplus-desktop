@@ -319,10 +319,11 @@ namespace RustPlusDesk.Services.Devices
         public static async Task<Status> StatusAsync(string commandId)
             => ParseStatus(await CloudApiClient.CallApiAsync($"sync/device-relay/{Uri.EscapeDataString(commandId)}", HttpMethod.Get));
 
-        public static async Task<IReadOnlyList<Pending>> PendingAsync(string serverKey)
+        public static async Task<IReadOnlyList<Pending>> PendingAsync(string serverKey, bool inClan = false)
             => ParsePending(await CloudApiClient.CallApiAsync("sync/device-relay/pending", HttpMethod.Get, null, null,
-                // can_say: this app says what the player sends from the web chat.
-                new Dictionary<string, string> { ["server_key"] = serverKey, ["can_say"] = "1" }));
+                // can_say: this app says what the player sends from the web chat; in_clan: the web
+                // has no other way to know there is a clan chat to offer.
+                new Dictionary<string, string> { ["server_key"] = serverKey, ["can_say"] = "1", ["in_clan"] = inClan ? "1" : "0" }));
 
         public static async Task<bool> ClaimAsync(string commandId)
         {

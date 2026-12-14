@@ -238,13 +238,13 @@
                                     <!-- Summary Lead Box -->
                                     <Border Background="{DynamicResource AccentTintBrush}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
                                         <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="{DynamicResource TextPrimary}">
-                                            While this app is running, the web dashboard can read and write team chat and switch your devices again. Cloud raid and oil rig alarms keep arriving more reliably.
+                                            While this app is running, the web dashboard can read and write team and clan chat and switch your devices again. Cloud raid and oil rig alarms keep arriving more reliably.
                                         </TextBlock>
                                     </Border>
 
                                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
-                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Team Chat on the Web:</Run>
-                                        The dashboard's team chat shows what this app hears, and messages you send there are posted in game by this app, in your name.
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Team &amp; Clan Chat on the Web:</Run>
+                                        The dashboard's team and clan chat show what this app hears, and messages you send there are posted in game by this app, in your name.
                                     </TextBlock>
                                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
                                         <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Dashboard Switches:</Run>

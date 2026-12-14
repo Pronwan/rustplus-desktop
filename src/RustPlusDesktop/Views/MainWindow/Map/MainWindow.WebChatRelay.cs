@@ -21,13 +21,13 @@ namespace RustPlusDesk.Views;
 public partial class MainWindow
 {
     private readonly object _webChatLock = new();
-    private readonly List<(string ServerKey, WebChatRelay.Line Line)> _webChatQueue = new();
+    private readonly List<(string ServerKey, string Channel, WebChatRelay.Line Line)> _webChatQueue = new();
     private Timer? _webChatFlushTimer;
     private int _webChatFlushing;
     private string? _webChatLastError;
 
-    /// <summary>A team chat line this app heard for the first time: report it to the web chat.</summary>
-    private void QueueTeamChatForWeb(TeamChatMessage m, DateTime utc)
+    /// <summary>A team or clan chat line this app heard for the first time: report it to the web chat.</summary>
+    private void QueueTeamChatForWeb(TeamChatMessage m, DateTime utc, bool clan = false)
     {
         var profile = _vm?.Selected;
         if (profile is not { IsConnected: true, IsFakeSandbox: false }) return;
@@ -40,7 +40,7 @@ public partial class MainWindow
         {
             // A burst (the history on connect) is sent together; a backlog nobody can take is
             // dropped from the old end rather than grown without bound.
-            _webChatQueue.Add((profile.ServerKey, line.Value));
+            _webChatQueue.Add((profile.ServerKey, WebChatRelay.ChannelName(clan), line.Value));
             if (_webChatQueue.Count > WebChatRelay.MaxQueued) _webChatQueue.RemoveRange(0, _webChatQueue.Count - WebChatRelay.MaxQueued);
             _webChatFlushTimer ??= new Timer(_ => _ = FlushTeamChatForWebAsync(), null, Timeout.Infinite, Timeout.Infinite);
             _webChatFlushTimer.Change(WebChatRelay.FlushDelay, Timeout.InfiniteTimeSpan);
@@ -54,12 +54,12 @@ public partial class MainWindow
         {
             while (true)
             {
-                List<(string ServerKey, WebChatRelay.Line Line)> batch;
+                List<(string ServerKey, string Channel, WebChatRelay.Line Line)> batch;
                 lock (_webChatLock)
                 {
                     if (_webChatQueue.Count == 0) return;
-                    var key = _webChatQueue[0].ServerKey;
-                    batch = _webChatQueue.Where(q => q.ServerKey == key).Take(WebChatRelay.MaxBatch).ToList();
+                    var (key, channel, _) = _webChatQueue[0];
+                    batch = _webChatQueue.Where(q => q.ServerKey == key && q.Channel == channel).Take(WebChatRelay.MaxBatch).ToList();
                 }
 
                 var roster = await Dispatcher.InvokeAsync(() => TeamMembers
@@ -69,7 +69,7 @@ public partial class MainWindow
                 await CloudApiClient.CallApiAsync("sync/team-chat", HttpMethod.Post, null, new
                 {
                     server_key = batch[0].ServerKey,
-                    channel = "team",
+                    channel = batch[0].Channel,
                     team_steam_ids = roster,
                     messages = batch.Select(b => new
                     {
@@ -122,8 +122,12 @@ public partial class MainWindow
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(6));
-            await ((RustPlusClientReal)_rust).SendTeamMessageAsync(command.Message!, cts.Token);
-            AppendLog($"[WebChat] Sent from the web: {command.Message}");
+            var real = (RustPlusClientReal)_rust;
+            if (command.Channel == "clan")
+                await real.SendClanMessageAsync(command.Message!, cts.Token);
+            else
+                await real.SendTeamMessageAsync(command.Message!, cts.Token);
+            AppendLog($"[WebChat] Sent from the web ({command.Channel ?? "team"}): {command.Message}");
             await CompleteRelayAsync(command.Id, true, null);
         }
         catch (Exception ex)

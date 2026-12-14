@@ -35,7 +35,8 @@ public class WebChatRelayTests
 
         Assert.AreEqual("not_yours", WebChatRelay.RefuseToSay(mine with { RequesterSteamId = "76561190000000002" }, Me));
         Assert.AreEqual("not_yours", WebChatRelay.RefuseToSay(mine, 0));
-        Assert.AreEqual("unsupported_channel", WebChatRelay.RefuseToSay(mine with { Channel = "clan" }, Me));
+        Assert.AreEqual("unsupported_channel", WebChatRelay.RefuseToSay(mine with { Channel = "global" }, Me));
+        Assert.IsNull(WebChatRelay.RefuseToSay(mine with { Channel = "clan" }, Me));
         Assert.AreEqual("invalid_request", WebChatRelay.RefuseToSay(mine with { Message = " " }, Me));
         Assert.AreEqual("invalid_request", WebChatRelay.RefuseToSay(mine with { Message = new string('x', 129) }, Me));
         Assert.AreEqual("invalid_request", WebChatRelay.RefuseToSay(mine with { Action = "switch" }, Me));

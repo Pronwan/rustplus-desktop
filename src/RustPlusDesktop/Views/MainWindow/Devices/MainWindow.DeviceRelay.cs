@@ -224,7 +224,7 @@ public partial class MainWindow
             if (!CanCarryOutRelays(profile)) return;
             if (!urgent && !HasRelayTeammates(profile!) && (++_deviceRelayTick % 3) != 0) return;
 
-            var pending = await DeviceRelayApi.PendingAsync(profile!.ServerKey);
+            var pending = await DeviceRelayApi.PendingAsync(profile!.ServerKey, HasClanInfo);
             _deviceRelayLastError = null;
 
             foreach (var command in pending)

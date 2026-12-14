@@ -18,6 +18,9 @@ namespace RustPlusDesk.Services.Devices
         /// <summary>Lines kept while the platform cannot be reached.</summary>
         public const int MaxQueued = 300;
 
+        /// <summary>The platform's name for a chat channel.</summary>
+        public static string ChannelName(bool clan) => clan ? "clan" : "team";
+
         /// <summary>The longest line Rust+ team chat takes; the web refuses longer ones too.</summary>
         public const int MaxSayLength = 128;
 
@@ -44,7 +47,7 @@ namespace RustPlusDesk.Services.Devices
         {
             if (!command.IsSay) return "invalid_request";
             if (mySteamId == 0 || command.RequesterSteamId != mySteamId.ToString()) return "not_yours";
-            if (command.Channel is not (null or "team")) return "unsupported_channel";
+            if (command.Channel is not (null or "team" or "clan")) return "unsupported_channel";
             if (string.IsNullOrWhiteSpace(command.Message) || command.Message!.Length > MaxSayLength) return "invalid_request";
             return null;
         }
