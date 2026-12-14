@@ -898,6 +898,9 @@ public partial class MainWindow
             }
         }
 
+        // The web chat reads what this app hears while the cloud cannot connect.
+        if (channel == ChatChannel.Team) QueueTeamChatForWeb(m, mUtc);
+
         if (isCommand)
         {
             if (!isHistorical && _rust is RustPlusClientReal)

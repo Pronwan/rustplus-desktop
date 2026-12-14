@@ -285,9 +285,12 @@ namespace RustPlusDesk.Services.Devices
             public bool IsFinal => State is "completed" or "failed" or "expired" or "suppressed";
         }
 
-        public readonly record struct Pending(string Id, uint EntityId, bool TurnOn, string RequesterSteamId, string? RequesterName, string Action = "switch", string? Source = null)
+        public readonly record struct Pending(string Id, uint EntityId, bool TurnOn, string RequesterSteamId, string? RequesterName, string Action = "switch", string? Source = null, string? Message = null, string? Channel = null)
         {
             public bool IsUpkeep => Action == "upkeep";
+
+            /// <summary>A line the player sent from the web chat, for this app to say in game.</summary>
+            public bool IsSay => Action == "say";
 
             /// <summary>
             /// The player's own smart-home platform (Alexa, Google Home, Home Assistant) switching
@@ -318,7 +321,8 @@ namespace RustPlusDesk.Services.Devices
 
         public static async Task<IReadOnlyList<Pending>> PendingAsync(string serverKey)
             => ParsePending(await CloudApiClient.CallApiAsync("sync/device-relay/pending", HttpMethod.Get, null, null,
-                new Dictionary<string, string> { ["server_key"] = serverKey }));
+                // can_say: this app says what the player sends from the web chat.
+                new Dictionary<string, string> { ["server_key"] = serverKey, ["can_say"] = "1" }));
 
         public static async Task<bool> ClaimAsync(string commandId)
         {
@@ -365,10 +369,16 @@ namespace RustPlusDesk.Services.Devices
             {
                 var id = ReadId(item, "id");
                 if (id is null) continue;
-                if (!item.TryGetProperty("entity_id", out var eid) || !eid.TryGetUInt32(out var entityId) || entityId == 0) continue;
-
                 var action = Str(item, "action") ?? "switch";
-                if (action is not ("switch" or "upkeep")) continue; // something a newer platform added
+                if (action is not ("switch" or "upkeep" or "say")) continue; // something a newer platform added
+                if (action == "say")
+                {
+                    result.Add(new Pending(id, 0, false, Str(item, "requester_steam_id") ?? "", Str(item, "requester_name"), action,
+                        Str(item, "source"), Str(item, "message"), Str(item, "channel")));
+                    continue;
+                }
+
+                if (!item.TryGetProperty("entity_id", out var eid) || !eid.TryGetUInt32(out var entityId) || entityId == 0) continue;
                 bool turnOn = false;
                 if (action == "switch")
                 {
