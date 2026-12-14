@@ -50,7 +50,7 @@
                                     <TextBlock Text="EXPERIMENTAL • TIME LIMITED" FontSize="10" FontWeight="Bold" Foreground="#F59E0B" VerticalAlignment="Center"/>
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Allows RustPlus Desktop Cloud daemons to monitor your active Rust server(s) 24/7 when this desktop app is closed."
+                            <TextBlock Text="Lets the RustPlus Desktop cloud receive raid alarms and oil rig notifications for your Rust server(s) while this desktop app is closed."
                                        TextWrapping="Wrap" FontSize="12.5" LineHeight="18" Foreground="#94A3B8"/>
                             <TextBlock Text="⚠️ Note: Cloud 24/7 is an experimental and time-limited feature that may be modified or removed at any time."
                                        TextWrapping="Wrap" FontSize="{DynamicResource TypeCaption}" FontWeight="Medium" Foreground="#F59E0B" Margin="0,4,0,0"/>

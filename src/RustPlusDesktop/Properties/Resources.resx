@@ -8282,7 +8282,7 @@ The answer itself was unaffected. If the model name is the problem, change it un
     <value>Cloud 24/7</value>
   </data>
   <data name="Cloud247SubHeader" xml:space="preserve">
-    <value>Keep your servers watched while this app is closed. Alarms, team chat and smart devices carry on without you.</value>
+    <value>Raid alarms and oil rig notifications keep reaching you while this app is closed. Facepunch no longer accepts cloud connections to game servers, so device control from Alexa, Google Home, Home Assistant and Discord needs this app running and connected to the server.</value>
   </data>
   <data name="Cloud247Empty" xml:space="preserve">
     <value>No paired servers yet. Pair a server in game and it will appear here.</value>
@@ -8315,7 +8315,7 @@ The answer itself was unaffected. If the model name is the problem, change it un
     <value>{0} of {1} live connections in use.</value>
   </data>
   <data name="Cloud247PlanHint" xml:space="preserve">
-    <value>Covered servers always send alarms. A live connection adds the map, team chat and device control, and moves to whichever server you are playing on.</value>
+    <value>Covered servers send raid alarms and oil rig notifications. Device control from Alexa, Google Home, Home Assistant and Discord is carried out by this app while it is running and connected to the server.</value>
   </data>
   <data name="Cloud247AtLimit" xml:space="preserve">
     <value>Every live connection is in use. Other covered servers still send alarms, and one will take a live slot automatically when you play on it.</value>
@@ -8333,10 +8333,10 @@ The answer itself was unaffected. If the model name is the problem, change it un
     <value>Your Rust+ login for the cloud expired on {0}. Log in to Rust+ again in this app so the cloud can keep connecting to your servers.</value>
   </data>
   <data name="Cloud247OwnerDesktop" xml:space="preserve">
-    <value>This app is connected, the cloud is standing by</value>
+    <value>This app is connected and carries out device commands</value>
   </data>
   <data name="Cloud247OwnerCloud" xml:space="preserve">
-    <value>The cloud is watching this server</value>
+    <value>Alarms are on. Device commands need this app running</value>
   </data>
   <data name="Cloud247Dormant" xml:space="preserve">
     <value>Alarms only, until you play on it</value>
