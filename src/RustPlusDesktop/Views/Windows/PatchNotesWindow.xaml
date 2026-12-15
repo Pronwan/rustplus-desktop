@@ -214,9 +214,9 @@
                         <StackPanel x:Name="PatchNotesContent">
 
                             <!-- ============================================== -->
-                            <!-- v12.1.3 HOTFIX -->
+                            <!-- v12.1.4 HOTFIX -->
                             <!-- ============================================== -->
-                            <Border x:Name="Card_v12_1_3"
+                            <Border x:Name="Card_v12_1_4"
                                     Background="{DynamicResource SurfaceAlt}"
                                     BorderBrush="{DynamicResource Accent}"
                                     BorderThickness="1.5"
@@ -230,8 +230,49 @@
                                             <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,10,0">
                                                 <TextBlock Text="LATEST RELEASE" FontSize="{DynamicResource TypeCaption}" FontWeight="Bold" Foreground="White"/>
                                             </Border>
-                                            <TextBlock Text="v12.1.3 | Team Notices &amp; Using the App Without Rust+"
+                                            <TextBlock Text="v12.1.4 | Fewer Rust+ Requests &amp; No More Reconnect Loop"
                                                        FontWeight="Bold" FontSize="18" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Summary Lead Box -->
+                                    <Border Background="{DynamicResource AccentTintBrush}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                                        <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="{DynamicResource TextPrimary}">
+                                            The app now asks Rust+ for far less, and it no longer reconnects over and over when Facepunch stops answering.
+                                        </TextBlock>
+                                    </Border>
+
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; No Reconnect Loop:</Run>
+                                        When the server stops answering, the app keeps its connection open and asks less often instead of reconnecting every 90 seconds. Connecting again to the same server keeps the map and its zoom.
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Fewer Requests:</Run>
+                                        Team, clan, server info and game time are asked for less often. Team changes such as deaths and players coming online still show at once, and shop requests are switched off for now.
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Locked Logins:</Run>
+                                        If Facepunch reports your login as locked, the app waits 30 minutes before it tries again on its own.
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ============================================== -->
+                            <!-- v12.1.3 HOTFIX -->
+                            <!-- ============================================== -->
+                            <Border x:Name="Card_v12_1_3"
+                                    Background="{DynamicResource SurfaceAlt}"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="16"
+                                    Margin="0,0,0,16">
+                                <StackPanel>
+                                    <!-- Header Banner -->
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="v12.1.3 | Team Notices &amp; Using the App Without Rust+"
+                                                       FontWeight="Bold" FontSize="18" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                         </StackPanel>
                                     </Grid>
 

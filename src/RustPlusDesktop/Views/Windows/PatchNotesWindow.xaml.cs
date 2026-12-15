@@ -44,7 +44,8 @@ namespace RustPlusDesk.Views
             _allVersions.Clear();
             _allVersions.AddRange(new[]
             {
-                new PatchVersionNavModel { Version = "v12.1.3", Title = "Team Notices & Using the App Without Rust+", Category = "Hotfix", IsLatest = true, TargetCardName = "Card_v12_1_3" },
+                new PatchVersionNavModel { Version = "v12.1.4", Title = "Fewer Rust+ Requests & No More Reconnect Loop", Category = "Hotfix", IsLatest = true, TargetCardName = "Card_v12_1_4" },
+                new PatchVersionNavModel { Version = "v12.1.3", Title = "Team Notices & Using the App Without Rust+", Category = "Hotfix", TargetCardName = "Card_v12_1_3" },
                 new PatchVersionNavModel { Version = "v12.1.2", Title = "Web Team Chat & Dashboard Switches Through the App", Category = "Hotfix", TargetCardName = "Card_v12_1_2" },
                 new PatchVersionNavModel { Version = "v12.1.1", Title = "Device Control Through the App & Teammates' Devices", Category = "Hotfix", TargetCardName = "Card_v12_1_1" },
                 new PatchVersionNavModel { Version = "v12.1.0", Title = "A Scanned World That Stays: Base Outlines, Boats & LiDAR Overlay", Category = "Update", TargetCardName = "Card_v12_1_0" },
