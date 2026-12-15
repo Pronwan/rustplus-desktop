@@ -497,7 +497,7 @@ public partial class MainWindow
         }
     }
 
-    // Server info (players, queue) every 30 s and the clock every 70 s, as Facepunch's web app asks: the clock runs on
+    // Server info (players, queue) every 30 s and the clock every 70 s: the clock runs on
     // locally in between at the speed it learned (ServerClock). The map's marker poll (every 3 s) is the quick
     // dead-connection check; this loop is the one for a devices-only connection, which has no marker poll, so two
     // failures in a row (about a minute) already count as dead.
@@ -844,7 +844,7 @@ public partial class MainWindow
             }
             await InitializeDevicesAsync(connectingProfile, reuseConnection: alreadySoftConnected);
             CheckConnection();
-            await LoadMapAsync();
+            await LoadMapAsync(keepShownMap: true);
             CheckConnection();
             if (!HasMapImage) throw new InvalidOperationException("The server did not provide a map. Try connecting again.");
             if (!_showingInitialTeamPositions) ShowInitialTeamPositions();
@@ -940,8 +940,9 @@ public partial class MainWindow
 
             _statusCts?.Cancel();
             _statusCts = new CancellationTokenSource();
+            // The loop alone polls status: the old 30 s _statusTimer beside it doubled GetInfo and asked
+            // the clock every 30 s instead of every 70 s.
             _ = PollServerStatusLoopAsync(_statusCts.Token);
-            _statusTimer.Start();
 
             StartTeamPolling();
             StartDynPolling();

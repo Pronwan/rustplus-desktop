@@ -26,7 +26,7 @@ public sealed class ServerIdBackfillTests
             data = JsonSerializer.Serialize(new { id = p.id, ip = p.ip, port = p.port, playerId = p.playerId, playerToken = "123", type = "server" }),
         }));
 
-    // syncData nests the web app's state as a JSON string, player ids as JS Long halves.
+    // syncData nests its state as a JSON string, player ids as JS Long halves.
     private static string SyncData(params (Guid id, string name, long low, long high)[] servers) =>
         JsonSerializer.Serialize(new
         {
@@ -62,7 +62,7 @@ public sealed class ServerIdBackfillTests
     [TestMethod]
     public void ParseSyncData_JoinsJsLongPlayerId()
     {
-        // 76561199163758692 = (17825793 << 32) + 1203492964, as app.playrust.com stores it.
+        // 76561199163758692 = (17825793 << 32) + 1203492964, as syncData stores it.
         var c = ServerIdBackfill.ParseSyncData(SyncData((Renegade, "EU RENEGADE", 1203492964, 17825793))).Single();
 
         Assert.AreEqual(Renegade, c.ServerId);

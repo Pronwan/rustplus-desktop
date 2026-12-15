@@ -144,8 +144,18 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
             if (_consecutiveTimeouts >= 5)
             {
                 _consecutiveTimeouts = 0;
-                _log?.Invoke("[connection] Triggering ConnectionLost due to 5 consecutive timeouts/cancellations.");
-                ConnectionLost?.Invoke();
+                // Unanswered requests alone do not end a connection: a new socket
+                // gets the same silence, and every reconnect reloaded the whole server. Only a socket
+                // that is gone is treated as lost.
+                if (!IsSocketOpen)
+                {
+                    _log?.Invoke("[connection] 5 requests failed and the socket is closed; treating the connection as lost.");
+                    ConnectionLost?.Invoke();
+                }
+                else
+                {
+                    _log?.Invoke("[connection] 5 requests unanswered; the socket is still open, so the connection is kept.");
+                }
             }
         }
     }
@@ -949,6 +959,12 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         return null;
     }
     private readonly object _hookLock = new();
+    /// <summary>Whether the companion socket is open. A closed one is a lost connection; a silent one is not.</summary>
+    public bool IsSocketOpen => _api?.IsConnected == true;
+
+    /// <summary>When the server last answered a request on this connection (UTC).</summary>
+    public DateTime LastResponseAtUtc { get; private set; }
+
     private void Api_OnDisconnected(object? sender, EventArgs e)
     {
         _log?.Invoke("[Core] Wrapper fired Disconnected event! Server kicked the socket.");
@@ -1059,6 +1075,7 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         // ---- GENERISCHER RESPONSE-HANDLER: EntityInfo → Storage/Container herausparsen ----
         _api.ResponseReceived += (_, respObj) =>
         {
+            LastResponseAtUtc = DateTime.UtcNow;
             try
             {
                 var root = UnpackAnyRecursive(respObj!) ?? (object)respObj!;
@@ -3765,8 +3782,8 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         double? GameHours = null, double? Sunrise = null, double? Sunset = null,
         double? DayLengthMinutes = null, double? TimeScale = null);
 
-    /// <param name="includeTime">False for server info only (players, queue): the clock is asked for less often,
-    /// as the official web app does, and runs on locally in between.</param>
+    /// <param name="includeTime">False for server info only (players, queue): the clock is asked for less often
+    /// and runs on locally in between.</param>
     public async Task<ServerStatus?> GetServerStatusAsync(CancellationToken ct = default, bool includeTime = true)
     {
         if (_api is null) throw new InvalidOperationException("Nicht verbunden.");
@@ -3973,8 +3990,8 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
 
                     // viele mögliche Namen – wir nehmen den ersten Treffer
                     players = ReadIntCI(data, "Players", "PlayerCount", "Population", "Online", "CurrentPlayers") ?? players;
-                    maxPlayers = ReadIntCI(data, "MaxPlayers", "MaxPopulation", "Slots", "Max") ?? maxPlayers;
-                    queue = ReadIntCI(data, "Queue", "Queued", "QueuedPlayers", "QueuePlayers") ?? queue;
+                    maxPlayers = ReadIntCI(data, "MaxPlayerCount", "MaxPlayers", "MaxPopulation", "Slots", "Max") ?? maxPlayers;
+                    queue = ReadIntCI(data, "QueuedPlayerCount", "Queue", "Queued", "QueuedPlayers", "QueuePlayers") ?? queue;
                     //L($"info(A): players={players} max={maxPlayers} queue={queue}");
                 }
             }
@@ -4561,21 +4578,31 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         ConnectionFailureKind routeFailure = ConnectionFailureKind.Unavailable;
         async Task<(bool ok, string? err, bool isDenied)> TryAsync(RustPlusConnection connection, string route)
         {
-            _api = new RustPlus(connection);
-
             bool connectDenied = false;
 
-            // optionales ConnectAsync aufrufen, falls vorhanden
+            // Each try may take 5 s to open, and a socket that did not open is
+            // tried three times (1 s, then 2 s apart). A rejected login or player token is not retried.
             try
             {
-                var mConnect = _api.GetType().GetMethod("ConnectAsync", new[] { typeof(CancellationToken) })
-                             ?? _api.GetType().GetMethod("ConnectAsync", Type.EmptyTypes);
-                if (mConnect != null)
+                for (int attempt = 1; ; attempt++)
                 {
-                    var res = mConnect.GetParameters().Length == 1
-                        ? mConnect.Invoke(_api, new object[] { ct })
-                        : mConnect.Invoke(_api, Array.Empty<object>());
-                    if (res is Task t) await t;
+                    var api = new RustPlus(connection, RustPlusProtocol.SocketOptions());
+                    _api = api;
+                    HookSocketErrors(api);
+                    try
+                    {
+                        using var connectCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                        connectCts.CancelAfter(RustPlusProtocol.ConnectTimeout);
+                        await api.ConnectAsync(connectCts.Token);
+                        break;
+                    }
+                    catch (Exception ex) when (!ct.IsCancellationRequested && attempt < RustPlusProtocol.ConnectAttempts
+                        && !RustPlusConnectionException.IsLoginRejection(ex) && !IsAccessDeniedError(ex))
+                    {
+                        _log($"[connect] The socket did not open ({ex.Message}); try {attempt + 1}/{RustPlusProtocol.ConnectAttempts} in {attempt}s.");
+                        try { api.Dispose(); } catch { }
+                        await Task.Delay(TimeSpan.FromSeconds(attempt), ct);
+                    }
                 }
             }
             catch (Exception ex)
@@ -4633,11 +4660,13 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         {
             ServerId = serverId,
             AuthToken = authToken,
+            ProtocolVersion = await RustPlusProtocol.GetVersionAsync(TimeSpan.FromSeconds(3), ct),
         };
         ct.ThrowIfCancellationRequested();
         var (ok, err, denied) = await TryAsync(connection, "via companion socket");
         if (ok)
         {
+            LastResponseAtUtc = DateTime.UtcNow;
             _connectionCurrent = connection;
             // Through the companion socket every server has the same host name (companion-socket): its server id tells
             // them apart. (Camera poses and scans are filed under this key.)
@@ -4692,6 +4721,31 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         if (message.Contains("Invalid Player Token", StringComparison.OrdinalIgnoreCase)) return true;
         return false;
     }
+
+    /// <summary>
+    /// Logs what the socket reports and nothing else surfaces: a message it could not read or decode,
+    /// or a broken connection. Without this a reply that failed to decode looked like a request that
+    /// was never answered. The same message is logged at most once a minute.
+    /// </summary>
+    private void HookSocketErrors(RustPlus api)
+    {
+        api.ErrorOccurred += (_, ex) =>
+        {
+            var text = $"{ex.GetType().Name}: {ex.Message}";
+            var now = DateTime.UtcNow;
+            lock (_socketErrorLock)
+            {
+                if (text == _lastSocketError && now - _lastSocketErrorAt < TimeSpan.FromMinutes(1)) return;
+                _lastSocketError = text;
+                _lastSocketErrorAt = now;
+            }
+            _log?.Invoke("[socket] " + text);
+        };
+    }
+
+    private readonly object _socketErrorLock = new();
+    private string? _lastSocketError;
+    private DateTime _lastSocketErrorAt;
 
     public async Task DisconnectAsync()
     {

@@ -501,7 +501,7 @@ namespace RustPlusDesk.Views
             bool offlineOnly = IsOfflineOnlyProfile(profile);
 
             // Local first: an existing parse, the saved map and the Rust install's maps folder. The server's level file
-            // (the one the web companion's HD camera loads; byte for byte the map Rust saves locally, under another
+            // (byte for byte the map Rust saves locally, under another
             // name) is only downloaded when none of those matches this wipe. It still has to match the monuments.
             var result = await Map3DLocalBuildService.PrepareAsync(
                 profile, texture, profile.RustMapsMapId, references, effectiveWorldSize,

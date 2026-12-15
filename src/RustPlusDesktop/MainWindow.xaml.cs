@@ -8190,6 +8190,8 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
             if (result.ExpiresAtUtc.HasValue) details.AppendLine($"Expires: {result.ExpiresAtUtc.Value.ToLocalTime():g}");
 
             AppendLog($"[auth-check] {statusTitle} - {result.Message}");
+            if (result.Status == RustPlusTokenStatus.Valid) RustPlusLoginLock.Clear();
+            else RustPlusLoginLock.Observe(result.Message);
 
             MessageBox.Show(details.ToString(), statusTitle, MessageBoxButton.OK, icon);
         }

@@ -219,6 +219,7 @@ namespace RustPlusDesk.Services.Cloud
             catch (Exception ex)
             {
                 log($"Facepunch did not accept the cloud's alarm device from this PC either: {ex.Message}");
+                RustPlusLoginLock.Observe(ex.Message);
                 return Outcome.Refused;
             }
 

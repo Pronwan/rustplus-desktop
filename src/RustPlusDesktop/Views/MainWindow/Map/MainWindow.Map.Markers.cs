@@ -56,6 +56,8 @@ public partial class MainWindow
     private DateTime? _vendorDespawnTime;
     private bool _vendorMidEvent;
     private int _pollFailCount = 0;
+    private static readonly TimeSpan DynPollInterval = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan StaleSocketLimit = TimeSpan.FromMinutes(5);
 
     private class HeliCrashSite
     {
@@ -424,7 +426,12 @@ public partial class MainWindow
         await LoadMapAsync();
     }
 
-    private async Task LoadMapAsync(bool cacheOnly = false)
+    /// <summary>What the shown map was drawn from, so a connect can leave the same map (and its zoom) alone.</summary>
+    private string? _shownMapSignature;
+
+    /// <param name="keepShownMap">Leave the map alone when the same one is already shown: a connect or
+    /// reconnect to the server on screen otherwise redrew it and replayed the zoom animation.</param>
+    private async Task LoadMapAsync(bool cacheOnly = false, bool keepShownMap = false)
     {
         if (_rust is not RustPlusClientReal real) return;
 
@@ -658,9 +665,17 @@ public partial class MainWindow
             }
         }
 
+        string signature = $"{cacheKey}|{map.WorldSize}|{map.PixelWidth}x{map.PixelHeight}|{_isGeneratedMapActive}|{map.WipeTime:O}";
+        if (keepShownMap && _vm?.HasMapImage == true && signature == _shownMapSignature)
+        {
+            AppendLog("[map] The same map is already shown; keeping it and its zoom.");
+            return;
+        }
+
         await Dispatcher.InvokeAsync(() =>
         {
             if (!IsCurrentSelection()) return;
+            _shownMapSignature = signature;
             _worldSizeS = map.WorldSize;
 
             double wDip = map.Bitmap.PixelWidth * (96.0 / map.Bitmap.DpiX);
@@ -783,9 +798,9 @@ public partial class MainWindow
     private void StartDynPolling()
     {
         _dynTimer?.Stop();
-        // Every 3 s, as Facepunch's web app polls its map. The markers carry the team's positions, which the AFK
+        // Every 3 s. The markers carry the team's positions, which the AFK
         // check, the player tracker and the device automation read too (the team poll only runs every 30 s).
-        _dynTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _dynTimer = new DispatcherTimer { Interval = DynPollInterval };
         _dynTimer.Tick += async (_, __) => await PollDynMarkersOnceAsync();
         _firstPollDyn = true; // Suppress announcements on the very first poll of a new connection
         _dynTimer.Start();
@@ -1171,6 +1186,11 @@ public partial class MainWindow
 
             _firstMarkerPollDone = true;
             _pollFailCount = 0; // Connection is healthy
+            if (_dynTimer != null && _dynTimer.Interval != DynPollInterval)
+            {
+                _dynTimer.Interval = DynPollInterval;
+                AppendLog("[map-poll] The server answers again; map markers every 3 s.");
+            }
             OnApiPollSuccess();
 
             _ = Dispatcher.InvokeAsync(() => RefreshAllOverlayScales(), DispatcherPriority.Loaded);
@@ -1183,14 +1203,29 @@ public partial class MainWindow
         {
             _pollFailCount++;
             OnApiPollTimeout();
-            // After 5 consecutive failures the WebSocket is likely dead. It is handled as a lost
-            // connection, so it gets the same retries: a single reconnect here gave up after three
-            // quick tries and left the app offline while the server was down.
-            if (_pollFailCount >= 5 && _vm?.Selected != null)
+            // Only a socket that is gone is a lost connection: unanswered polls
+            // on an open socket slow the poll down instead (3 s up to 30 s). Reconnecting reloaded the
+            // whole server every 90 s while Facepunch answered nothing. A socket that has been silent
+            // for 5 minutes is replaced once in a while, in case it died without closing.
+            bool socketGone = !real.IsSocketOpen;
+            bool silentTooLong = DateTime.UtcNow - real.LastResponseAtUtc > StaleSocketLimit;
+            if ((socketGone || (silentTooLong && _pollFailCount >= 5)) && _vm?.Selected != null)
             {
                 _pollFailCount = 0;
-                AppendLog("[AutoReconnect] Connection lost — reconnecting...");
+                AppendLog(socketGone
+                    ? "[AutoReconnect] The socket closed — reconnecting..."
+                    : "[AutoReconnect] No answer for 5 minutes — opening a new socket...");
                 OnConnectionLost();
+            }
+            else if (_pollFailCount >= 2 && _dynTimer != null)
+            {
+                var next = TimeSpan.FromSeconds(Math.Min(30, 3 << Math.Min(_pollFailCount - 1, 4)));
+                if (next != _dynTimer.Interval)
+                {
+                    if (_dynTimer.Interval == DynPollInterval)
+                        AppendLog("[map-poll] The server is not answering; polling map markers less often.");
+                    _dynTimer.Interval = next;
+                }
             }
         }
         finally

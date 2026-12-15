@@ -21,9 +21,9 @@ namespace RustPlusDesk.Services;
 /// <item><c>/api/history/read</c> — recent notifications with their full push payload, including
 /// <c>ip</c>, <c>port</c> and <c>id</c>. An exact address match, so it is trusted as is. It only
 /// reaches back a handful of entries.</item>
-/// <item><c>/api/syncData</c> — the server list app.playrust.com saved for this account. It has
+/// <item><c>/api/syncData</c> — the server list saved for this account. It has
 /// names but no address, so a name match is only taken once the companion socket accepts our player
-/// token for that id. It is the web app's own state: read here, never written.</item>
+/// token for that id. It is read here, never written.</item>
 /// </list>
 /// Servers neither knows keep connecting directly until a push from them (or a re-pair) brings the id.
 /// The push payloads carry player tokens, so nothing read here is ever logged.
@@ -73,7 +73,7 @@ public static class ServerIdBackfill
             }
             profile.ServerId = id.ToString("D");
             filled++;
-            log($"[server-id] '{profile.Name}' ← web app server list (verified).");
+            log($"[server-id] '{profile.Name}' ← account server list (verified).");
         }
 
         return filled;
@@ -156,7 +156,7 @@ public static class ServerIdBackfill
         return result;
     }
 
-    // The web app stores 64-bit ids as { low, high } 32-bit halves, each possibly negative.
+    // 64-bit ids are stored as { low, high } 32-bit halves, each possibly negative.
     private static string? SteamIdOf(JsonElement server)
     {
         if (!server.TryGetProperty("playerId", out var pid)) return null;
@@ -214,7 +214,8 @@ public static class ServerIdBackfill
             {
                 ServerId = serverId,
                 AuthToken = authToken,
-            });
+                ProtocolVersion = RustPlusProtocol.Version,
+            }, RustPlusProtocol.SocketOptions());
             await api.ConnectAsync(cts.Token).ConfigureAwait(false);
             var info = await api.GetInfoAsync(cts.Token).ConfigureAwait(false);
             return info.IsSuccess;
