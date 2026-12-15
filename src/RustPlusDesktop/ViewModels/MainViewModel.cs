@@ -50,6 +50,92 @@ public class MainViewModel : INotifyPropertyChanged
             UnreadNotificationsCount = count;
         };
         UnreadNotificationsCount = NotificationCenterService.UnreadCount;
+
+        // The top banner steps aside while the sign-in overlay shows the same notice.
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ShowLoginOverlay)) OnPropertyChanged(nameof(ShowSiteNoticeBanner));
+        };
+        Services.Cloud.SiteNotice.Changed += NotifySiteNoticeChanged;
+        App.CultureChanged += NotifySiteNoticeChanged;
+    }
+
+    // ---- Site notice: the banner the team sets in the dashboard (same as the website's) ----
+
+    private static Services.Cloud.SiteNotice.Notice? Notice => Services.Cloud.SiteNotice.Current;
+
+    public bool HasSiteNotice => Notice != null;
+    public string SiteNoticeTitle => Notice?.Text.Title ?? "";
+    public string SiteNoticeBody => Notice?.Text.Body ?? "";
+    public bool HasSiteNoticeLink => Notice?.LinkUrl != null;
+    public string SiteNoticeLinkText
+    {
+        get
+        {
+            if (Notice is not { LinkUrl: { } url } n) return "";
+            if (!string.IsNullOrWhiteSpace(n.Text.Link)) return n.Text.Link;
+            return string.IsNullOrWhiteSpace(n.Copies["en"].Link) ? url : n.Copies["en"].Link;
+        }
+    }
+    public System.Windows.FlowDirection SiteNoticeFlowDirection =>
+        Notice != null && ReferenceEquals(Notice.Text, Notice.Copies.GetValueOrDefault("ar"))
+            ? System.Windows.FlowDirection.RightToLeft
+            : System.Windows.FlowDirection.LeftToRight;
+
+    /// <summary>Above the main window, until closed. The sign-in overlay always shows it.</summary>
+    public bool ShowSiteNoticeBanner =>
+        Notice != null && Notice.Id != TrackingService.DismissedSiteNoticeId && !ShowLoginOverlay;
+
+    private static SolidColorBrush Frozen(string hex)
+    {
+        var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
+        b.Freeze();
+        return b;
+    }
+
+    // The website's colours per level: background, border, title/icon.
+    private static readonly Dictionary<string, (Brush Bg, Brush Border, Brush Accent)> NoticeColors = new()
+    {
+        ["info"] = (Frozen("#082F49"), Frozen("#0EA5E9"), Frozen("#7DD3FC")),
+        ["warning"] = (Frozen("#451A03"), Frozen("#F59E0B"), Frozen("#FCD34D")),
+        ["critical"] = (Frozen("#450A0A"), Frozen("#EF4444"), Frozen("#FCA5A5")),
+    };
+
+    private (Brush Bg, Brush Border, Brush Accent) NoticeColor =>
+        NoticeColors.TryGetValue(Notice?.Level ?? "warning", out var c) ? c : NoticeColors["warning"];
+
+    public Brush SiteNoticeBackground => NoticeColor.Bg;
+    public Brush SiteNoticeBorderBrush => NoticeColor.Border;
+    public Brush SiteNoticeAccent => NoticeColor.Accent;
+
+    public void NotifySiteNoticeChanged()
+    {
+        foreach (var name in new[]
+        {
+            nameof(HasSiteNotice), nameof(SiteNoticeTitle), nameof(SiteNoticeBody), nameof(HasSiteNoticeLink),
+            nameof(SiteNoticeLinkText), nameof(SiteNoticeFlowDirection), nameof(ShowSiteNoticeBanner),
+            nameof(SiteNoticeBackground), nameof(SiteNoticeBorderBrush), nameof(SiteNoticeAccent),
+        })
+            OnPropertyChanged(name);
+    }
+
+    public void DismissSiteNotice()
+    {
+        if (Notice == null) return;
+        TrackingService.DismissedSiteNoticeId = Notice.Id;
+        OnPropertyChanged(nameof(ShowSiteNoticeBanner));
+    }
+
+    /// <summary>
+    /// The user chose to use the app without Rust+ (base builder, raid calculator and the other
+    /// offline tools). Hides the sign-in overlay until they sign in.
+    /// </summary>
+    public void SkipRustPlusLogin()
+    {
+        TrackingService.SkipRustPlusLogin = true;
+        _forceShowLoginOverlay = false;
+        OnPropertyChanged(nameof(ForceShowLoginOverlay));
+        OnPropertyChanged(nameof(ShowLoginOverlay));
     }
 
     private void TickClock()
@@ -440,6 +526,8 @@ public class MainViewModel : INotifyPropertyChanged
                             (!TrackingService.FcmExpiresAt.HasValue || TrackingService.FcmExpiresAt.Value >= DateTime.Now);
         if (hasValidToken)
         {
+            // Signed in: a later expiry should ask again rather than stay skipped.
+            if (TrackingService.SkipRustPlusLogin) TrackingService.SkipRustPlusLogin = false;
             _forceShowLoginOverlay = false;
             _loginOverlayMessage = "";
             OnPropertyChanged(nameof(ForceShowLoginOverlay));
@@ -457,6 +545,8 @@ public class MainViewModel : INotifyPropertyChanged
     {
         get
         {
+            // The user chose to use the app without Rust+ until they sign in.
+            if (TrackingService.SkipRustPlusLogin) return false;
             if (ForceShowLoginOverlay) return true;
 
             // Show overlay if no token registered and not currently busy/initializing

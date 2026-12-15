@@ -631,6 +631,15 @@ public partial class MainWindow : WpfUi.FluentWindow
         UpdateMasterToggleState();
         SyncAlertMenuItems();
 
+        // The team's site notice (same banner as the website). Read now and every 10 minutes.
+        Loaded += (_, __) =>
+        {
+            _ = RefreshSiteNoticeAsync();
+            var siteNoticeTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };
+            siteNoticeTimer.Tick += (_, _) => _ = RefreshSiteNoticeAsync();
+            siteNoticeTimer.Start();
+        };
+
         // Auto-start FCM listener silently in background on app open
         Loaded += (_, __) => _ = Task.Delay(1500).ContinueWith(_ => Dispatcher.Invoke(() => 
         {
@@ -643,7 +652,11 @@ public partial class MainWindow : WpfUi.FluentWindow
             bool isFcmExpired = isFcmConfigured &&
                                 TrackingService.FcmExpiresAt.HasValue &&
                                 TrackingService.FcmExpiresAt.Value < DateTime.Now;
-            if (!isFcmConfigured || isFcmExpired)
+            if (TrackingService.SkipRustPlusLogin && (!isFcmConfigured || isFcmExpired))
+            {
+                AppendLog("[pairing] No usable Rust+ login; the user chose to continue without Rust+.");
+            }
+            else if (!isFcmConfigured || isFcmExpired)
             {
                 _vm.ForceShowLoginOverlay = true;
                 _vm.LoginOverlayMessage = isFcmExpired
@@ -5486,6 +5499,28 @@ private sealed record MarkerRef(System.Windows.Shapes.Ellipse Dot, double U_DIP,
 
         await StartPairingListenerUiAsync();
     }
+
+    private async Task RefreshSiteNoticeAsync()
+    {
+        try { await RustPlusDesk.Services.Cloud.SiteNotice.RefreshAsync(); }
+        catch (Exception ex) { AppendLog($"[notice] Could not read the site notice: {ex.Message}"); }
+    }
+
+    private void BtnOverlaySkipLogin_Click(object sender, RoutedEventArgs e)
+    {
+        AppendLog("[pairing] Continuing without Rust+; offline tools only until the user signs in.");
+        _vm.SkipRustPlusLogin();
+    }
+
+    private void BtnSiteNoticeLink_Click(object sender, RoutedEventArgs e)
+    {
+        // Only web links reach here; SiteNotice drops anything else.
+        if (RustPlusDesk.Services.Cloud.SiteNotice.Current?.LinkUrl is not { } url) return;
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (Exception ex) { AppendLog($"[notice] Could not open the link: {ex.Message}"); }
+    }
+
+    private void BtnSiteNoticeClose_Click(object sender, RoutedEventArgs e) => _vm.DismissSiteNotice();
 
     private void BtnOverlayRestore_Click(object sender, RoutedEventArgs e)
     {
