@@ -383,12 +383,6 @@ public partial class MainWindow
             AppendLog("[auto-reconnect] Connection lost detected. Starting recovery...");
 
             if (selectionVersion != _mapSelectionVersion || !ReferenceEquals(_vm?.Selected, reconnectProfile) || reconnectProfile == null) return;
-            if (RustPlusLoginLock.IsLocked)
-            {
-                // Every new socket opens and then hears nothing while the login is locked.
-                AppendLog("[auto-reconnect] Paused: Facepunch reports this Rust+ login as locked (HTTP 423). Connect again from the server list once it is lifted.");
-                return;
-            }
             if (reconnectProfile.HasConnectionIssue && !RustPlusConnectionException.CanRetry(reconnectProfile.ConnectionFailure)) return;
             reconnectProfile.IsReconnecting = true;
             int recovery = _connectionRecoveryVersion;
@@ -407,11 +401,6 @@ public partial class MainWindow
             for (int round = 0; !success; round++)
             {
                 if (!StillWanted()) return;
-                if (RustPlusLoginLock.IsLocked)
-                {
-                    AppendLog("[auto-reconnect] Paused: Facepunch reports this Rust+ login as locked (HTTP 423).");
-                    return;
-                }
                 var failure = reconnectProfile.ConnectionFailure;
                 if (failure != null && !RustPlusConnectionException.CanRetry(failure))
                 {

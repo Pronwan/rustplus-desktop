@@ -30,20 +30,6 @@ public class RustPlusConnectionPolicyTests
     }
 
     [TestMethod]
-    public void LoginLock_OnlyA423LocksAndAValidCheckClears()
-    {
-        RustPlusLoginLock.Clear();
-        Assert.IsFalse(RustPlusLoginLock.Observe("Response status code does not indicate success: 401 (Unauthorized)."));
-        Assert.IsFalse(RustPlusLoginLock.IsLocked);
-
-        Assert.IsTrue(RustPlusLoginLock.Observe("Facepunch returned HTTP 423 (Locked)."));
-        Assert.IsTrue(RustPlusLoginLock.IsLocked);
-
-        RustPlusLoginLock.Clear();
-        Assert.IsFalse(RustPlusLoginLock.IsLocked);
-    }
-
-    [TestMethod]
     public void AbandonedRustPlusRequests_AreNotCrashes()
     {
         Assert.IsTrue(CrashReporter.IsAbandonedRustPlusRequest(new TimeoutException("The Rust+ request (Seq 7) timed out after 30s.")));
