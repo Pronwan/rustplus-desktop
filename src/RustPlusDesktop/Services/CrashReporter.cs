@@ -91,6 +91,14 @@ namespace RustPlusDesk.Services
                     return;
                 }
 
+                // A Rust+ request that timed out or lost its socket after its caller stopped waiting
+                // (a request raced against a delay, or a connection replaced mid-request) is not a crash:
+                // these wrote a "crash report" every few minutes while a server did not answer.
+                if (e.Exception != null && e.Exception.InnerExceptions.All(IsAbandonedRustPlusRequest))
+                {
+                    return;
+                }
+
                 if (e.Exception != null)
                 {
                     LogCrash(e.Exception, "TaskScheduler.UnobservedTaskException", isFatal: false);
@@ -100,6 +108,12 @@ namespace RustPlusDesk.Services
             // 4. Start UI Freeze Watchdog
             StartFreezeWatchdog();
         }
+
+        /// <summary>A Rust+ request failure nobody was waiting for any more (see the unobserved-task handler).</summary>
+        internal static bool IsAbandonedRustPlusRequest(Exception ex) =>
+            (ex is TimeoutException && ex.Message.StartsWith("The Rust+ request", StringComparison.Ordinal))
+            || ex is System.Net.WebSockets.WebSocketException
+            || (ex is InvalidOperationException && ex.Message.StartsWith("Not connected", StringComparison.Ordinal));
 
         public static void AddRecentLog(string line)
         {

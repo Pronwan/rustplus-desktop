@@ -39,6 +39,35 @@ public class ConnectionRecoveryTests
     }
 
     [TestMethod]
+    public void RefusedConnection_IsNeverRetriedAutomatically()
+    {
+        Assert.IsFalse(RustPlusConnectionException.CanRetry(ConnectionFailureKind.Refused));
+        Assert.IsTrue(RustPlusConnectionException.IsRefusal(new Exception("The server returned status code '423' (Locked).")));
+        Assert.IsTrue(RustPlusConnectionException.IsRefusal(new Exception("HTTP 429 Too Many Requests")));
+        Assert.IsFalse(RustPlusConnectionException.IsRefusal(new Exception("Unable to connect: 4230 ms elapsed")));
+        Assert.IsTrue(RustPlusConnectionException.IsRefusal(new Exception("Connect failed", new Exception("status code '423'"))));
+        // Only messages count: a stack trace line such as ":line 423" is not a status code.
+        Exception thrown;
+        try { throw new InvalidOperationException("Socket closed"); }
+        catch (InvalidOperationException ex) { thrown = ex; }
+        Assert.IsFalse(RustPlusConnectionException.IsRefusal(new Exception("wrapped", thrown)));
+        Assert.IsTrue(RustPlusConnectionException.IsLoginRejection(new AggregateException(new Exception("401 (Unauthorized)"))));
+        // A server that is down is reported by the relay and still retried.
+        Assert.IsTrue(RustPlusConnectionException.CanRetry(RustPlusConnectionException.FromServerError("connection_error")));
+    }
+
+    [TestMethod]
+    public async Task BackgroundRound_TriesOnce_WithoutQuickRetries()
+    {
+        int attempts = 0;
+        bool success = await RustPlusConnectionException.RetryAsync(() => { attempts++; return Task.FromResult(false); },
+            () => true, () => ConnectionFailureKind.Unavailable,
+            _ => throw new AssertFailedException("A single try must not wait."), tries: 1);
+        Assert.IsFalse(success);
+        Assert.AreEqual(1, attempts);
+    }
+
+    [TestMethod]
     public async Task SuccessfulRetry_StopsImmediately()
     {
         int attempts = 0;

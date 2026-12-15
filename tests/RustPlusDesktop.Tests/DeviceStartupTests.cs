@@ -82,7 +82,7 @@ public class DeviceStartupTests
         using var client = new RustPlusClientReal(message => Assert.Fail("Cache preview accessed the disconnected client: " + message));
         typeof(MainWindow).GetField("_rust", flags)!.SetValue(window, client);
 
-        await (Task)typeof(MainWindow).GetMethod("LoadMapAsync", flags)!.Invoke(window, new object[] { true })!;
+        await (Task)typeof(MainWindow).GetMethod("LoadMapAsync", flags)!.Invoke(window, new object[] { true, false })!;
 
         Assert.IsFalse(profile.IsConnected);
         Assert.IsNull(typeof(MainWindow).GetField("_dynTimer", flags)!.GetValue(window));
@@ -106,7 +106,7 @@ public class DeviceStartupTests
             Assert.IsNotNull(cache.Invoke(null, new object?[] { profile.CacheKey, null }), "The fixture must be a readable cached map.");
             profile.WipeTime = oldWipe.AddDays(7);
 
-            await (Task)typeof(MainWindow).GetMethod("LoadMapAsync", flags)!.Invoke(window, new object[] { true })!;
+            await (Task)typeof(MainWindow).GetMethod("LoadMapAsync", flags)!.Invoke(window, new object[] { true, false })!;
 
             Assert.IsTrue(File.Exists(image), "Preview must leave cache invalidation to full connect.");
             Assert.IsTrue(File.Exists(metadata));

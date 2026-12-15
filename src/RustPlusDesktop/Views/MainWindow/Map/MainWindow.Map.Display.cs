@@ -267,6 +267,7 @@ public partial class MainWindow
 
     private void ResetMapDisplay()
     {
+        _shownMapSignature = null;
         _mapBaseBmp = null;
         _vm.HasMapImage = false;
         _isGeneratedMapActive = false;

@@ -16,7 +16,7 @@ namespace RustPlusDesktop.Tests;
 public class MapConnectionPreviewTests
 {
     [STATestMethod]
-    public void CachedAndDevicesOnlyMaps_StayBlurredBehindConnectCard_UntilFullConnect()
+    public void CachedAndDevicesOnlyMaps_StayBlurredBehindConnectCard_UntilFullConnect_ButAFailedConnectFreesThem()
     {
         var view = LoadPreview();
         var vm = (MainViewModel)RuntimeHelpers.GetUninitializedObject(typeof(MainViewModel));
@@ -24,30 +24,32 @@ public class MapConnectionPreviewTests
         typeof(MainViewModel).GetField("_selected", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(vm, profile);
         var preview = (Viewbox)view.FindName("Preview");
         var placeholder = (Border)view.FindName("MapPlaceholder");
-        foreach (var mode in new[] { "empty", "cached", "devices", "opening", "soft-opening", "full", "failed", "offline" })
+        foreach (var mode in new[] { "empty", "cached", "devices", "opening", "soft-opening", "full", "failed", "failed-nomap", "offline" })
         {
-            vm.HasMapImage = mode != "empty";
+            vm.HasMapImage = mode is not ("empty" or "failed-nomap");
             profile.IsConnected = mode is "devices" or "soft-opening" or "full";
             profile.IsFullConnected = mode == "full";
             vm.IsFullConnectRequested = mode is "opening" or "soft-opening";
             profile.Port = mode == "offline" ? 0 : 28082;
-            profile.ConnectionFailure = mode == "failed" ? ConnectionFailureKind.Unavailable : null;
+            if (mode is "failed" or "failed-nomap") profile.ConnectionFailure = ConnectionFailureKind.Unavailable;
+            else profile.ClearConnectionIssue();
             view.DataContext = null;
             view.DataContext = vm;
             view.Measure(new Size(800, 600));
             view.Arrange(new Rect(0, 0, 800, 600));
             view.UpdateLayout();
             System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-            bool blurred = mode is "cached" or "devices" or "failed";
+            // A failed connect frees the saved map instead of blurring it; without a saved map the card and its Retry stay.
+            bool blurred = mode is "cached" or "devices";
             Assert.AreEqual(blurred, vm.IsMapPreviewVisible);
             Assert.AreEqual(blurred, preview.Effect is BlurEffect);
             Assert.AreEqual(!blurred, preview.IsHitTestVisible);
-            Assert.AreEqual(mode is "full" or "offline" or "opening" or "soft-opening" ? Visibility.Collapsed : Visibility.Visible, placeholder.Visibility);
+            Assert.AreEqual(mode is "full" or "offline" or "opening" or "soft-opening" or "failed" ? Visibility.Collapsed : Visibility.Visible, placeholder.Visibility);
             if (mode == "devices")
                 Assert.AreEqual(Visibility.Visible, ((FrameworkElement)view.FindName("MapUiBtnFullConnect")).Visibility);
             var recovery = (Wpf.Ui.Controls.Button)view.FindName("MapConnectionRecoveryButton");
-            Assert.AreEqual(mode == "failed" ? Visibility.Visible : Visibility.Collapsed, recovery.Visibility);
-            if (mode == "failed")
+            Assert.AreEqual(mode is "failed" or "failed-nomap" ? Visibility.Visible : Visibility.Collapsed, recovery.Visibility);
+            if (mode == "failed-nomap")
             {
                 Assert.AreEqual(profile.ConnectionRecoveryAction, recovery.Content);
                 Assert.IsFalse(((FrameworkElement)view.FindName("MapUiBtnConnect")).IsVisible);

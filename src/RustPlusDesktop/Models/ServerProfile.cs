@@ -101,7 +101,7 @@ public class ServerProfile : INotifyPropertyChanged
             {
                 _serverId = value;
                 if (ConnectionFailure == ConnectionFailureKind.MissingCompanionId && Guid.TryParse(value, out var id) && id != Guid.Empty)
-                    ConnectionFailure = null;
+                    ClearConnectionIssue();
                 OnProp();
                 OnProp(nameof(MatchKey));
             }
@@ -246,16 +246,37 @@ public class ServerProfile : INotifyPropertyChanged
             OnProp();
             OnProp(nameof(IsAccessDenied));
             OnProp(nameof(HasConnectionIssue));
-            OnProp(nameof(ConnectionIssueTitle));
-            OnProp(nameof(ConnectionIssueDescription));
-            OnProp(nameof(ConnectionRecoveryAction));
+            if (value != null) SetShownConnectionIssue(value);
         }
     }
 
+    // What the UI shows. Each new try clears ConnectionFailure, which made the issue panel vanish and the map card
+    // flip back to "Full Connect" every few seconds; the shown issue stays until a connect works or it is cleared.
+    private ConnectionFailureKind? _shownConnectionIssue;
+
+    private void SetShownConnectionIssue(ConnectionFailureKind? kind)
+    {
+        if (_shownConnectionIssue == kind) return;
+        _shownConnectionIssue = kind;
+        OnProp(nameof(ShowsConnectionIssue));
+        OnProp(nameof(ConnectionIssueTitle));
+        OnProp(nameof(ConnectionIssueDescription));
+        OnProp(nameof(ConnectionRecoveryAction));
+    }
+
+    /// <summary>Forgets the shown issue as well, for a disconnect or a reset.</summary>
+    public void ClearConnectionIssue()
+    {
+        ConnectionFailure = null;
+        SetShownConnectionIssue(null);
+    }
+
     [JsonIgnore] public bool HasConnectionIssue => ConnectionFailure.HasValue;
-    [JsonIgnore] public string ConnectionIssueTitle => ConnectionFailure is { } kind ? Properties.Resources.GetString($"Connection{kind}Title") : "";
-    [JsonIgnore] public string ConnectionIssueDescription => ConnectionFailure is { } kind ? Properties.Resources.GetString($"Connection{kind}Description") : "";
-    [JsonIgnore] public string ConnectionRecoveryAction => Properties.Resources.GetString(ConnectionFailure switch
+    /// <summary>The last connection issue, kept through retries until a connect works.</summary>
+    [JsonIgnore] public bool ShowsConnectionIssue => _shownConnectionIssue.HasValue;
+    [JsonIgnore] public string ConnectionIssueTitle => _shownConnectionIssue is { } kind ? Properties.Resources.GetString($"Connection{kind}Title") : "";
+    [JsonIgnore] public string ConnectionIssueDescription => _shownConnectionIssue is { } kind ? Properties.Resources.GetString($"Connection{kind}Description") : "";
+    [JsonIgnore] public string ConnectionRecoveryAction => Properties.Resources.GetString(_shownConnectionIssue switch
     {
         ConnectionFailureKind.SignInRequired => "ConnectionSignInAction",
         ConnectionFailureKind.RePairRequired or ConnectionFailureKind.MissingCompanionId => "ConnectionRePairAction",
@@ -287,7 +308,7 @@ public class ServerProfile : INotifyPropertyChanged
             {
                 _isAccessDenied = value;
                 if (value) ConnectionFailure = ConnectionFailureKind.RePairRequired;
-                else if (ConnectionFailure == ConnectionFailureKind.RePairRequired) ConnectionFailure = null;
+                else if (ConnectionFailure == ConnectionFailureKind.RePairRequired) ClearConnectionIssue();
                 OnProp();
             }
         }
@@ -302,7 +323,7 @@ public class ServerProfile : INotifyPropertyChanged
             if (_isConnected != value)
             {
                 _isConnected = value; 
-                if (value) { IsAccessDenied = false; ConnectionFailure = null; }
+                if (value) { IsAccessDenied = false; ClearConnectionIssue(); }
                 OnProp();
                 OnProp(nameof(IsFullConnected));
                 if (!value) IsFullConnected = false; 

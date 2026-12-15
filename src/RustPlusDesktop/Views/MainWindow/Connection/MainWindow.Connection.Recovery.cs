@@ -13,7 +13,7 @@ public partial class MainWindow
     private int _connectionAttemptsActive;
     private bool _connectionRecoveryHooksAdded;
 
-    private async Task<bool> RunConnectionAttemptsAsync(bool full, bool silent = true, bool showBusy = true)
+    private async Task<bool> RunConnectionAttemptsAsync(bool full, bool silent = true, bool showBusy = true, int tries = 1)
     {
         var profile = _vm.Selected;
         if (profile == null) return false;
@@ -40,7 +40,7 @@ public partial class MainWindow
                 profile.IsReconnecting = true;
                 AppendLog($"[connection] Retrying in {milliseconds / 1000}s...");
                 await Task.Delay(milliseconds);
-            });
+            }, tries);
             return connected;
         }
         finally
@@ -77,7 +77,8 @@ public partial class MainWindow
                 if (!StillWanted() || profile.IsConnected) return;
                 // Another attempt (the Retry button, the network coming back, the lost-connection recovery) is on it.
                 if (_connectionAttemptsActive > 0 || _connectionActionPending || _isReconnecting) continue;
-                if (await RunConnectionAttemptsAsync(full))
+                // One try per round: the quick retries already ran when the connection first failed.
+                if (await RunConnectionAttemptsAsync(full, tries: 1))
                 {
                     AppendLog("[connection] Reconnected.");
                     return;
@@ -108,6 +109,8 @@ public partial class MainWindow
         if (kind is not (ConnectionFailureKind.Unsupported or ConnectionFailureKind.ServerError)) profile.IsConnected = false;
         profile.ConnectionFailure = kind;
         _vm.NotifyDevicesChanged();
+        // The saved map is freed while Rust+ is unreachable, so its 3D button may open now.
+        Dispatcher.BeginInvoke(UpdateMapViewSelector);
     }
 
     // Apart from the click handler because the auth provider's type lives in RustPlus.Auth.dll:

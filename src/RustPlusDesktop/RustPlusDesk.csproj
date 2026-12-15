@@ -26,7 +26,7 @@
 
 	<PropertyGroup>
 		<!-- Single source of truth for app, assembly, package, UI, and installer versioning. -->
-		<Version>12.1.3</Version>
+		<Version>12.1.4</Version>
 		<Title>Rust+ Desk</Title>
 		<Authors>Pronwan</Authors>
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -787,7 +787,7 @@
        views and their protocol, including its own RustPlusApi build (RustPlusApiVersion). Without the module the
        public legacy camera window is built with the package below. -->
   <PropertyGroup>
-    <RustPlusApiVersion Condition="'$(RustPlusApiVersion)' == ''">2.0.0-beta.9.socket.1</RustPlusApiVersion>
+    <RustPlusApiVersion Condition="'$(RustPlusApiVersion)' == ''">2.0.0-beta.9.socket.3</RustPlusApiVersion>
     <HdCamerasProps>$(MSBuildThisFileDirectory)..\..\vendor\HdCameras\HdCameras.props</HdCamerasProps>
   </PropertyGroup>
   <Import Project="$(HdCamerasProps)" Condition="Exists('$(HdCamerasProps)')" />

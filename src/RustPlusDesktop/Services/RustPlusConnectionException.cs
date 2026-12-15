@@ -19,8 +19,25 @@ public sealed class RustPlusConnectionException(ConnectionFailureKind kind, stri
         return ConnectionFailureKind.Unavailable;
     }
 
-    internal static bool IsLoginRejection(Exception error) =>
-        Regex.IsMatch(error.ToString(), @"(?<!\d)(401|403)(?!\d)");
+    /// <summary>Facepunch refused the socket outright: 423 Locked or 429 Too Many Requests.</summary>
+    internal static bool IsRefusal(Exception error) => HasStatus(error, @"(?<!\d)(423|429)(?!\d)");
+
+    internal static bool IsLoginRejection(Exception error) => HasStatus(error, @"(?<!\d)(401|403)(?!\d)");
+
+    // Only the messages of the error and its inner errors: the full text also holds the stack trace, where a line
+    // number such as ":line 423" would read as a status code.
+    private static bool HasStatus(Exception error, string pattern) =>
+        Messages(error).Any(message => Regex.IsMatch(message, pattern));
+
+    private static System.Collections.Generic.IEnumerable<string> Messages(Exception? error)
+    {
+        if (error == null) yield break;
+        yield return error.Message;
+        var inner = error is AggregateException aggregate ? aggregate.InnerExceptions : (System.Collections.Generic.IEnumerable<Exception>)new[] { error.InnerException! };
+        foreach (var child in inner.Where(e => e != null))
+            foreach (var message in Messages(child))
+                yield return message;
+    }
 
     internal static ConnectionFailureKind FromServerError(string code) => code.Trim().ToLowerInvariant() switch
     {
@@ -44,9 +61,9 @@ public sealed class RustPlusConnectionException(ConnectionFailureKind kind, stri
 
     internal static async System.Threading.Tasks.Task<bool> RetryAsync(
         Func<System.Threading.Tasks.Task<bool>> attempt, Func<bool> isCurrent,
-        Func<ConnectionFailureKind?> failure, Func<int, System.Threading.Tasks.Task> wait)
+        Func<ConnectionFailureKind?> failure, Func<int, System.Threading.Tasks.Task> wait, int tries = 3)
     {
-        for (int index = 0; index < 3 && isCurrent(); index++)
+        for (int index = 0; index < tries && isCurrent(); index++)
         {
             if (index > 0)
             {

@@ -44,8 +44,7 @@ namespace RustPlusDesk.Services
     /// <summary>
     /// Communicates with Facepunch's companion notification history endpoint (/api/history/read)
     /// to retrieve notifications and pairing requests stored on Facepunch servers.
-    /// This matches the web companion app (app.playrust.com) behavior where notifications and pairings
-    /// are reconciled even if FCM push messages were dropped or missed.
+    /// Notifications and pairings are reconciled this way even if FCM push messages were dropped or missed.
     /// </summary>
     public static class FacepunchNotificationHistoryService
     {
