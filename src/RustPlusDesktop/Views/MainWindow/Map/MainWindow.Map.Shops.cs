@@ -199,6 +199,7 @@ public partial class MainWindow
     private async Task PollShopsOnceAsync(bool force = false)
     {
         if (_rust is not RustPlusClientReal real) return;
+        if (Services.RustApiFeatures.EventsAndShopsRemoved) return;
         if (Interlocked.CompareExchange(ref _shopPollLock, 1, 0) != 0) return;
         var ct = _connectionPollingCts.Token;
 

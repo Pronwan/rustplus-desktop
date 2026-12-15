@@ -251,11 +251,21 @@ public partial class MainWindow
         if (_teamTimer != null) return;
         _teamTimer = new System.Windows.Threading.DispatcherTimer
         {
-            Interval = TimeSpan.FromSeconds(5)
+            Interval = TeamPollInterval
         };
         _teamTimer.Tick += TeamTimer_Tick;
         // Stagger start by 3s to avoid timer burst at connect time
-        _ = Task.Delay(TimeSpan.FromSeconds(3)).ContinueWith(_ => Dispatcher.Invoke(() => _teamTimer?.Start()));
+        // The team was read during the connect; the clan is read here once, since its poll waits 5 minutes.
+        _ = Task.Delay(TimeSpan.FromSeconds(3)).ContinueWith(_ => Dispatcher.InvokeAsync(async () =>
+        {
+            if (_teamTimer == null) return;
+            _teamTimer.Start();
+            if (_lastClanPoll == DateTime.MinValue)
+            {
+                _lastClanPoll = DateTime.UtcNow;
+                await LoadClanAsync();
+            }
+        }));
 
         _afkTimer = new System.Windows.Threading.DispatcherTimer
         {
@@ -324,21 +334,57 @@ public partial class MainWindow
 
     private int _teamPollBusy = 0;
 
+    // Fallback only: the teamChanged push reloads the team at once, and the 3 s marker poll moves the members.
+    private static readonly TimeSpan TeamPollInterval = TimeSpan.FromSeconds(30);
+    // Fallback only: the clanChanged push reloads the clan at once.
+    private static readonly TimeSpan ClanPollInterval = TimeSpan.FromMinutes(5);
+
     private async void TeamTimer_Tick(object? sender, EventArgs e)
+    {
+        await RefreshTeamNowAsync();
+
+        if (DateTime.UtcNow - _lastClanPoll > ClanPollInterval)
+        {
+            _lastClanPoll = DateTime.UtcNow;
+            await LoadClanAsync();
+        }
+    }
+
+    /// <summary>Reads the team once and updates everything that hangs off it. Skipped while a read runs.</summary>
+    private async Task RefreshTeamNowAsync()
     {
         if (System.Threading.Interlocked.Exchange(ref _teamPollBusy, 1) == 1) return;
         try
         {
             await LoadTeamAsync();
             await EvaluateDeviceAutomationAsync();
-
-            if (DateTime.UtcNow - _lastClanPoll > TimeSpan.FromSeconds(15))
-            {
-                _lastClanPoll = DateTime.UtcNow;
-                await LoadClanAsync();
-            }
         }
         finally { System.Threading.Interlocked.Exchange(ref _teamPollBusy, 0); }
+        CenterMiniMapOnPlayer();
+    }
+
+    /// <summary>
+    /// Moves the team members to their positions from the marker poll, which runs every 3 s, so the AFK check,
+    /// the device automation and the mini-map do not wait for the 30 s team poll. Online and dead states still
+    /// come from the team read.
+    /// </summary>
+    private void ApplyMarkerPositionsToTeam(IReadOnlyList<RustPlusClientReal.DynMarker> markers)
+    {
+        if (TeamMembers.Count == 0) return;
+
+        bool moved = false;
+        foreach (var marker in markers)
+        {
+            if (marker.Type != 1 || marker.SteamId == 0) continue;
+            var member = TeamMembers.FirstOrDefault(m => m.SteamId == marker.SteamId);
+            if (member == null) continue;
+            if (member.X == marker.X && member.Y == marker.Y) continue;
+            member.SetPosition(marker.X, marker.Y);
+            moved = true;
+        }
+
+        if (!moved) return;
+        _ = EvaluateDeviceAutomationAsync();
         CenterMiniMapOnPlayer();
     }
 
@@ -1051,7 +1097,8 @@ public partial class MainWindow
         if (m.SteamId != 0 && _steamNames.TryGetValue(m.SteamId, out var n) && !string.IsNullOrWhiteSpace(n))
             return n;
 
-        if (DateTime.UtcNow - _lastTeamRefresh > TimeSpan.FromSeconds(5))
+        // A marker without a name asks the team for it, but not more often than the team poll itself.
+        if (DateTime.UtcNow - _lastTeamRefresh > TeamPollInterval)
             _ = RefreshTeamNamesAsync();
 
         return "(player)";

@@ -192,8 +192,7 @@ public partial class MainWindow
         profile is { IsConnected: true, IsFakeSandbox: false }
         && CloudAuth.UsePlatform && CloudAuth.IsCloudAvailable
         && TrackingService.CloudSyncEnabled
-        && _mySteamId != 0
-        && profile.AllDevices.Any(d => !d.IsRelayed && (DeviceRelay.IsSwitch(d) || DeviceRelay.IsStorageMonitor(d)));
+        && _mySteamId != 0;
 
     /// <summary>
     /// Whether teammates could ask this app for anything. Without them the app still polls, for
@@ -206,9 +205,9 @@ public partial class MainWindow
         && profile.AllDevices.Any(d => !d.IsRelayed && ((!d.TeamRelayBlocked && DeviceRelay.IsSwitch(d)) || DeviceRelay.IsStorageMonitor(d)));
 
     /// <summary>
-    /// Ask the platform for switches teammates want done with this player's pairing. Asking is
-    /// also what tells the platform this app is running, so it is not done for a player nobody
-    /// could ask anything of.
+    /// Ask the platform for switches teammates want done with this player's pairing, and for
+    /// lines the player sent from the web chat. Asking is also what tells the platform this app
+    /// is running, so the web chat can send through it even for a player with no devices.
     /// </summary>
     private async Task PollDeviceRelayAsync(bool urgent = false)
     {
@@ -225,7 +224,7 @@ public partial class MainWindow
             if (!CanCarryOutRelays(profile)) return;
             if (!urgent && !HasRelayTeammates(profile!) && (++_deviceRelayTick % 3) != 0) return;
 
-            var pending = await DeviceRelayApi.PendingAsync(profile!.ServerKey);
+            var pending = await DeviceRelayApi.PendingAsync(profile!.ServerKey, HasClanInfo);
             _deviceRelayLastError = null;
 
             foreach (var command in pending)
@@ -256,10 +255,16 @@ public partial class MainWindow
 
     private async Task CarryOutRelayAsync(ServerProfile profile, DeviceRelayApi.Pending command)
     {
+        // Claimed first, so a second app of this player or the cloud does not do it as well.
+        if (command.IsSay)
+        {
+            if (await DeviceRelayApi.ClaimAsync(command.Id)) await SayForWebAsync(profile, command);
+            return;
+        }
+
         var dev = FindDeviceById(profile.Devices, command.EntityId);
         var who = string.IsNullOrWhiteSpace(command.RequesterName) ? command.RequesterSteamId : command.RequesterName!;
 
-        // Claimed first, so a second app of this player or the cloud does not do it as well.
         if (!await DeviceRelayApi.ClaimAsync(command.Id)) return;
 
         if (command.IsUpkeep)

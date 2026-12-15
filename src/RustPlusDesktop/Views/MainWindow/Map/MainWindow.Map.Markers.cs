@@ -783,7 +783,9 @@ public partial class MainWindow
     private void StartDynPolling()
     {
         _dynTimer?.Stop();
-        _dynTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        // Every 3 s, as Facepunch's web app polls its map. The markers carry the team's positions, which the AFK
+        // check, the player tracker and the device automation read too (the team poll only runs every 30 s).
+        _dynTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _dynTimer.Tick += async (_, __) => await PollDynMarkersOnceAsync();
         _firstPollDyn = true; // Suppress announcements on the very first poll of a new connection
         _dynTimer.Start();
@@ -1165,6 +1167,7 @@ public partial class MainWindow
             }
             UpdateDynUI(combinedList);
             UpdateEventDock(combinedList);
+            ApplyMarkerPositionsToTeam(list);
 
             _firstMarkerPollDone = true;
             _pollFailCount = 0; // Connection is healthy

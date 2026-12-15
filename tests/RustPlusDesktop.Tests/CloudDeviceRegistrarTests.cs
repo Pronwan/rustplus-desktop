@@ -113,6 +113,31 @@ public class CloudDeviceRegistrarTests
     }
 
     [TestMethod]
+    public async Task Renews_a_registered_device_because_Facepunch_drops_registrations_quietly()
+    {
+        var registered = new List<(string Token, CloudDeviceRegistrar.Pending Device)>();
+        var log = new List<string>();
+        Task Register(string t, CloudDeviceRegistrar.Pending d, CancellationToken _) { registered.Add((t, d)); return Task.CompletedTask; }
+
+        var outcome = await CloudDeviceRegistrar.RenewCoreAsync(() => Task.FromResult<CloudDeviceRegistrar.Pending?>(Device), () => "login", Register, log.Add);
+
+        Assert.AreEqual(CloudDeviceRegistrar.Outcome.Registered, outcome);
+        Assert.AreEqual(("login", Device), registered[0]);
+        StringAssert.Contains(log[0], "Renewed");
+
+        // Nothing registered, or no login here: nothing to renew.
+        Assert.AreEqual(CloudDeviceRegistrar.Outcome.NothingPending,
+            await CloudDeviceRegistrar.RenewCoreAsync(() => Task.FromResult<CloudDeviceRegistrar.Pending?>(null), () => "login", Register, log.Add));
+        Assert.AreEqual(CloudDeviceRegistrar.Outcome.NoLogin,
+            await CloudDeviceRegistrar.RenewCoreAsync(() => Task.FromResult<CloudDeviceRegistrar.Pending?>(Device), () => null, Register, log.Add));
+        Assert.AreEqual(1, registered.Count);
+
+        Assert.AreEqual(CloudDeviceRegistrar.Outcome.Refused,
+            await CloudDeviceRegistrar.RenewCoreAsync(() => Task.FromResult<CloudDeviceRegistrar.Pending?>(Device), () => "login",
+                (_, _, _) => throw new InvalidOperationException("400"), log.Add));
+    }
+
+    [TestMethod]
     public void Hashes_the_login_the_way_the_platform_does()
     {
         // PHP: hash('sha256', 'abc')

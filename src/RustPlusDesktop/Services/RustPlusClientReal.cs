@@ -183,6 +183,11 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
     public event EventHandler<TeamChatMessage>? TeamChatReceived;
     public event EventHandler<TeamChatMessage>? ClanChatReceived;
     public event EventHandler? ClanChanged;
+    /// <summary>
+    /// The server pushed a team change: a member joined, left, came online, went offline, died or
+    /// respawned, or the leader or map notes changed. Positions alone do not raise it.
+    /// </summary>
+    public event EventHandler? TeamChanged;
 
     // Overload ohne Token (falls irgendwo so aufgerufen wird)
     public Task ConnectAsync(ServerProfile profile) =>
@@ -892,6 +897,12 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         }
     }
 
+    private void Api_OnTeamChanged(object? sender, TeamChangedEventArg e)
+    {
+        try { TeamChanged?.Invoke(this, EventArgs.Empty); }
+        catch { }
+    }
+
     private void Api_OnClanChanged(object? sender, ClanChangedEventArg e)
     {
         try
@@ -1584,6 +1595,8 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         {
             _api.OnTeamChatReceived -= Api_OnTeamChatReceived;
             _api.OnTeamChatReceived += Api_OnTeamChatReceived;
+            _api.OnTeamChanged -= Api_OnTeamChanged;
+            _api.OnTeamChanged += Api_OnTeamChanged;
         }
         catch { /* tolerant */ }
 
@@ -3752,7 +3765,9 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         double? GameHours = null, double? Sunrise = null, double? Sunset = null,
         double? DayLengthMinutes = null, double? TimeScale = null);
 
-    public async Task<ServerStatus?> GetServerStatusAsync(CancellationToken ct = default)
+    /// <param name="includeTime">False for server info only (players, queue): the clock is asked for less often,
+    /// as the official web app does, and runs on locally in between.</param>
+    public async Task<ServerStatus?> GetServerStatusAsync(CancellationToken ct = default, bool includeTime = true)
     {
         if (_api is null) throw new InvalidOperationException("Nicht verbunden.");
         void L(string s) => _log?.Invoke("[status] " + s);
@@ -3967,7 +3982,7 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
             // GetTimeAsync
             var mTime = t.GetMethod("GetTimeAsync", new[] { typeof(CancellationToken) })
                      ?? t.GetMethod("GetTimeAsync", Type.EmptyTypes);
-            if (mTime != null)
+            if (includeTime && mTime != null)
             {
                 await AcquireTokenAsync(ct);
                 object? call = mTime.GetParameters().Length == 1
@@ -3999,7 +4014,7 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
 
         // ---------- PATH B: Roh-Request (AppRequest.GetInfo / GetTime) ----------
         // Falls A nichts geliefert hat, holen wir roh – um Enums/Versionen der Lib zu umgehen.
-        if (players < 0 || maxPlayers < 0 || string.IsNullOrEmpty(timeStr))
+        if (players < 0 || maxPlayers < 0 || (includeTime && string.IsNullOrEmpty(timeStr)))
         {
             try
             {
@@ -4044,7 +4059,7 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
                     }
 
                     // --- Time ---
-                    if (string.IsNullOrEmpty(timeStr))
+                    if (includeTime && string.IsNullOrEmpty(timeStr))
                     {
                         var reqTime = Activator.CreateInstance(reqType)!;
                         reqType.GetProperty("GetTime",

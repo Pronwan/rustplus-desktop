@@ -435,6 +435,8 @@ public partial class MainWindow
                 real.ClanChatReceived += Real_ClanChatReceived;
                 real.ClanChanged -= OnClanChangedReal;
                 real.ClanChanged += OnClanChangedReal;
+                real.TeamChanged -= OnTeamChangedReal;
+                real.TeamChanged += OnTeamChangedReal;
                 try { await real.PrimeTeamChatAsync(); }
                 catch (Exception ex) { AppendLog("[chat] prime error: " + ex.Message); }
                 CheckConnection();
@@ -495,9 +497,18 @@ public partial class MainWindow
         }
     }
 
+    // Server info (players, queue) every 30 s and the clock every 70 s, as Facepunch's web app asks: the clock runs on
+    // locally in between at the speed it learned (ServerClock). The map's marker poll (every 3 s) is the quick
+    // dead-connection check; this loop is the one for a devices-only connection, which has no marker poll, so two
+    // failures in a row (about a minute) already count as dead.
+    private static readonly TimeSpan StatusPollInterval = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan ClockPollInterval = TimeSpan.FromSeconds(70);
+    private const int StatusFailuresBeforeRefresh = 2;
+
     private async Task PollServerStatusLoopAsync(CancellationToken ct)
     {
         int serverStatusFailCount = 0;
+        DateTime clockAskedUtc = DateTime.MinValue;
         while (!ct.IsCancellationRequested)
         {
             bool success = false;
@@ -507,10 +518,12 @@ public partial class MainWindow
                 var selected = vm.Selected;
                 if (_rust is RustPlusClientReal real && selected != null && selected.IsConnected)
                 {
-                    var st = await real.GetServerStatusAsync(ct);
+                    bool askClock = DateTime.UtcNow - clockAskedUtc >= ClockPollInterval;
+                    var st = await real.GetServerStatusAsync(ct, includeTime: askClock);
                     if (st != null && st.Players >= 0)
                     {
                         success = true;
+                        if (askClock && !string.IsNullOrWhiteSpace(st.TimeString)) clockAskedUtc = DateTime.UtcNow;
                         serverStatusFailCount = 0;
                         vm.ServerPlayers = $"{st.Players}/{st.MaxPlayers}";
                         vm.ServerQueue = (st.Queue >= 0) ? st.Queue.ToString() : "0";
@@ -528,14 +541,14 @@ public partial class MainWindow
                 if (!success)
                 {
                     serverStatusFailCount++;
-                    AppendLog($"[status-poll] Failed to get server status ({serverStatusFailCount}/5).");
+                    AppendLog($"[status-poll] Failed to get server status ({serverStatusFailCount}/{StatusFailuresBeforeRefresh}).");
 
-                    if (serverStatusFailCount >= 5)
+                    if (serverStatusFailCount >= StatusFailuresBeforeRefresh)
                     {
                         serverStatusFailCount = 0;
                         if (!_isReconnecting && _connectionAttemptsActive == 0 && !_isSoftConnecting && !(_vm?.IsBusy == true) && !currentSelected.HasConnectionIssue)
                         {
-                            AppendLog("[status-poll] Connection seems dead (status failed 5 times). Refreshing connection silently...");
+                            AppendLog($"[status-poll] Connection seems dead (status failed {StatusFailuresBeforeRefresh} times). Refreshing connection silently...");
                             
                             _ = Dispatcher.InvokeAsync(async () =>
                             {
@@ -561,7 +574,7 @@ public partial class MainWindow
                 serverStatusFailCount = 0;
             }
 
-            try { await Task.Delay(TimeSpan.FromSeconds(10), ct); } catch { }
+            try { await Task.Delay(StatusPollInterval, ct); } catch { }
         }
     }
 
@@ -763,6 +776,8 @@ public partial class MainWindow
                 real.ClanChatReceived += Real_ClanChatReceived;
                 real.ClanChanged -= OnClanChangedReal;
                 real.ClanChanged += OnClanChangedReal;
+                real.TeamChanged -= OnTeamChangedReal;
+                real.TeamChanged += OnTeamChangedReal;
 
                 real.EnsureEventsHooked();
                 real.FeatureUnsupported -= OnFeatureUnsupported;
@@ -994,5 +1009,23 @@ public partial class MainWindow
     private void OnClanChangedReal(object? sender, EventArgs e)
     {
         _ = Dispatcher.InvokeAsync(LoadClanAsync);
+    }
+
+    private int _teamChangedQueued;
+
+    /// <summary>
+    /// The server announced a team change (death, respawn, online, offline, joins, leader, notes). The team
+    /// is read again right away, so the 30 s team poll is only the fallback. Pushes that come in a burst
+    /// share one read.
+    /// </summary>
+    private void OnTeamChangedReal(object? sender, EventArgs e)
+    {
+        if (System.Threading.Interlocked.Exchange(ref _teamChangedQueued, 1) == 1) return;
+        _ = Dispatcher.InvokeAsync(async () =>
+        {
+            await Task.Delay(500);
+            System.Threading.Interlocked.Exchange(ref _teamChangedQueued, 0);
+            await RefreshTeamNowAsync();
+        });
     }
 }

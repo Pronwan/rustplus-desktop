@@ -26,6 +26,13 @@ namespace RustPlusDesk.Services.Cloud
     ///
     /// Checked whenever the FCM config is synced (start, new login, Cloud 24/7 turned on), when
     /// the platform says a device is waiting, and every 15 minutes while the app runs.
+    ///
+    /// Facepunch also drops a registration quietly after a while: on 2026-12-14 the cloud's
+    /// device was registered, received an oil rig alarm, and an hour later received nothing,
+    /// under the same login. Registering it again brought the alarms straight back. Renewing on a
+    /// timer sent Facepunch a registration every half hour from every running app, needed or not,
+    /// so a registered device is renewed only on evidence: an alarm this app got and the cloud
+    /// did not.
     /// </remarks>
     public static class CloudDeviceRegistrar
     {
@@ -35,6 +42,17 @@ namespace RustPlusDesk.Services.Cloud
 
         private static readonly TimeSpan CheckInterval = TimeSpan.FromMinutes(15);
         private static readonly TimeSpan RetryAfterFailure = TimeSpan.FromMinutes(5);
+
+        /// <summary>How long the cloud gets to report an alarm before it counts as missed.</summary>
+        private static readonly TimeSpan CloudReportDelay = TimeSpan.FromSeconds(60);
+
+        /// <summary>At most one renewal this often: a cloud that is down misses every alarm.</summary>
+        public static readonly TimeSpan RenewCooldown = TimeSpan.FromHours(1);
+
+        /// <summary>Older alarms are a backlog delivered at start; the cloud had its own chance then.</summary>
+        private static readonly TimeSpan MaxAlarmAge = TimeSpan.FromMinutes(10);
+
+        private static DateTime s_lastRegisteredUtc = DateTime.MinValue;
 
         private static int s_started;
         private static int s_running;
@@ -53,6 +71,80 @@ namespace RustPlusDesk.Services.Cloud
             };
 
             s_timer = new Timer(_ => _ = EnsureAsync(null, "periodic check"), null, TimeSpan.FromMinutes(1), CheckInterval);
+        }
+
+        /// <summary>
+        /// After a raid or oil rig alarm reached this app, ask the platform whether the cloud got
+        /// it too, and register the cloud's device again only when it did not. The check is
+        /// between this app and the platform; Facepunch hears nothing unless a renewal is needed.
+        /// </summary>
+        public static async Task<Outcome> CheckAfterAlarmAsync(DateTime sentAtUtc, string? title, string? message)
+        {
+            if (!CloudAuth.UsePlatform || !CloudAuth.IsAuthenticated) return Outcome.NothingPending;
+            if (DateTime.UtcNow - sentAtUtc > MaxAlarmAge) return Outcome.NothingPending;
+            if (DateTime.UtcNow - s_lastRegisteredUtc < RenewCooldown) return Outcome.Busy;
+
+            // The cloud reports what it caught a moment later; give it that moment.
+            await Task.Delay(CloudReportDelay).ConfigureAwait(false);
+            if (DateTime.UtcNow - s_lastRegisteredUtc < RenewCooldown) return Outcome.Busy;
+            if (Interlocked.Exchange(ref s_running, 1) == 1) return Outcome.Busy;
+
+            const string reason = "the cloud missed an alarm";
+            try
+            {
+                var outcome = await RenewCoreAsync(
+                    fetchRegistered: async () =>
+                    {
+                        var (status, body) = await CloudApiClient.TryCallApiAsync("me/fcm/cloud-device/check", HttpMethod.Post,
+                            payload: new { sent_at = sentAtUtc.ToString("o"), title, message }).ConfigureAwait(false);
+                        if (status is < 200 or >= 300 || string.IsNullOrWhiteSpace(body)) return null;
+                        return ParsePending(JObject.Parse(body!)["data"]?["renew"]);
+                    },
+                    readLoginToken: ReadLoginToken,
+                    register: (token, device, ct) => new RustCompanionClient().RegisterAsync(token, device.PushToken, device.DeviceId, ct),
+                    log: msg => SupabaseAuthManager.AppendLog($"[CloudDevice] {msg} ({reason})")).ConfigureAwait(false);
+
+                if (outcome == Outcome.Registered) s_lastRegisteredUtc = DateTime.UtcNow;
+                return outcome;
+            }
+            catch (Exception ex)
+            {
+                SupabaseAuthManager.AppendLog($"[CloudDevice] Renewing failed: {ex.Message} ({reason})");
+                return Outcome.Failed;
+            }
+            finally
+            {
+                Interlocked.Exchange(ref s_running, 0);
+            }
+        }
+
+        /// <summary>The renewal itself, without the platform or Facepunch, for tests.</summary>
+        public static async Task<Outcome> RenewCoreAsync(
+            Func<Task<Pending?>> fetchRegistered,
+            Func<string?> readLoginToken,
+            Func<string, Pending, CancellationToken, Task> register,
+            Action<string> log,
+            CancellationToken ct = default)
+        {
+            var device = await fetchRegistered().ConfigureAwait(false);
+            if (device == null) return Outcome.NothingPending;
+
+            var token = readLoginToken();
+            if (string.IsNullOrWhiteSpace(token)) return Outcome.NoLogin;
+
+            try
+            {
+                await register(token!, device, ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
+            {
+                log($"Facepunch did not accept renewing the cloud's alarm device: {ex.Message}");
+                return Outcome.Refused;
+            }
+
+            log("Renewed the cloud's alarm device with Facepunch.");
+            return Outcome.Registered;
         }
 
         /// <summary>
@@ -85,6 +177,7 @@ namespace RustPlusDesk.Services.Cloud
                     log: msg => SupabaseAuthManager.AppendLog($"[CloudDevice] {msg} ({reason})")).ConfigureAwait(false);
 
                 s_lastFailureUtc = outcome is Outcome.Refused or Outcome.Failed ? DateTime.UtcNow : DateTime.MinValue;
+                if (outcome == Outcome.Registered) s_lastRegisteredUtc = DateTime.UtcNow;
                 return outcome;
             }
             catch (Exception ex)
