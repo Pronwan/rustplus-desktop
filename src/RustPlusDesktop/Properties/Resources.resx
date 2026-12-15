@@ -4007,6 +4007,15 @@ Please pair this server first.</value>
   <data name="UiRestoreLocalBackup" xml:space="preserve">
     <value>Restore local backup</value>
   </data>
+  <data name="UiContinueWithoutRustPlus" xml:space="preserve">
+    <value>Continue without Rust+</value>
+  </data>
+  <data name="UiContinueWithoutRustPlusHint" xml:space="preserve">
+    <value>Use the base builder, raid calculator, genetics lab and the other offline tools. You can sign in later from the sidebar.</value>
+  </data>
+  <data name="UiCloseNotice" xml:space="preserve">
+    <value>Close notice</value>
+  </data>
   <data name="UiReviewAlertsAndRecentServerEvents" xml:space="preserve">
     <value>Alarms, deaths and server events pushed by Rust+.</value>
   </data>

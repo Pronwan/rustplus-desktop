@@ -214,9 +214,9 @@
                         <StackPanel x:Name="PatchNotesContent">
 
                             <!-- ============================================== -->
-                            <!-- v12.1.2 HOTFIX -->
+                            <!-- v12.1.3 HOTFIX -->
                             <!-- ============================================== -->
-                            <Border x:Name="Card_v12_1_2"
+                            <Border x:Name="Card_v12_1_3"
                                     Background="{DynamicResource SurfaceAlt}"
                                     BorderBrush="{DynamicResource Accent}"
                                     BorderThickness="1.5"
@@ -230,8 +230,45 @@
                                             <Border Background="{DynamicResource BrandOrangeBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,10,0">
                                                 <TextBlock Text="LATEST RELEASE" FontSize="{DynamicResource TypeCaption}" FontWeight="Bold" Foreground="White"/>
                                             </Border>
-                                            <TextBlock Text="v12.1.2 | Web Team Chat &amp; Dashboard Switches Through the App"
+                                            <TextBlock Text="v12.1.3 | Team Notices &amp; Using the App Without Rust+"
                                                        FontWeight="Bold" FontSize="18" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Summary Lead Box -->
+                                    <Border Background="{DynamicResource AccentTintBrush}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                                        <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="{DynamicResource TextPrimary}">
+                                            While Facepunch blocks third-party Rust+ apps, you can skip the Rust+ sign-in and keep using the tools that don't need it. News from the team now shows inside the app, in your language.
+                                        </TextBlock>
+                                    </Border>
+
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Continue Without Rust+:</Run>
+                                        The sign-in screen has a button to skip it. The app remembers the choice, and pressing Listen in the pairing panel signs you in whenever you want.
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Team Notices:</Run>
+                                        The notice shown on the website now also appears on the sign-in screen and as a banner at the top of the app. Close it and it stays closed until there is a new one.
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ============================================== -->
+                            <!-- v12.1.2 HOTFIX -->
+                            <!-- ============================================== -->
+                            <Border x:Name="Card_v12_1_2"
+                                    Background="{DynamicResource SurfaceAlt}"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="16"
+                                    Margin="0,0,0,16">
+                                <StackPanel>
+                                    <!-- Header Banner -->
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="v12.1.2 | Web Team Chat &amp; Dashboard Switches Through the App"
+                                                       FontWeight="Bold" FontSize="18" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                         </StackPanel>
                                     </Grid>
 

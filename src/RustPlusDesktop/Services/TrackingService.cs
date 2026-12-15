@@ -133,6 +133,10 @@ public class TrackingSettings
     public bool AnnounceSuspiciousShops { get; set; } = false;
     public bool AnnounceTradeAlerts { get; set; } = false;
     public string SelectedLanguage { get; set; } = "";
+    /// <summary>The user chose to use the app without signing in to Rust+ (offline tools only).</summary>
+    public bool SkipRustPlusLogin { get; set; } = false;
+    /// <summary>Id of the site notice the user closed above the main window.</summary>
+    public string DismissedSiteNoticeId { get; set; } = "";
     public string DiscordWebhookUrl { get; set; } = "";
     public string DiscordWebhookMention { get; set; } = "None";
     public string SmartHomeWebhookUrl { get; set; } = "";
@@ -842,6 +846,16 @@ public static class TrackingService
     {
         get => _settings.AnnouncePlayerAfkReturn;
         set { _settings.AnnouncePlayerAfkReturn = value; SaveDB(); }
+    }
+    public static bool SkipRustPlusLogin
+    {
+        get => _settings.SkipRustPlusLogin;
+        set { _settings.SkipRustPlusLogin = value; SaveDB(); }
+    }
+    public static string DismissedSiteNoticeId
+    {
+        get => _settings.DismissedSiteNoticeId ?? "";
+        set { _settings.DismissedSiteNoticeId = value ?? ""; SaveDB(); }
     }
     public static int AfkAlertMinutes
     {

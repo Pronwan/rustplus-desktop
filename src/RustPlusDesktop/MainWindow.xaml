@@ -403,6 +403,8 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <!--  Site notice banner (same as the website's), until closed  -->
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <!--  Global chat ticker. A row rather than an overlay, so it never covers a tab.  -->
             <RowDefinition Height="Auto" />
@@ -888,9 +890,62 @@
             </ui:TitleBar>
         </Border>
 
+        <!--  The team's site notice above the main window; the sign-in overlay shows it instead while open  -->
+        <Border
+            Grid.Row="1"
+            Padding="16,10"
+            Background="{Binding SiteNoticeBackground}"
+            BorderBrush="{Binding SiteNoticeBorderBrush}"
+            BorderThickness="0,0,0,2"
+            FlowDirection="{Binding SiteNoticeFlowDirection}"
+            Visibility="{Binding ShowSiteNoticeBanner, Converter={StaticResource BoolToVisibility}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:SymbolIcon
+                    Margin="0,1,12,0"
+                    VerticalAlignment="Top"
+                    FontSize="22"
+                    Foreground="{Binding SiteNoticeAccent}"
+                    Symbol="Warning24" />
+                <StackPanel Grid.Column="1">
+                    <TextBlock
+                        FontSize="14"
+                        FontWeight="Bold"
+                        Foreground="{Binding SiteNoticeAccent}"
+                        Text="{Binding SiteNoticeTitle}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        FontSize="13"
+                        Foreground="#FFF7ED"
+                        TextWrapping="Wrap">
+                        <Run Text="{Binding SiteNoticeBody, Mode=OneWay}" />
+                        <Hyperlink Click="BtnSiteNoticeLink_Click" Foreground="{Binding SiteNoticeAccent}">
+                            <Run FontWeight="SemiBold" Text="{Binding SiteNoticeLinkText, Mode=OneWay}" />
+                        </Hyperlink>
+                    </TextBlock>
+                </StackPanel>
+                <ui:Button
+                    Grid.Column="2"
+                    Margin="12,0,0,0"
+                    Padding="6"
+                    VerticalAlignment="Top"
+                    Appearance="Transparent"
+                    Click="BtnSiteNoticeClose_Click"
+                    Foreground="{Binding SiteNoticeAccent}"
+                    Icon="{ui:SymbolIcon Symbol=Dismiss20}"
+                    ToolTip="{DynamicResource UiCloseNotice}"
+                    AutomationProperties.Name="{DynamicResource UiCloseNotice}" />
+            </Grid>
+        </Border>
+
         <Grid
             x:Name="Root"
-            Grid.Row="1"
+            Grid.Row="2"
             Loaded="SidebarViewport_Loaded"
             SizeChanged="SidebarViewport_SizeChanged"
             Margin="0">
@@ -11383,9 +11438,11 @@
                 IsHitTestVisible="True"
                 Visibility="{Binding ShowLoginOverlay, Converter={StaticResource BoolToVisibility}}">
 
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <Border
                     Width="450"
                     Padding="40"
+                    Margin="0,24"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Background="{DynamicResource Surface}"
@@ -11401,6 +11458,38 @@
                     </Border.Effect>
 
                     <StackPanel>
+                        <!--  The team's site notice (same as the website), e.g. Facepunch blocking third-party apps  -->
+                        <Border
+                            Margin="0,0,0,24"
+                            Padding="14,12"
+                            Background="{Binding SiteNoticeBackground}"
+                            BorderBrush="{Binding SiteNoticeBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            FlowDirection="{Binding SiteNoticeFlowDirection}"
+                            Visibility="{Binding HasSiteNotice, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel>
+                                <TextBlock
+                                    FontSize="15"
+                                    FontWeight="Bold"
+                                    Foreground="{Binding SiteNoticeAccent}"
+                                    Text="{Binding SiteNoticeTitle}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,6,0,0"
+                                    FontSize="13"
+                                    Foreground="#FFF7ED"
+                                    LineHeight="19"
+                                    Text="{Binding SiteNoticeBody}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock Margin="0,6,0,0" Visibility="{Binding HasSiteNoticeLink, Converter={StaticResource BoolToVisibility}}">
+                                    <Hyperlink Click="BtnSiteNoticeLink_Click" Foreground="{Binding SiteNoticeAccent}">
+                                        <Run FontWeight="SemiBold" Text="{Binding SiteNoticeLinkText, Mode=OneWay}" />
+                                    </Hyperlink>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
                         <!--  Icon / Brand  -->
                         <Border
                             Width="80"
@@ -11485,6 +11574,28 @@
                             </ui:Button.Content>
                         </ui:Button>
 
+                        <!--  Many tools work without Rust+: let people in without signing in  -->
+                        <ui:Button
+                            x:Name="BtnOverlaySkipLogin"
+                            Height="40"
+                            Margin="0,12,0,0"
+                            HorizontalAlignment="Stretch"
+                            Appearance="Secondary"
+                            Click="BtnOverlaySkipLogin_Click"
+                            FontSize="14"
+                            Icon="{ui:SymbolIcon Symbol=ArrowRight24}">
+                            <ui:Button.Content>
+                                <TextBlock Margin="8,0,0,0" Text="{DynamicResource UiContinueWithoutRustPlus}" />
+                            </ui:Button.Content>
+                        </ui:Button>
+                        <TextBlock
+                            Margin="0,6,0,0"
+                            FontSize="{DynamicResource TypeCaption}"
+                            Foreground="{DynamicResource TextCaption}"
+                            Text="{DynamicResource UiContinueWithoutRustPlusHint}"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap" />
+
                         <TextBlock
                             Margin="0,20,0,0"
                             FontSize="{DynamicResource TypeCaption}"
@@ -11493,6 +11604,7 @@
                             TextAlignment="Center" />
                     </StackPanel>
                 </Border>
+                </ScrollViewer>
             </Grid>
 
             <!--  Player Wipe Tracker Overlay. This and the full-screen tools below start at the rail's 64px, so the rail stays visible and usable.  -->
@@ -11699,9 +11811,9 @@
         -->
         <chat:GlobalChatTicker
             x:Name="GlobalChatTickerStrip"
-            Grid.Row="2"
+            Grid.Row="3"
             Visibility="Collapsed" />
-        <Grid x:Name="ServerManagerOverlay" Grid.RowSpan="3" Panel.ZIndex="19000"
+        <Grid x:Name="ServerManagerOverlay" Grid.RowSpan="4" Panel.ZIndex="19000"
               Background="#AA000000" Visibility="Collapsed" MouseLeftButtonDown="ServerManagerBackdrop_MouseLeftButtonDown"
               KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle" FocusManager.IsFocusScope="True">
             <Border Width="620" MaxHeight="540" Margin="24" Padding="20"
