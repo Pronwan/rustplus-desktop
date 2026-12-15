@@ -251,8 +251,12 @@
                                         Team, clan, server info and game time are asked for less often. Team changes such as deaths and players coming online still show at once, and shop requests are switched off for now.
                                     </TextBlock>
                                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
-                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Locked Logins:</Run>
-                                        If Facepunch reports your login as locked, the app waits 30 minutes before it tries again on its own.
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; No Retrying When Facepunch Does Not Answer:</Run>
+                                        If Facepunch accepts the connection but does not answer, the app no longer keeps trying on its own. It shows a notice with a Retry button under the server list. A server that is restarting is still retried, less and less often.
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" LineHeight="19">
+                                        <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">&#x2022; Saved Map While Offline:</Run>
+                                        When Rust+ cannot be reached, the saved map of the server is no longer blurred and can be used, including the 3D map.
                                     </TextBlock>
                                 </StackPanel>
                             </Border>
