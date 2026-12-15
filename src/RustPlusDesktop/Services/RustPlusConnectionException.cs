@@ -19,6 +19,10 @@ public sealed class RustPlusConnectionException(ConnectionFailureKind kind, stri
         return ConnectionFailureKind.Unavailable;
     }
 
+    /// <summary>Facepunch refused the socket outright: 423 Locked or 429 Too Many Requests.</summary>
+    internal static bool IsRefusal(Exception error) =>
+        Regex.IsMatch(error.ToString(), @"(?<!\d)(423|429)(?!\d)");
+
     internal static bool IsLoginRejection(Exception error) =>
         Regex.IsMatch(error.ToString(), @"(?<!\d)(401|403)(?!\d)");
 

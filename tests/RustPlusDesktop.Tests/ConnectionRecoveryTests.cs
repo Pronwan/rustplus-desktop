@@ -39,6 +39,17 @@ public class ConnectionRecoveryTests
     }
 
     [TestMethod]
+    public void RefusedConnection_IsNeverRetriedAutomatically()
+    {
+        Assert.IsFalse(RustPlusConnectionException.CanRetry(ConnectionFailureKind.Refused));
+        Assert.IsTrue(RustPlusConnectionException.IsRefusal(new Exception("The server returned status code '423' (Locked).")));
+        Assert.IsTrue(RustPlusConnectionException.IsRefusal(new Exception("HTTP 429 Too Many Requests")));
+        Assert.IsFalse(RustPlusConnectionException.IsRefusal(new Exception("Unable to connect: 4230 ms elapsed")));
+        // A server that is down is reported by the relay and still retried.
+        Assert.IsTrue(RustPlusConnectionException.CanRetry(RustPlusConnectionException.FromServerError("connection_error")));
+    }
+
+    [TestMethod]
     public async Task BackgroundRound_TriesOnce_WithoutQuickRetries()
     {
         int attempts = 0;

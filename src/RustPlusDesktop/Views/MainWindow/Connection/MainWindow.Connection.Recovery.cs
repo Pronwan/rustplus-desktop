@@ -13,7 +13,7 @@ public partial class MainWindow
     private int _connectionAttemptsActive;
     private bool _connectionRecoveryHooksAdded;
 
-    private async Task<bool> RunConnectionAttemptsAsync(bool full, bool silent = true, bool showBusy = true, int tries = 3)
+    private async Task<bool> RunConnectionAttemptsAsync(bool full, bool silent = true, bool showBusy = true, int tries = 1)
     {
         var profile = _vm.Selected;
         if (profile == null) return false;
@@ -70,11 +70,6 @@ public partial class MainWindow
         {
             for (int round = 0; ; round++)
             {
-                if (await IsRustPlusLoginRefusedAsync(profile))
-                {
-                    AppendLog("[connection] Paused: Facepunch refuses this Rust+ login. Use Retry once it is lifted.");
-                    return;
-                }
                 int seconds = AutoReconnectDelaysSeconds[Math.Min(round, AutoReconnectDelaysSeconds.Length - 1)];
                 AppendLog($"[connection] Still unreachable; next try in {seconds}s.");
                 profile.IsReconnecting = true;
@@ -104,49 +99,6 @@ public partial class MainWindow
         {
             _backgroundRetryActive = false;
             profile.IsReconnecting = false;
-        }
-    }
-
-    private static readonly TimeSpan LoginCheckInterval = TimeSpan.FromMinutes(10);
-    private DateTime _lastLoginCheckUtc = DateTime.MinValue;
-
-    /// <summary>
-    /// Whether Facepunch refuses the Rust+ login itself, so that reconnecting cannot help: a locked login (423)
-    /// opens a socket that never answers, which looks like an unreachable server and was retried forever. Asks
-    /// Facepunch at most every 10 minutes, with the same login check the official app runs. A login Facepunch
-    /// rejects (403) turns into "Sign in again"; a locked one pauses automatic reconnects for 30 minutes.
-    /// </summary>
-    private async Task<bool> IsRustPlusLoginRefusedAsync(ServerProfile profile)
-    {
-        if (RustPlusLoginLock.IsLocked) return true;
-        if (DateTime.UtcNow - _lastLoginCheckUtc < LoginCheckInterval) return false;
-        _lastLoginCheckUtc = DateTime.UtcNow;
-
-        RustPlusTokenCheckResult result;
-        try { result = await CompanionAuthManager.Provider.CheckTokenStatusAsync(); }
-        catch (Exception ex)
-        {
-            AppendLog("[connection] Could not check the Rust+ login: " + ex.Message);
-            return false;
-        }
-
-        AppendLog($"[connection] Rust+ login check: {result.Status} - {result.Message}");
-        switch (result.Status)
-        {
-            case RustPlusTokenStatus.Valid:
-                RustPlusLoginLock.Clear();
-                return false;
-            case RustPlusTokenStatus.LoggedOutOrInvalid:
-            case RustPlusTokenStatus.Expired:
-                profile.ConnectionFailure = ConnectionFailureKind.SignInRequired;
-                _vm.NotifyDevicesChanged();
-                return true;
-            default:
-                if (!RustPlusLoginLock.Observe(result.Message)) return false;
-                ShowInfoSnackbar(Properties.Resources.GetString("ConnectionLoginLockedTitle"),
-                    Properties.Resources.GetString("ConnectionLoginLockedDescription"),
-                    Wpf.Ui.Controls.ControlAppearance.Caution);
-                return true;
         }
     }
 

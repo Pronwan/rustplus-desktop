@@ -4579,6 +4579,9 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
         async Task<(bool ok, string? err, bool isDenied)> TryAsync(RustPlusConnection connection, string route)
         {
             bool connectDenied = false;
+            // Whether the socket opened: silence on an open socket means Facepunch does not answer this login,
+            // while a socket that never opened is a network or service problem.
+            bool opened = false;
 
             // Each try may take 5 s to open, and a socket that did not open is
             // tried three times (1 s, then 2 s apart). A rejected login or player token is not retried.
@@ -4594,10 +4597,12 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
                         using var connectCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                         connectCts.CancelAfter(RustPlusProtocol.ConnectTimeout);
                         await api.ConnectAsync(connectCts.Token);
+                        opened = true;
                         break;
                     }
                     catch (Exception ex) when (!ct.IsCancellationRequested && attempt < RustPlusProtocol.ConnectAttempts
-                        && !RustPlusConnectionException.IsLoginRejection(ex) && !IsAccessDeniedError(ex))
+                        && !RustPlusConnectionException.IsLoginRejection(ex) && !IsAccessDeniedError(ex)
+                        && !RustPlusConnectionException.IsRefusal(ex))
                     {
                         _log($"[connect] The socket did not open ({ex.Message}); try {attempt + 1}/{RustPlusProtocol.ConnectAttempts} in {attempt}s.");
                         try { api.Dispose(); } catch { }
@@ -4619,6 +4624,11 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
                     connectDenied = true;
                     return (false, "418 (Access Denied / Invalid Player Token)", true);
                 }
+                if (RustPlusConnectionException.IsRefusal(ex))
+                {
+                    routeFailure = ConnectionFailureKind.Refused;
+                    return (false, "Refused by Facepunch: " + ex.Message, false);
+                }
             }
 
             // Verify connection
@@ -4629,7 +4639,11 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
 
                 var infoTask = _api.GetInfoAsync();
                 var done = await Task.WhenAny(infoTask, Task.Delay(7000, cts.Token));
-                if (done != infoTask) return (false, "Timeout", connectDenied);
+                if (done != infoTask)
+                {
+                    if (opened) routeFailure = ConnectionFailureKind.Refused;
+                    return (false, opened ? "Timeout: the socket opened but Facepunch did not answer" : "Timeout", connectDenied);
+                }
 
                 var info = infoTask.Result;
                 if (info?.IsSuccess == true)
@@ -4649,7 +4663,9 @@ public sealed partial class RustPlusClientReal : IRustPlusClient, IDisposable
             catch (Exception ex)
             {
                 ct.ThrowIfCancellationRequested();
-                routeFailure = RustPlusConnectionException.Classify(ex);
+                routeFailure = opened && ex is TimeoutException or OperationCanceledException
+                    ? ConnectionFailureKind.Refused
+                    : RustPlusConnectionException.Classify(ex);
                 bool isDenied = connectDenied || IsAccessDeniedError(ex);
                 return (false, ex.Message, isDenied);
             }

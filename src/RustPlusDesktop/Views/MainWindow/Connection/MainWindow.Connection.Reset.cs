@@ -407,9 +407,9 @@ public partial class MainWindow
             for (int round = 0; !success; round++)
             {
                 if (!StillWanted()) return;
-                if (await IsRustPlusLoginRefusedAsync(reconnectProfile))
+                if (RustPlusLoginLock.IsLocked)
                 {
-                    AppendLog("[auto-reconnect] Paused: Facepunch refuses this Rust+ login.");
+                    AppendLog("[auto-reconnect] Paused: Facepunch reports this Rust+ login as locked (HTTP 423).");
                     return;
                 }
                 var failure = reconnectProfile.ConnectionFailure;
