@@ -389,7 +389,9 @@ namespace RustPlusDesk.Views
             var profile = _vm.Selected;
             int selectionVersion = _mapSelectionVersion;
             bool isPlaceholder = profile != null && !string.IsNullOrEmpty(profile.LocalMapFilePath);
-            if (profile == null || (!profile.IsFullConnected && !isPlaceholder))
+            // Rust+ cannot be reached but the saved map is shown: build the 3D map from that saved map.
+            bool savedMapWhileUnreachable = profile is { ShowsConnectionIssue: true } && _vm.HasMapImage;
+            if (profile == null || (!profile.IsFullConnected && !isPlaceholder && !savedMapWhileUnreachable))
             {
                 AppendLog("[3D Map] Fully connect to a server or select an imported offline map before building a local 3D map.");
                 return;
@@ -510,7 +512,7 @@ namespace RustPlusDesk.Views
             if (selectionVersion != _mapSelectionVersion || !ReferenceEquals(_vm.Selected, profile)) return null;
 
 #if HD_CAMERAS
-            if (result.NeedsManualMapSelection && !offlineOnly && _rust is RustPlusClientReal levelClient)
+            if (result.NeedsManualMapSelection && !offlineOnly && profile.IsFullConnected && _rust is RustPlusClientReal levelClient)
             {
                 string? levelPath = null;
                 try
@@ -878,7 +880,8 @@ namespace RustPlusDesk.Views
             SetMapViewButtonState(BtnMiniMap, miniActive);
             var profile = _vm.Selected;
             BtnOpen3DMap.IsEnabled = profile != null
-                && (profile.IsFullConnected || !string.IsNullOrEmpty(profile.LocalMapFilePath))
+                && (profile.IsFullConnected || !string.IsNullOrEmpty(profile.LocalMapFilePath)
+                    || (profile.ShowsConnectionIssue && _vm.HasMapImage))
                 && !_isMap3DPreparing;
             BtnFitMap.IsEnabled = !_isMap3DActive;
             BtnOpen3DMap.Content = _isMap3DPreparing ? "..." : "3D";

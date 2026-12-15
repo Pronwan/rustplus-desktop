@@ -6769,6 +6769,8 @@ You can find more information on the server's official website:
   <data name="ConnectionReconnecting" xml:space="preserve"><value>Reconnecting…</value></data>
   <data name="ConnectionUnavailableTitle" xml:space="preserve"><value>Rust+ unavailable</value></data>
   <data name="ConnectionUnavailableDescription" xml:space="preserve"><value>Unable to reach Rust+. The server, your network, or the companion service may be unavailable. Check your connection and retry.</value></data>
+  <data name="ConnectionLoginLockedTitle" xml:space="preserve"><value>Rust+ login locked</value></data>
+  <data name="ConnectionLoginLockedDescription" xml:space="preserve"><value>Facepunch currently refuses your Rust+ login, so the app stops reconnecting on its own. Press Retry to try again later; the offline tools still work.</value></data>
   <data name="ConnectionServerErrorTitle" xml:space="preserve"><value>Server error</value></data>
   <data name="ConnectionServerErrorDescription" xml:space="preserve"><value>The Rust server returned an error. You can retry the connection.</value></data>
   <data name="ConnectionUnsupportedTitle" xml:space="preserve"><value>Feature unavailable</value></data>

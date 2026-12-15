@@ -44,9 +44,9 @@ public sealed class RustPlusConnectionException(ConnectionFailureKind kind, stri
 
     internal static async System.Threading.Tasks.Task<bool> RetryAsync(
         Func<System.Threading.Tasks.Task<bool>> attempt, Func<bool> isCurrent,
-        Func<ConnectionFailureKind?> failure, Func<int, System.Threading.Tasks.Task> wait)
+        Func<ConnectionFailureKind?> failure, Func<int, System.Threading.Tasks.Task> wait, int tries = 3)
     {
-        for (int index = 0; index < 3 && isCurrent(); index++)
+        for (int index = 0; index < tries && isCurrent(); index++)
         {
             if (index > 0)
             {

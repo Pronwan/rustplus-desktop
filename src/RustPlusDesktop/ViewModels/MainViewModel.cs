@@ -265,7 +265,9 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     public bool IsMapPreviewVisible => HasMapImage && !IsFullConnectRequested && Selected is { IsFullConnected: false } profile
-        && profile.Port != 0 && profile.PlayerToken != "offline";
+        && profile.Port != 0 && profile.PlayerToken != "offline"
+        // Rust+ cannot be reached: the saved map is freed to use, rather than kept blurred behind the connect card.
+        && !profile.ShowsConnectionIssue;
     public bool IsConnectionLoading
     {
         get => _isConnectionLoading;
@@ -637,7 +639,8 @@ public class MainViewModel : INotifyPropertyChanged
     private void SelectedProfile_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(ServerProfile.IsConnected) or nameof(ServerProfile.IsFullConnected)
-            or nameof(ServerProfile.Port) or nameof(ServerProfile.PlayerToken))
+            or nameof(ServerProfile.Port) or nameof(ServerProfile.PlayerToken)
+            or nameof(ServerProfile.ShowsConnectionIssue))
             OnPropertyChanged(nameof(IsMapPreviewVisible));
         if (e.PropertyName == nameof(ServerProfile.WipeTime))
             UpdateServerWipe();

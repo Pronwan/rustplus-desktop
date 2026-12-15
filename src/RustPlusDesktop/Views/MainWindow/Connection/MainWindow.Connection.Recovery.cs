@@ -13,7 +13,7 @@ public partial class MainWindow
     private int _connectionAttemptsActive;
     private bool _connectionRecoveryHooksAdded;
 
-    private async Task<bool> RunConnectionAttemptsAsync(bool full, bool silent = true, bool showBusy = true)
+    private async Task<bool> RunConnectionAttemptsAsync(bool full, bool silent = true, bool showBusy = true, int tries = 3)
     {
         var profile = _vm.Selected;
         if (profile == null) return false;
@@ -40,7 +40,7 @@ public partial class MainWindow
                 profile.IsReconnecting = true;
                 AppendLog($"[connection] Retrying in {milliseconds / 1000}s...");
                 await Task.Delay(milliseconds);
-            });
+            }, tries);
             return connected;
         }
         finally
@@ -70,6 +70,11 @@ public partial class MainWindow
         {
             for (int round = 0; ; round++)
             {
+                if (await IsRustPlusLoginRefusedAsync(profile))
+                {
+                    AppendLog("[connection] Paused: Facepunch refuses this Rust+ login. Use Retry once it is lifted.");
+                    return;
+                }
                 int seconds = AutoReconnectDelaysSeconds[Math.Min(round, AutoReconnectDelaysSeconds.Length - 1)];
                 AppendLog($"[connection] Still unreachable; next try in {seconds}s.");
                 profile.IsReconnecting = true;
@@ -77,7 +82,8 @@ public partial class MainWindow
                 if (!StillWanted() || profile.IsConnected) return;
                 // Another attempt (the Retry button, the network coming back, the lost-connection recovery) is on it.
                 if (_connectionAttemptsActive > 0 || _connectionActionPending || _isReconnecting) continue;
-                if (await RunConnectionAttemptsAsync(full))
+                // One try per round: the quick retries already ran when the connection first failed.
+                if (await RunConnectionAttemptsAsync(full, tries: 1))
                 {
                     AppendLog("[connection] Reconnected.");
                     return;
@@ -101,6 +107,49 @@ public partial class MainWindow
         }
     }
 
+    private static readonly TimeSpan LoginCheckInterval = TimeSpan.FromMinutes(10);
+    private DateTime _lastLoginCheckUtc = DateTime.MinValue;
+
+    /// <summary>
+    /// Whether Facepunch refuses the Rust+ login itself, so that reconnecting cannot help: a locked login (423)
+    /// opens a socket that never answers, which looks like an unreachable server and was retried forever. Asks
+    /// Facepunch at most every 10 minutes, with the same login check the official app runs. A login Facepunch
+    /// rejects (403) turns into "Sign in again"; a locked one pauses automatic reconnects for 30 minutes.
+    /// </summary>
+    private async Task<bool> IsRustPlusLoginRefusedAsync(ServerProfile profile)
+    {
+        if (RustPlusLoginLock.IsLocked) return true;
+        if (DateTime.UtcNow - _lastLoginCheckUtc < LoginCheckInterval) return false;
+        _lastLoginCheckUtc = DateTime.UtcNow;
+
+        RustPlusTokenCheckResult result;
+        try { result = await CompanionAuthManager.Provider.CheckTokenStatusAsync(); }
+        catch (Exception ex)
+        {
+            AppendLog("[connection] Could not check the Rust+ login: " + ex.Message);
+            return false;
+        }
+
+        AppendLog($"[connection] Rust+ login check: {result.Status} - {result.Message}");
+        switch (result.Status)
+        {
+            case RustPlusTokenStatus.Valid:
+                RustPlusLoginLock.Clear();
+                return false;
+            case RustPlusTokenStatus.LoggedOutOrInvalid:
+            case RustPlusTokenStatus.Expired:
+                profile.ConnectionFailure = ConnectionFailureKind.SignInRequired;
+                _vm.NotifyDevicesChanged();
+                return true;
+            default:
+                if (!RustPlusLoginLock.Observe(result.Message)) return false;
+                ShowInfoSnackbar(Properties.Resources.GetString("ConnectionLoginLockedTitle"),
+                    Properties.Resources.GetString("ConnectionLoginLockedDescription"),
+                    Wpf.Ui.Controls.ControlAppearance.Caution);
+                return true;
+        }
+    }
+
     private void RecordConnectionFailure(ServerProfile profile, Exception error)
     {
         var kind = RustPlusConnectionException.Classify(error);
@@ -108,6 +157,8 @@ public partial class MainWindow
         if (kind is not (ConnectionFailureKind.Unsupported or ConnectionFailureKind.ServerError)) profile.IsConnected = false;
         profile.ConnectionFailure = kind;
         _vm.NotifyDevicesChanged();
+        // The saved map is freed while Rust+ is unreachable, so its 3D button may open now.
+        Dispatcher.BeginInvoke(UpdateMapViewSelector);
     }
 
     // Apart from the click handler because the auth provider's type lives in RustPlus.Auth.dll:

@@ -471,7 +471,7 @@
                                             <DataTrigger Binding="{Binding Selected.IsFullConnected}" Value="True"><Setter Property="Fill" Value="{DynamicResource SuccessTextBrush}" /></DataTrigger>
                                             <DataTrigger Binding="{Binding IsConnectionLoading}" Value="True"><Setter Property="Fill" Value="{DynamicResource StatusWarning}" /></DataTrigger>
                                             <DataTrigger Binding="{Binding IsSoftConnecting}" Value="True"><Setter Property="Fill" Value="{DynamicResource StatusWarning}" /></DataTrigger>
-                                            <DataTrigger Binding="{Binding Selected.HasConnectionIssue}" Value="True"><Setter Property="Fill" Value="{DynamicResource StatusWarning}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Selected.ShowsConnectionIssue}" Value="True"><Setter Property="Fill" Value="{DynamicResource StatusWarning}" /></DataTrigger>
                                             <DataTrigger Binding="{Binding Selected.IsReconnecting}" Value="True"><Setter Property="Fill" Value="{DynamicResource StatusWarning}" /></DataTrigger>
                                             <DataTrigger Binding="{Binding Selected.IsAccessDenied}" Value="True"><Setter Property="Fill" Value="{DynamicResource WarnOrangeBrush}" /></DataTrigger>
                                         </Style.Triggers>
@@ -1385,7 +1385,7 @@
                                                         <DataTrigger Binding="{Binding IsSoftConnecting}" Value="True"><Setter Property="Text" Value="{DynamicResource StatusConnecting}" /><Setter Property="Foreground" Value="{DynamicResource StatusWarning}" /></DataTrigger>
                                                         <DataTrigger Binding="{Binding IsDeviceSubscribePriming}" Value="True"><Setter Property="Text" Value="{DynamicResource StatusConnecting}" /><Setter Property="Foreground" Value="{DynamicResource StatusWarning}" /></DataTrigger>
                                                         <DataTrigger Binding="{Binding IsInitializing}" Value="True"><Setter Property="Text" Value="{DynamicResource StatusInitializing}" /><Setter Property="Foreground" Value="{DynamicResource StatusWarning}" /></DataTrigger>
-                                                        <DataTrigger Binding="{Binding Selected.HasConnectionIssue}" Value="True"><Setter Property="Text" Value="{Binding Selected.ConnectionIssueTitle}" /><Setter Property="Foreground" Value="{DynamicResource StatusWarning}" /><Setter Property="ToolTip" Value="{Binding Selected.ConnectionIssueDescription}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Selected.ShowsConnectionIssue}" Value="True"><Setter Property="Text" Value="{Binding Selected.ConnectionIssueTitle}" /><Setter Property="Foreground" Value="{DynamicResource StatusWarning}" /><Setter Property="ToolTip" Value="{Binding Selected.ConnectionIssueDescription}" /></DataTrigger>
                                                         <DataTrigger Binding="{Binding Selected.IsReconnecting}" Value="True"><Setter Property="Text" Value="{DynamicResource ConnectionReconnecting}" /><Setter Property="Foreground" Value="{DynamicResource StatusWarning}" /></DataTrigger>
                                                         <DataTrigger Binding="{Binding Selected.IsAccessDenied}" Value="True"><Setter Property="Text" Value="{Binding Selected.ConnectionIssueTitle}" /><Setter Property="Foreground" Value="{DynamicResource WarnOrangeBrush}" /><Setter Property="ToolTip" Value="{Binding Selected.ConnectionIssueDescription}" /></DataTrigger>
                                                     </Style.Triggers>
@@ -1460,7 +1460,7 @@
                                 </Grid>
                                 <Border x:Name="ConnectionIssuePanel" Margin="0,6,0,0" Padding="10" CornerRadius="{DynamicResource RadiusCard}"
                                         Background="{DynamicResource FillInset}" BorderBrush="{DynamicResource StrokeDefault}" BorderThickness="1"
-                                        Visibility="{Binding Selected.HasConnectionIssue, Converter={StaticResource BoolToVisibility}}">
+                                        Visibility="{Binding Selected.ShowsConnectionIssue, Converter={StaticResource BoolToVisibility}}">
                                     <StackPanel>
                                         <TextBlock Text="{Binding Selected.ConnectionIssueTitle}" FontWeight="SemiBold" Foreground="{DynamicResource StatusWarning}" FontSize="{DynamicResource TypeCaption}" />
                                         <TextBlock Text="{Binding Selected.ConnectionIssueDescription}" TextWrapping="Wrap" Margin="0,4,0,8" FontSize="{DynamicResource TypeCaption}" Foreground="{DynamicResource TextSubtle}" />
@@ -7709,6 +7709,9 @@
                                     <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding HasMapImage}" Value="True" /><Condition Binding="{Binding IsFullConnectRequested}" Value="True" /></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Collapsed" /></MultiDataTrigger>
                                     <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding HasMapImage}" Value="True" /><Condition Binding="{Binding Selected.Port}" Value="0" /></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Collapsed" /></MultiDataTrigger>
                                     <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding HasMapImage}" Value="True" /><Condition Binding="{Binding Selected.PlayerToken}" Value="offline" /></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Collapsed" /></MultiDataTrigger>
+                                    <!-- Rust+ cannot be reached: free the saved map (and the 3D map) instead of blocking it; the issue
+                                         and its Retry stay in the panel under the server list. -->
+                                    <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding HasMapImage}" Value="True" /><Condition Binding="{Binding Selected.ShowsConnectionIssue}" Value="True" /></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Collapsed" /></MultiDataTrigger>
                                 </Style.Triggers>
                             </Style></Border.Style>
                             <Border
@@ -7743,7 +7746,7 @@
                                         <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="{DynamicResource ReadyToExploreMap}" /><Style.Triggers>
                                             <DataTrigger Binding="{Binding Selected.IsConnected}" Value="True"><Setter Property="Text" Value="{DynamicResource StatusDevicesActive}" /></DataTrigger>
                                             <DataTrigger Binding="{Binding IsInitializing}" Value="True"><Setter Property="Text" Value="{DynamicResource StatusInitializing}" /></DataTrigger>
-                                            <DataTrigger Binding="{Binding Selected.HasConnectionIssue}" Value="True"><Setter Property="Text" Value="{Binding Selected.ConnectionIssueTitle}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Selected.ShowsConnectionIssue}" Value="True"><Setter Property="Text" Value="{Binding Selected.ConnectionIssueTitle}" /></DataTrigger>
                                         </Style.Triggers></Style></TextBlock.Style>
                                     </TextBlock>
                                     <TextBlock
@@ -7756,13 +7759,13 @@
                                             <DataTrigger Binding="{Binding HasMapImage}" Value="True"><Setter Property="Text" Value="{DynamicResource CachedMapConnectHint}" /></DataTrigger>
                                             <DataTrigger Binding="{Binding Selected.IsConnected}" Value="True"><Setter Property="Text" Value="{DynamicResource SoftConnectMapHint}" /></DataTrigger>
                                             <DataTrigger Binding="{Binding IsInitializing}" Value="True"><Setter Property="Text" Value="{DynamicResource MapSetupHint}" /></DataTrigger>
-                                            <DataTrigger Binding="{Binding Selected.HasConnectionIssue}" Value="True"><Setter Property="Text" Value="{Binding Selected.ConnectionIssueDescription}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Selected.ShowsConnectionIssue}" Value="True"><Setter Property="Text" Value="{Binding Selected.ConnectionIssueDescription}" /></DataTrigger>
                                         </Style.Triggers></Style></TextBlock.Style>
                                     </TextBlock>
 
                                     <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
                                         <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
-                                            <DataTrigger Binding="{Binding Selected.HasConnectionIssue}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Selected.ShowsConnectionIssue}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
                                         </Style.Triggers></Style></StackPanel.Style>
                                         <ui:Button
                                             x:Name="MapUiBtnConnect"
@@ -7800,7 +7803,7 @@
 
                                     <ui:Button x:Name="MapConnectionRecoveryButton" Content="{Binding Selected.ConnectionRecoveryAction}" Click="BtnConnectionRecovery_Click"
                                                Appearance="Primary" HorizontalAlignment="Center" Padding="16,8"
-                                               Visibility="{Binding Selected.HasConnectionIssue, Converter={StaticResource BoolToVisibility}}">
+                                               Visibility="{Binding Selected.ShowsConnectionIssue, Converter={StaticResource BoolToVisibility}}">
                                         <ui:Button.Style><Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}"><Style.Triggers>
                                             <DataTrigger Binding="{Binding Selected.IsReconnecting}" Value="True"><Setter Property="IsEnabled" Value="False" /></DataTrigger>
                                         </Style.Triggers></Style></ui:Button.Style>

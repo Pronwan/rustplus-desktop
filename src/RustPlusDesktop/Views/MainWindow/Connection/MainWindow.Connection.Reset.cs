@@ -40,7 +40,7 @@ public partial class MainWindow
             _vm.IsFullConnectRequested = false;
             foreach (var profile in _vm.Servers)
             {
-                profile.ConnectionFailure = null;
+                profile.ClearConnectionIssue();
                 profile.IsReconnecting = false;
                 profile.WantsFullConnection = false;
             }
@@ -407,9 +407,9 @@ public partial class MainWindow
             for (int round = 0; !success; round++)
             {
                 if (!StillWanted()) return;
-                if (RustPlusLoginLock.IsLocked)
+                if (await IsRustPlusLoginRefusedAsync(reconnectProfile))
                 {
-                    AppendLog("[auto-reconnect] Paused: Facepunch reports this Rust+ login as locked (HTTP 423).");
+                    AppendLog("[auto-reconnect] Paused: Facepunch refuses this Rust+ login.");
                     return;
                 }
                 var failure = reconnectProfile.ConnectionFailure;
@@ -448,6 +448,9 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Waits between automatic reconnects: quick at first, then once a minute.</summary>
-    private static readonly int[] AutoReconnectDelaysSeconds = { 15, 30, 60 };
+    /// <summary>
+    /// Waits between automatic reconnects: quick at first for a server that restarts, then longer and longer up
+    /// to 10 minutes, so an app that Facepunch does not answer stops sending three connects a minute forever.
+    /// </summary>
+    private static readonly int[] AutoReconnectDelaysSeconds = { 15, 30, 60, 120, 300, 600 };
 }

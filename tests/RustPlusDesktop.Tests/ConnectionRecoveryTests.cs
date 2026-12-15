@@ -39,6 +39,17 @@ public class ConnectionRecoveryTests
     }
 
     [TestMethod]
+    public async Task BackgroundRound_TriesOnce_WithoutQuickRetries()
+    {
+        int attempts = 0;
+        bool success = await RustPlusConnectionException.RetryAsync(() => { attempts++; return Task.FromResult(false); },
+            () => true, () => ConnectionFailureKind.Unavailable,
+            _ => throw new AssertFailedException("A single try must not wait."), tries: 1);
+        Assert.IsFalse(success);
+        Assert.AreEqual(1, attempts);
+    }
+
+    [TestMethod]
     public async Task SuccessfulRetry_StopsImmediately()
     {
         int attempts = 0;
