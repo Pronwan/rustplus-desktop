@@ -65,6 +65,52 @@ Facepunch no longer accepts connections from cloud servers to Rust servers. From
 [![YouTube Video](./docs/media/app/Images/RustPlus_V4_Thumbnail.png)](https://youtu.be/tmbAn3lIKmM)
 *(click the image to watch on YouTube)*
 
+## ✨ Rust+ Desktop v13.0.0 — Official Rust+ API Switch
+
+We're back! **Rust+ Desktop v13.0.0** has been rebuilt to run **exclusively on Facepunch's official Rust+ interface (read-only)**. All of your favourite features stay right where you expect them — while staying fully aligned with Facepunch's official API rules.
+
+> **IMPORTANT — Recommended Upgrade Method:**
+> Please close any running older version of Rust+ Desktop first, then download **`RustPlusDesk-Setup.exe`** below and install it directly over your existing installation. Updating via the installer prevents older versions from attempting legacy third-party connections on startup.
+
+*A full release walkthrough video will follow tomorrow!*
+
+---
+
+### :closed_lock_with_key: Official API Only & Local-First Privacy
+
+- **Official Login Flow:** Sign in directly through the official Rust+ login flow inside the app.
+- **No Cloud Token Storage:** Your login session stays strictly on your own PC — no Rust+ tokens are stored in our cloud.
+- **Read-Only Live Integration:** Rust+ Desktop does not automate in-game actions or send automated chat messages.
+
+---
+
+### :sparkles: What's Included
+
+- **2D Map & 3D Map:** Live map view, monuments, heatmaps, building-blocked zones, and full 3D map support.
+- **Cameras (LiDAR, 3D Lite & Full HD 3D):** Watch cameras in LiDAR, free 3D Lite, or Full HD 3D (with Facepunch Premium), plus camera markers and base scanning on the 3D map.
+- **Smart Devices & Quick Switching:** Control your paired Smart Switches and Smart Alarms directly inside the app and through the new compact **Devices Widget** over your game (also reachable via `!switch`).
+- **Widget Overlays & Minimap:** Keep your Minimap (hold-to-peek hotkey), server clock, team/clan chat, and the new transparent **Chat Alerts** widget right on screen.
+- **Chat Commands → Widgets & Discord:** Commands like `!time`, `!pop`, `!oilrig`, and custom Logic Engine triggers continue to work seamlessly — answers are delivered to your **Discord** and/or **Chat Alerts widget**.
+- **Oil Rig Alerts & Custom Sounds:** Dedicated **Oil Rig Alerts** (triggered via your RF Receiver + Smart Alarm) with timers and per-alarm custom audio files.
+- **Alert Forwarding (Discord, Alexa & Smart Home):** Smart Alarm notifications continue to forward to Discord and Alexa/Smart Home while the desktop app is running. (Device toggling via Alexa not working at the moment)
+- **All Offline Tools Included:** Base Builder, Ship Builder, Genetics Lab, Raid Calculator, AI Companion, Achievements, and more work without limits.
+
+---
+
+### :information_source: Important Changes & Current Limitations
+
+Because Rust+ Desktop now operates strictly within the boundaries of the official Rust+ API:
+
+- **No Automated In-Game Chat Replies or Automated Device Switching:** In-game chat alerts and automatic switch triggers have been removed. Instead, our **Widget Overlays** and **Discord integrations** work hand in hand so you still get instant answers and alerts without tabbing out.
+- **Live Map vs. Device Switching:** Simultaneously toggling Smart Devices and receiving live map position updates is not supported by the official API. Rust+ Desktop handles this intuitively with a single click so you can switch smoothly back and forth between **Devices** and **Live Map** (both in the main app and in the Widget Overlay).
+- **24/7 Offline Cloud Monitoring (Work in Progress):** Always-on cloud alert listening while your PC is turned off is currently still under development. In the meantime, keep one **Rust+ Desktop** client running to forward Smart Alarm alerts to Discord, Alexa, and your smart home.
+
+---
+
+### :busts_in_silhouette: Contributors
+
+Special thanks to **@JawadYzbk**, **@Pronwan**, our testers, and everyone supporting Rust+ Desktop!
+
 # v12.1.0 — A Scanned World That Stays: Base Outlines, Boats & LiDAR Overlay
 
 What your cameras scan now stays on the map. Bases come back when you open the 3D map again, show as outlines on the 2D map, and are found and saved from one list. Scanned boats go to the Boat Builder. The HD camera window scans straight to the 3D map and can lay its LiDAR points over the picture. The map also keeps itself current: players, vehicles and trash piles disappear when the cameras no longer see them.
